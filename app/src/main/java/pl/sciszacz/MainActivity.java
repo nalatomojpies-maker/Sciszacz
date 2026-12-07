@@ -16,6 +16,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
@@ -82,6 +84,8 @@ public class MainActivity extends Activity {
         levelText.setPadding(0, dp(4), 0, dp(20));
         root.addView(levelText);
 
+        addMicChooser(root);
+
         addSlider(root, "Czułość", Prefs.SENSITIVITY, 1, 10, Prefs.DEF_SENSITIVITY,
                 v -> v + " / 10  (próg " + Math.round(Prefs.thresholdDb(v)) + " dB nad tłem)");
         addSlider(root, "Ścisz do", Prefs.DUCK_PERCENT, 0, 80, Prefs.DEF_DUCK_PERCENT,
@@ -129,6 +133,30 @@ public class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar sb) { }
         });
         root.addView(s);
+    }
+
+    private void addMicChooser(LinearLayout root) {
+        TextView t = text("Który mikrofon słucha", 15);
+        t.setPadding(0, dp(4), 0, 0);
+        root.addView(t);
+        RadioGroup g = new RadioGroup(this);
+        RadioButton phone = new RadioButton(this);
+        phone.setId(View.generateViewId());
+        phone.setText("Mikrofon telefonu");
+        RadioButton headset = new RadioButton(this);
+        headset.setId(View.generateViewId());
+        headset.setText("Mikrofon słuchawek (przewodowe / USB-C)");
+        g.addView(phone);
+        g.addView(headset);
+        boolean useHeadset = prefs.getInt(Prefs.MIC_SOURCE, Prefs.MIC_PHONE) == Prefs.MIC_HEADSET;
+        g.check(useHeadset ? headset.getId() : phone.getId());
+        g.setOnCheckedChangeListener((grp, id) -> prefs.edit().putInt(Prefs.MIC_SOURCE,
+                id == headset.getId() ? Prefs.MIC_HEADSET : Prefs.MIC_PHONE).apply());
+        root.addView(g);
+        TextView note = text("Mikrofon słuchawek Bluetooth nie jest obsługiwany: jego użycie "
+                + "przełącza słuchawki w tryb rozmowy i muzyka gra wtedy dużo gorzej. "
+                + "Jeśli słuchawki nie mają mikrofonu, aplikacja sama użyje mikrofonu telefonu.", 12);
+        root.addView(note);
     }
 
     private void addSwitch(LinearLayout root, String name, String key, boolean def) {
@@ -222,8 +250,8 @@ public class MainActivity extends Activity {
         if (on) {
             float floor = Math.max(ListenService.floorDb, -65f);
             levelText.setText(String.format(Locale.US,
-                    "Poziom: %.0f dB   tło: %.0f dB   reaguje od: %.0f dB",
-                    lvl, floor, floor + ListenService.thresholdDb));
+                    "Poziom: %.0f dB   tło: %.0f dB   reaguje od: %.0f dB\n%s",
+                    lvl, floor, floor + ListenService.thresholdDb, ListenService.micLabel));
         } else {
             levelText.setText("");
         }

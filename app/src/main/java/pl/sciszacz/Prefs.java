@@ -12,6 +12,10 @@ final class Prefs {
     static final String HOLD_SECONDS = "hold_seconds";   // 1..15 s ciszy przed powrotem
     static final String PAUSE_MODE = "pause_mode";       // pauza zamiast ściszania
     static final String HEADPHONES_ONLY = "headphones_only";
+    static final String MIC_SOURCE = "mic_source";       // 0 = telefon, 1 = słuchawki
+
+    static final int MIC_PHONE = 0;
+    static final int MIC_HEADSET = 1;
 
     static final int DEF_SENSITIVITY = 6;
     static final int DEF_DUCK_PERCENT = 20;

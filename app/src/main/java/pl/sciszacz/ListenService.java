@@ -45,12 +45,14 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     static volatile boolean ducked = false;
     static volatile String status = "";
     static volatile String error = null;
+    static volatile String micLabel = "";
 
     // Ustawienia.
     private volatile int duckPercent = Prefs.DEF_DUCK_PERCENT;
     private volatile long holdMs = Prefs.DEF_HOLD_SECONDS * 1000L;
     private volatile boolean pauseMode = false;
     private volatile boolean headphonesOnly = true;
+    private volatile int micSource = Prefs.MIC_PHONE;
 
     private AudioManager am;
     private Handler main;
@@ -78,6 +80,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         holdMs = p.getInt(Prefs.HOLD_SECONDS, Prefs.DEF_HOLD_SECONDS) * 1000L;
         pauseMode = p.getBoolean(Prefs.PAUSE_MODE, false);
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
+        micSource = p.getInt(Prefs.MIC_SOURCE, Prefs.MIC_PHONE);
     }
 
     @Override
@@ -164,14 +167,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             return;
         }
 
-        // Przejściówka USB-C bez mikrofonu potrafi "udawać" wejście audio.
-        // Wymuszamy wbudowany mikrofon telefonu.
-        for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_INPUTS)) {
-            if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_MIC) {
-                rec.setPreferredDevice(d);
-                break;
-            }
-        }
+        int currentMicId = selectMic(rec, -1);
 
         Biquad hp = Biquad.highPass(SAMPLE_RATE, 300f);
         Biquad lp = Biquad.lowPass(SAMPLE_RATE, 3400f);
@@ -221,6 +217,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
             if ((frameCount++ % 100) == 0) {
                 headphones = headphonesConnected();
+                int newMicId = selectMic(rec, currentMicId);
+                if (newMicId != currentMicId) {
+                    currentMicId = newMicId;
+                    warmup = 0; // inny mikrofon = inne tło, mierzymy od nowa
+                    hits = 0;
+                }
                 if (!voiceActive) {
                     status = (!headphonesOnly || headphones)
                             ? "Nasłuchuję…"
@@ -264,6 +266,46 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
         try { rec.stop(); } catch (IllegalStateException ignored) { }
         rec.release();
+    }
+
+    /**
+     * Wybiera mikrofon zgodnie z ustawieniem. Zwraca id wybranego urządzenia.
+     * Mikrofon słuchawek: przewodowe (jack) i USB-C. Mikrofon słuchawek Bluetooth
+     * pomijamy, bo jego użycie przełącza słuchawki w tryb rozmowy i psuje dźwięk muzyki.
+     * Przejściówka USB-C bez mikrofonu potrafi "udawać" wejście audio, dlatego
+     * w trybie "telefon" wymuszamy wbudowany mikrofon.
+     */
+    private int selectMic(AudioRecord rec, int currentId) {
+        AudioDeviceInfo builtin = null, headset = null;
+        for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_INPUTS)) {
+            switch (d.getType()) {
+                case AudioDeviceInfo.TYPE_BUILTIN_MIC:
+                    if (builtin == null) builtin = d;
+                    break;
+                case AudioDeviceInfo.TYPE_WIRED_HEADSET:
+                case AudioDeviceInfo.TYPE_USB_HEADSET:
+                case AudioDeviceInfo.TYPE_USB_DEVICE:
+                    if (headset == null) headset = d;
+                    break;
+                default:
+                    break;
+            }
+        }
+        AudioDeviceInfo chosen;
+        if (micSource == Prefs.MIC_HEADSET && headset != null) {
+            chosen = headset;
+            micLabel = "Mikrofon: słuchawki";
+        } else {
+            chosen = builtin;
+            micLabel = micSource == Prefs.MIC_HEADSET
+                    ? "Mikrofon: telefon (w słuchawkach nie znaleziono mikrofonu)"
+                    : "Mikrofon: telefon";
+        }
+        int id = chosen != null ? chosen.getId() : -1;
+        if (id != currentId) {
+            rec.setPreferredDevice(chosen);
+        }
+        return id;
     }
 
     private boolean headphonesConnected() {
