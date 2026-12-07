@@ -1,0 +1,50 @@
+name: Zbuduj APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Budowanie
+        run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+
+      - name: Publikacja APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Sciszacz.apk
+          gh release delete najnowsza --yes --cleanup-tag || true
+          gh release create najnowsza Sciszacz.apk \
+            --title "Ściszacz – najnowsza wersja" \
+            --notes "Pobierz Sciszacz.apk na telefon i zainstaluj."
+
+      - name: Zapisz log błędu
+        if: failure()
+        run: |
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git checkout --orphan build-log
+          git rm -rf --cached . > /dev/null
+          git add -f build.log
+          git commit -m "Log nieudanej kompilacji"
+          git push -f origin build-log
