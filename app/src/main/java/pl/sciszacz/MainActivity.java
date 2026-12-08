@@ -1343,6 +1343,8 @@ public class MainActivity extends Activity {
     private LinearLayout hbox() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.HORIZONTAL);
+        // bez wyrównania do linii tekstu — przyciski z samą ikoną nie „zjeżdżają” w dół i nie są ucinane
+        l.setBaselineAligned(false);
         return l;
     }
 
