@@ -1,0 +1,47 @@
+#!/bin/bash
+# Uruchamia Breakdown na emulatorze: zrzuty ekranu + logi awarii -> out/
+set -x
+mkdir -p out
+shot() { sleep "${2:-2}"; adb exec-out screencap -p > "out/$1.png"; }
+swipe_up() { adb shell input swipe 540 1900 540 700 400; }
+
+adb install -r Breakdown.apk
+adb shell pm grant pl.sciszacz android.permission.RECORD_AUDIO || true
+adb shell pm grant pl.sciszacz android.permission.POST_NOTIFICATIONS || true
+adb logcat -c
+
+# ---- 1. pierwsze uruchomienie (angielski)
+adb shell am start -W -n pl.sciszacz/.MainActivity
+shot 01_onboarding 5
+swipe_up; shot 02_onboarding_more
+swipe_up; swipe_up; shot 03_onboarding_end
+python3 ci/tap.py "LET'S GO" ; shot 04_main 3
+swipe_up; shot 05_main_settings
+swipe_up; shot 06_main_settings_end
+python3 ci/tap.py "^ADVANCED$" ; shot 07_advanced
+swipe_up; shot 08_advanced_2
+swipe_up; shot 09_advanced_3
+swipe_up; shot 10_advanced_4
+swipe_up; shot 11_advanced_5
+python3 ci/tap.py "^INFO$" ; shot 12_info
+python3 ci/tap.py "^MAIN$" ; shot 13_main_top
+python3 ci/tap.py "^START$" ; shot 14_listening 4
+python3 ci/tap.py "^Sensitivity$" && python3 ci/tap.py "^\?$" ; shot 15_help 2
+
+# ---- 2. restart aplikacji (wznowienie nasłuchu, ponowne otwarcie)
+adb shell am force-stop pl.sciszacz
+adb shell am start -W -n pl.sciszacz/.MainActivity
+shot 16_reopen 5
+
+# ---- 3. polski
+adb root; sleep 3
+adb shell "setprop persist.sys.locale pl-PL; setprop ctl.restart zygote"
+sleep 25
+adb shell am start -W -n pl.sciszacz/.MainActivity
+shot 17_polski 6
+swipe_up; shot 18_polski_2
+
+adb logcat -d > out/logcat.txt
+adb logcat -d -b crash > out/crash.txt
+adb logcat -d | grep -iE "AndroidRuntime|FATAL|pl.sciszacz|Breakdown" > out/app_log.txt || true
+ls -la out

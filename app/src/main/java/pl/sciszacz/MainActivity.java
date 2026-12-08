@@ -94,6 +94,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Raport poprzedniej awarii — zanim zbudujemy cokolwiek, co mogłoby znów się wywrócić.
+        String crash = CrashLog.take(this);
+        if (crash != null) {
+            showCrashScreen(crash);
+            return;
+        }
         prefs = Prefs.get(this);
         Theme.load(this, prefs.getInt(Prefs.COLOR_MODE, Theme.MODE_AUTO));
         density = getResources().getDisplayMetrics().density;
@@ -130,9 +136,6 @@ public class MainActivity extends Activity {
         setContentView(frame);
         applyWindowFlags();
 
-        String crash = CrashLog.take(this);
-        if (crash != null) showCrash(crash);
-
         if (!prefs.getBoolean(Prefs.WELCOME_SHOWN, false)) {
             showOnboarding();
         } else {
@@ -148,6 +151,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (prefs == null) return;
         if (batteryBtn != null) ((View) batteryBtn.getParent()).setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
         for (Runnable r : onboardingRefresh) r.run();
         ui.post(tick);
@@ -1238,25 +1242,47 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Pokazuje szczegóły ostatniej awarii z możliwością skopiowania. */
-    private void showCrash(String text) {
-        TextView tv = label(text, 9, Theme.TEXT_DIM);
+    /** Prosty ekran z raportem awarii — bez motywów i tłumaczeń, żeby sam nie mógł się wywrócić. */
+    private void showCrashScreen(String text) {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF111114);
+        root.setFitsSystemWindows(true);
+        root.setPadding(Math.round(16 * d), Math.round(16 * d), Math.round(16 * d), Math.round(16 * d));
+        TextView title = new TextView(this);
+        title.setText("Breakdown — crash report");
+        title.setTextColor(0xFFFF5A3C);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        root.addView(title);
+        TextView info = new TextView(this);
+        info.setText("Copy this report and send it to the author.");
+        info.setTextColor(0xFFB0B4BC);
+        root.addView(info);
+        ScrollView sv = new ScrollView(this);
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextColor(0xFFE8E8EC);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         tv.setTypeface(Typeface.MONOSPACE);
         tv.setTextIsSelectable(true);
-        tv.setPadding(dp(16), dp(8), dp(16), dp(8));
-        ScrollView sv = new ScrollView(this);
         sv.addView(tv);
-        dialog().setTitle("Breakdown — crash report")
-                .setView(sv)
-                .setPositiveButton("Copy", (d, w) -> {
-                    android.content.ClipboardManager cm = getSystemService(android.content.ClipboardManager.class);
-                    if (cm != null) {
-                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Breakdown crash", text));
-                        toast("✓");
-                    }
-                })
-                .setNegativeButton("OK", null)
-                .show();
+        root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout row = new LinearLayout(this);
+        android.widget.Button copy = new android.widget.Button(this);
+        copy.setText("COPY");
+        copy.setOnClickListener(v -> {
+            android.content.ClipboardManager cm = getSystemService(android.content.ClipboardManager.class);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Breakdown crash", text));
+            Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show();
+        });
+        android.widget.Button go = new android.widget.Button(this);
+        go.setText("CONTINUE");
+        go.setOnClickListener(v -> recreate());
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
+        row.addView(go, new LinearLayout.LayoutParams(0, -2, 1));
+        root.addView(row);
+        setContentView(root);
     }
 
     private void askBatteryExemption() {
