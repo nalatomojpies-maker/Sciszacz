@@ -1952,8 +1952,8 @@ public class MainActivity extends Activity {
             String si = "";
             if (ListenService.sleepFading) si = t(R.string.status_sleep_fading);
             else if (on && ListenService.sleepAtMs > 0) {
-                long left = ListenService.sleepAtMs - android.os.SystemClock.elapsedRealtime();
-                si = t(R.string.sleep_left, duration(Math.max(0, left) + 59_999));
+                long sleepLeft = ListenService.sleepAtMs - android.os.SystemClock.elapsedRealtime();
+                si = t(R.string.sleep_left, duration(Math.max(0, sleepLeft) + 59_999));
             }
             if (!si.contentEquals(sleepInfo.getText())) {
                 sleepInfo.setText(si);
