@@ -143,6 +143,8 @@ public class MainActivity extends Activity {
 
         if (!prefs.getBoolean(Prefs.WELCOME_SHOWN, false)) {
             showOnboarding();
+        } else if (!prefs.getBoolean(Prefs.TUTORIAL_SHOWN, false) && state == null) {
+            showTutorial(0);
         } else {
             // przy każdym uruchomieniu sprawdź w tle, czy jest nowa wersja
             if (state == null) checkUpdates(false);
@@ -1275,6 +1277,9 @@ public class MainActivity extends Activity {
         TextView again = button(t(R.string.btn_onboarding), R.drawable.ic_tab_info, false);
         again.setOnClickListener(v -> showOnboarding());
         perm.addView(again, lp(-1, -2, 0, 14, 0, 0));
+        TextView tut = button(t(R.string.btn_tutorial), R.drawable.ic_target, false);
+        tut.setOnClickListener(v -> showTutorial(0));
+        perm.addView(tut, lp(-1, -2, 0, 10, 0, 0));
 
         LinearLayout lic = card(page, t(R.string.card_license), null);
         lic.addView(body(t(R.string.license_short, AUTHOR, SOURCE)));
@@ -1493,12 +1498,171 @@ public class MainActivity extends Activity {
             onboardingRefresh.clear();
             selectTab(0);
             if (!hasMic()) toast(t(R.string.toast_no_mic_later));
+            if (!prefs.getBoolean(Prefs.TUTORIAL_SHOWN, false)) showTutorial(0);
         });
         c.addView(go, lp(-1, -2, 0, 22, 0, 0));
 
         onboarding = sv;
         frame.addView(sv, new FrameLayout.LayoutParams(-1, -1));
         for (Runnable r : onboardingRefresh) r.run();
+    }
+
+    // ================================================================ samouczek
+
+    private View tutorial;
+    private static final int[][] TUT_STEPS = {
+            // ikona, tytuł, tekst
+            {R.drawable.ic_mode_media, R.string.tut1_t, R.string.tut1_b},
+            {R.drawable.ic_power, R.string.tut2_t, R.string.tut2_b},
+            {R.drawable.ic_sc_alarm, R.string.tut3_t, R.string.tut3_b},
+            {R.drawable.ic_target, R.string.tut4_t, R.string.tut4_b},
+            {R.drawable.ic_save, R.string.tut5_t, R.string.tut5_b},
+    };
+
+    /** Krótki samouczek trybu ŁATWEGO: kilka kroków + strona scenariuszy z przyciskami „UŻYJ”. */
+    private void showTutorial(int step) {
+        if (tutorial != null) frame.removeView(tutorial);
+        int total = TUT_STEPS.length + 1;
+        boolean last = step >= TUT_STEPS.length;
+
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(Theme.BG);
+        sv.setClickable(true);
+        sv.setFillViewport(true);
+        LinearLayout c = vbox();
+        c.setPadding(dp(20), dp(22), dp(20), dp(24));
+        sv.addView(c);
+
+        // nagłówek + postęp
+        LinearLayout top = hbox();
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView h = label(t(R.string.tut_title), 13, Theme.ACCENT_HOT);
+        h.setTypeface(condensed);
+        h.setLetterSpacing(0.25f);
+        top.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView skip = label(t(R.string.tut_skip), 11, Theme.TEXT_FAINT);
+        skip.setTypeface(condensed);
+        skip.setLetterSpacing(0.15f);
+        skip.setPadding(dp(10), dp(6), 0, dp(6));
+        skip.setOnClickListener(v -> closeTutorial());
+        top.addView(skip);
+        c.addView(top);
+        LinearLayout dots = hbox();
+        for (int i = 0; i < total; i++) {
+            View d = new View(this);
+            d.setBackground(new Plate(density, i <= step ? Theme.ACCENT : Theme.CTRL,
+                    i <= step ? Theme.ACCENT_HOT : Theme.CTRL, 0, 0, 1));
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(0, dp(4), 1);
+            dl.setMarginEnd(i < total - 1 ? dp(4) : 0);
+            dots.addView(d, dl);
+        }
+        c.addView(dots, lp(-1, -2, 0, 10, 0, 18));
+
+        if (!last) {
+            int[] st = TUT_STEPS[step];
+            LinearLayout card = vbox();
+            card.setGravity(Gravity.CENTER_HORIZONTAL);
+            card.setPadding(dp(20), dp(26), dp(20), dp(22));
+            card.setBackground(new Plate(density, Theme.CARD_TOP, Theme.CARD, Theme.CARD_STROKE, Theme.ACCENT, 14));
+            ImageView ic = new ImageView(this);
+            Drawable d = getDrawable(st[0]);
+            if (d != null) { d = d.mutate(); d.setTint(Theme.ACCENT_HOT); }
+            ic.setImageDrawable(d);
+            card.addView(ic, new LinearLayout.LayoutParams(dp(52), dp(52)));
+            TextView tt = label(t(st[1]), 17, Theme.TEXT);
+            tt.setTypeface(condensed);
+            tt.setLetterSpacing(0.15f);
+            tt.setGravity(Gravity.CENTER);
+            card.addView(tt, lp(-1, -2, 0, 14, 0, 0));
+            TextView tb = label(t(st[2]), 13, Theme.TEXT_DIM);
+            tb.setLineSpacing(0, 1.25f);
+            tb.setPadding(0, dp(12), 0, 0);
+            card.addView(tb, new LinearLayout.LayoutParams(-1, -2));
+            c.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        } else {
+            TextView tt = label(t(R.string.tut_sc_title), 17, Theme.TEXT);
+            tt.setTypeface(condensed);
+            tt.setLetterSpacing(0.15f);
+            c.addView(tt);
+            c.addView(hint(t(R.string.tut_sc_hint)), lp(-1, -2, 0, 4, 0, 6));
+            addScenario(c, R.drawable.ic_sc_work, R.string.sc_work_t, R.string.sc_work_b, 0, Prefs.PROFILE_WORK, 0, false);
+            addScenario(c, R.drawable.ic_sc_home, R.string.sc_home_t, R.string.sc_home_b, 0, Prefs.PROFILE_HOME, 1, false);
+            addScenario(c, R.drawable.ic_sc_calm, R.string.sc_calm_t, R.string.sc_calm_b, 0, Prefs.PROFILE_CALM, 2, false);
+            addScenario(c, R.drawable.ic_sc_alarm, R.string.sc_alarm_t, R.string.sc_alarm_b, 0, Prefs.PROFILE_HOME, 3, false);
+            addScenario(c, R.drawable.ic_mode_ambient, R.string.sc_amb_t, R.string.sc_amb_b, 1, -1, -1, false);
+            addScenario(c, R.drawable.ic_sc_watch, R.string.sc_watch_t, R.string.sc_watch_b, 1, Prefs.PROFILE_HOME, -1, true);
+            TextView warn = label(t(R.string.tut_responsible), 11, Theme.ACCENT_HOT);
+            warn.setLineSpacing(0, 1.15f);
+            c.addView(warn, lp(-1, -2, 0, 12, 0, 0));
+        }
+
+        View spacer = new View(this);
+        c.addView(spacer, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout nav = hbox();
+        if (step > 0) {
+            TextView back = button(t(R.string.tut_back), 0, false);
+            back.setOnClickListener(v -> showTutorial(step - 1));
+            nav.addView(back, weighted(0, 5));
+        }
+        TextView next = button(t(last ? R.string.tut_done : R.string.tut_next), 0, true);
+        next.setOnClickListener(v -> { if (last) closeTutorial(); else showTutorial(step + 1); });
+        nav.addView(next, weighted(step > 0 ? 5 : 0, 0));
+        c.addView(nav, lp(-1, -2, 0, 20, 0, 0));
+
+        tutorial = sv;
+        frame.addView(sv, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    /** Scenariusz: opis + przycisk, który ustawia tryb, profil i reakcję. */
+    private void addScenario(LinearLayout parent, int icon, int title, int text,
+                             int appMode, int profile, int reaction, boolean ambAlarm) {
+        LinearLayout row = hbox();
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(12), dp(10), dp(10), dp(10));
+        row.setBackground(plate(false, 10));
+        ImageView ic = new ImageView(this);
+        Drawable d = getDrawable(icon);
+        if (d != null) { d = d.mutate(); d.setTint(Theme.ACCENT_HOT); }
+        ic.setImageDrawable(d);
+        row.addView(ic, new LinearLayout.LayoutParams(dp(26), dp(26)));
+        LinearLayout tx = vbox();
+        tx.setPaddingRelative(dp(12), 0, dp(8), 0);
+        TextView tt = label(t(title), 12, Theme.TEXT);
+        tt.setTypeface(condensed);
+        tt.setLetterSpacing(0.12f);
+        tx.addView(tt);
+        TextView tb = label(t(text), 11, Theme.TEXT_DIM);
+        tb.setLineSpacing(0, 1.12f);
+        tx.addView(tb);
+        row.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView use = label(t(R.string.tut_use), 10, Theme.SEL_TEXT);
+        use.setTypeface(condensed);
+        use.setLetterSpacing(0.15f);
+        use.setGravity(Gravity.CENTER);
+        use.setPadding(dp(10), dp(7), dp(10), dp(7));
+        use.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+        use.setOnClickListener(v -> {
+            if (profile >= 0 && Prefs.profiles(prefs).contains(profile)) Prefs.setActive(prefs, profile);
+            prefs.edit().putInt(Prefs.APP_MODE, appMode).apply();
+            if (reaction >= 0) {
+                Prefs.putBool(prefs, Prefs.PAUSE_MODE, reaction == 1 || reaction == 2);
+                Prefs.putBool(prefs, Prefs.PAUSE_HOLD, reaction == 2);
+                Prefs.putBool(prefs, Prefs.ALARM_MODE, reaction == 3);
+            }
+            if (appMode == 1) Prefs.putBool(prefs, Prefs.AMB_ALARM, ambAlarm);
+            rebuildProfileViews();
+            toast(t(R.string.tut_applied, t(title)));
+            closeTutorial();
+        });
+        row.addView(use);
+        parent.addView(row, lp(-1, -2, 0, 8, 0, 0));
+    }
+
+    private void closeTutorial() {
+        prefs.edit().putBoolean(Prefs.TUTORIAL_SHOWN, true).apply();
+        if (tutorial != null) frame.removeView(tutorial);
+        tutorial = null;
+        selectTab(0);
     }
 
     /** Wyraźna karta o odpowiedzialności — czerwona obwódka, mocniejszy tekst. */

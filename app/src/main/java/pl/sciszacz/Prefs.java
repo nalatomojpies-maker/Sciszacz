@@ -65,6 +65,7 @@ final class Prefs {
     static final String COLOR_MODE = "color_mode";
     static final String WELCOME_SHOWN = "welcome_shown";
     static final String MONITOR_TEXT = "monitor_text";
+    static final String TUTORIAL_SHOWN = "tutorial_shown";
     static final String SLEEP_PAUSE = "sleep_pause";
     static final String AUTO_OFF_UNPLUGGED = "auto_off_unplugged";
     static final String PLUG_REMIND = "plug_remind";
