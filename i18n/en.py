@@ -115,7 +115,7 @@ S = {
 "theme_soft": "FOG",
 "btn_music_pause": "PAUSE",
 "btn_music_play": "PLAY",
-"h_buttons": "PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\n⏮ ⏯ ⏭ — control your player: previous track, pause / play, next track (works with any player, independently of listening).\nRESTORE MUSIC — appears when audio is lowered: brings it back at once and doesn't lower it again for a few seconds.",
+"h_buttons": "PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\n⏮ ⏯ ⏭ — control your player: previous track, pause / play, next track (works with any player, independently of listening).\nVOLUME — the bar below the buttons sets the phone's media volume (same as the volume keys).",
 "toast_threshold": "Threshold set: %1$s dB above background",
 "s_language_pick": "Language",
 "cd_prev": "Previous track",
@@ -134,4 +134,7 @@ S = {
 "status_paused_cd": "Paused · %1$s s",
 "status_label": "STATUS: %1$s",
 "h_default_profiles": "\nDEFAULT PROFILES:\nWORK — moderate sensitivity, lowers to 25%, returns after 4 s.\nHOME — highest sensitivity and wider band (hears a child calling), lowers to 10%, returns after 6 s, vibration.\nCALM — reacts only to clear, longer speech, gentle lowering to 40%.",
+"s_volume": "Media volume",
+"cd_calibrate": "Calibrate background",
+"toast_calibrated": "Calibrated: background %1$s dB, threshold %2$s dB above it — sliders updated",
 }

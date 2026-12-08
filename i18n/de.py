@@ -115,7 +115,7 @@ S = {
 "theme_soft": "NEBEL",
 "btn_music_pause": "PAUSE",
 "btn_music_play": "PLAY",
-"h_buttons": "PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\n⏮ ⏯ ⏭ — steuern den Player: vorheriger Titel, Pause / Play, nächster Titel (funktioniert mit jedem Player, unabhängig vom Zuhören).\nMUSIK ZURÜCK — erscheint, wenn die Wiedergabe leiser ist: holt sie sofort zurück und senkt sie einige Sekunden lang nicht erneut.",
+"h_buttons": "PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\n⏮ ⏯ ⏭ — steuern den Player: vorheriger Titel, Pause / Play, nächster Titel (funktioniert mit jedem Player, unabhängig vom Zuhören).\nLAUTSTÄRKE — der Balken unter den Tasten stellt die Medienlautstärke des Handys ein (wie die Lautstärketasten).",
 "toast_threshold": "Schwelle gesetzt: %1$s dB über Hintergrund",
 "s_language_pick": "Sprache",
 "cd_prev": "Vorheriger Titel",
@@ -134,4 +134,7 @@ S = {
 "status_paused_cd": "Pause · %1$s s",
 "status_label": "STATUS: %1$s",
 "h_default_profiles": "\nSTANDARDPROFILE:\nARBEIT — mittlere Empfindlichkeit, leiser auf 25%, zurück nach 4 s.\nZUHAUSE — höchste Empfindlichkeit und breiteres Band (hört ein rufendes Kind), leiser auf 10%, zurück nach 6 s, Vibration.\nRUHE — reagiert nur auf klare, längere Sprache, sanftes Absenken auf 40%.",
+"s_volume": "Medienlautstärke",
+"cd_calibrate": "Hintergrund kalibrieren",
+"toast_calibrated": "Kalibriert: Hintergrund %1$s dB, Schwelle %2$s dB darüber — Regler angepasst",
 }

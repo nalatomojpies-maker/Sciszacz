@@ -115,7 +115,7 @@ S = {
 "theme_soft": "BRUME",
 "btn_music_pause": "PAUSE",
 "btn_music_play": "LECTURE",
-"h_buttons": "PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l'écoute.\n⏮ ⏯ ⏭ — pilotent le lecteur : morceau précédent, pause / lecture, morceau suivant (avec n'importe quel lecteur, indépendamment de l'écoute).\nRÉTABLIR LA MUSIQUE — apparaît quand le son est baissée : la rétablit aussitôt et ne la baisse plus pendant quelques secondes.",
+"h_buttons": "PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l'écoute.\n⏮ ⏯ ⏭ — pilotent le lecteur : morceau précédent, pause / lecture, morceau suivant (avec n'importe quel lecteur, indépendamment de l'écoute).\nVOLUME — la barre sous les boutons règle le volume multimédia du téléphone (comme les touches de volume).",
 "toast_threshold": "Seuil réglé : %1$s dB au-dessus du fond",
 "s_language_pick": "Langue",
 "cd_prev": "Morceau précédent",
@@ -134,4 +134,7 @@ S = {
 "status_paused_cd": "Pause · %1$s s",
 "status_label": "ÉTAT : %1$s",
 "h_default_profiles": "\nPROFILS PAR DÉFAUT :\nTRAVAIL — sensibilité moyenne, baisse à 25 %, retour après 4 s.\nMAISON — sensibilité maximale et bande plus large (entend un enfant qui appelle), baisse à 10 %, retour après 6 s, vibration.\nCALME — ne réagit qu'à une parole claire et plus longue, baisse douce à 40 %.",
+"s_volume": "Volume multimédia",
+"cd_calibrate": "Calibrer le fond",
+"toast_calibrated": "Calibré : fond %1$s dB, seuil %2$s dB au-dessus — curseurs mis à jour",
 }

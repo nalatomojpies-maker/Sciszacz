@@ -207,7 +207,7 @@
     <string name="theme_soft">NIEBLA</string>
     <string name="btn_music_pause">PAUSA</string>
     <string name="btn_music_play">REPRODUCIR</string>
-    <string name="h_buttons">PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\n⏮ ⏯ ⏭ — controlan el reproductor: canción anterior, pausa / reproducir, canción siguiente (con cualquier reproductor, independientemente de la escucha).\nRESTAURAR MÚSICA — aparece cuando el sonido está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.</string>
+    <string name="h_buttons">PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\n⏮ ⏯ ⏭ — controlan el reproductor: canción anterior, pausa / reproducir, canción siguiente (con cualquier reproductor, independientemente de la escucha).\nVOLUMEN — la barra bajo los botones ajusta el volumen multimedia del teléfono (igual que las teclas de volumen).</string>
     <string name="toast_threshold">Umbral fijado: %1$s dB sobre el fondo</string>
     <string name="s_language_pick">Idioma</string>
     <string name="cd_prev">Canción anterior</string>
@@ -226,4 +226,7 @@
     <string name="status_paused_cd">Pausa · %1$s s</string>
     <string name="status_label">ESTADO: %1$s</string>
     <string name="h_default_profiles" formatted="false">\nPERFILES PREDETERMINADOS:\nTRABAJO — sensibilidad media, baja al 25%, vuelve tras 4 s.\nCASA — máxima sensibilidad y banda más amplia (oye a un niño que llama), baja al 10%, vuelve tras 6 s, vibración.\nCALMA — solo reacciona a una voz clara y más larga, bajada suave al 40%.</string>
+    <string name="s_volume">Volumen multimedia</string>
+    <string name="cd_calibrate">Calibrar el fondo</string>
+    <string name="toast_calibrated">Calibrado: fondo %1$s dB, umbral %2$s dB por encima — controles actualizados</string>
 </resources>

@@ -207,7 +207,7 @@
     <string name="theme_soft">BRUME</string>
     <string name="btn_music_pause">PAUSE</string>
     <string name="btn_music_play">LECTURE</string>
-    <string name="h_buttons">PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l\'écoute.\n⏮ ⏯ ⏭ — pilotent le lecteur : morceau précédent, pause / lecture, morceau suivant (avec n\'importe quel lecteur, indépendamment de l\'écoute).\nRÉTABLIR LA MUSIQUE — apparaît quand le son est baissée : la rétablit aussitôt et ne la baisse plus pendant quelques secondes.</string>
+    <string name="h_buttons">PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l\'écoute.\n⏮ ⏯ ⏭ — pilotent le lecteur : morceau précédent, pause / lecture, morceau suivant (avec n\'importe quel lecteur, indépendamment de l\'écoute).\nVOLUME — la barre sous les boutons règle le volume multimédia du téléphone (comme les touches de volume).</string>
     <string name="toast_threshold">Seuil réglé : %1$s dB au-dessus du fond</string>
     <string name="s_language_pick">Langue</string>
     <string name="cd_prev">Morceau précédent</string>
@@ -226,4 +226,7 @@
     <string name="status_paused_cd">Pause · %1$s s</string>
     <string name="status_label">ÉTAT : %1$s</string>
     <string name="h_default_profiles" formatted="false">\nPROFILS PAR DÉFAUT :\nTRAVAIL — sensibilité moyenne, baisse à 25 %, retour après 4 s.\nMAISON — sensibilité maximale et bande plus large (entend un enfant qui appelle), baisse à 10 %, retour après 6 s, vibration.\nCALME — ne réagit qu\'à une parole claire et plus longue, baisse douce à 40 %.</string>
+    <string name="s_volume">Volume multimédia</string>
+    <string name="cd_calibrate">Calibrer le fond</string>
+    <string name="toast_calibrated">Calibré : fond %1$s dB, seuil %2$s dB au-dessus — curseurs mis à jour</string>
 </resources>

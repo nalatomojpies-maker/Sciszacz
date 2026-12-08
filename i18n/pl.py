@@ -131,7 +131,7 @@ S = {
 "theme_soft": "MGŁA",
 "btn_music_pause": "PAUZA",
 "btn_music_play": "GRAJ",
-"h_buttons": "PROFILE — zestawy ustawień; stuknij, by przełączyć, przytrzymaj, by zmienić nazwę lub usunąć, „+” dodaje nowy.\nSTART / STOP — włącza i całkowicie wyłącza nasłuch.\n⏮ ⏯ ⏭ — sterują odtwarzaczem: poprzedni utwór, pauza / graj, następny utwór (działa z każdym odtwarzaczem, niezależnie od nasłuchu).\nPRZYWRÓĆ MUZYKĘ — pojawia się, gdy dźwięk jest ściszony: od razu go przywraca i przez kilka sekund nie ścisza ponownie.",
+"h_buttons": "PROFILE — zestawy ustawień; stuknij, by przełączyć, przytrzymaj, by zmienić nazwę lub usunąć, „+” dodaje nowy.\nSTART / STOP — włącza i całkowicie wyłącza nasłuch.\n⏮ ⏯ ⏭ — sterują odtwarzaczem: poprzedni utwór, pauza / graj, następny utwór (działa z każdym odtwarzaczem, niezależnie od nasłuchu).\nGŁOŚNOŚĆ — pasek pod przyciskami ustawia głośność multimediów telefonu (to samo co przyciski głośności).",
 "toast_threshold": "Próg ustawiony: %1$s dB nad tłem",
 "s_language_pick": "Język",
 "cd_prev": "Poprzedni utwór",
@@ -150,4 +150,7 @@ S = {
 "status_paused_cd": "Pauza · %1$s s",
 "status_label": "STAN: %1$s",
 "h_default_profiles": "\nDOMYŚLNE PROFILE:\nPRACA — umiarkowana czułość, ściszenie do 25%, powrót po 4 s.\nDOM — największa czułość i szersze pasmo (słyszy wołające dziecko), ściszenie do 10%, powrót po 6 s, wibracja.\nSPOKÓJ — reaguje tylko na wyraźną, dłuższą mowę, delikatne ściszenie do 40%.",
+"s_volume": "Głośność multimediów",
+"cd_calibrate": "Kalibruj tło",
+"toast_calibrated": "Skalibrowano: tło %1$s dB, próg %2$s dB nad tłem — suwaki ustawione",
 }

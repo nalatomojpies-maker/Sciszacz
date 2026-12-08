@@ -2,7 +2,8 @@
 # Uruchamia Breakdown na emulatorze: zrzuty ekranu + logi awarii -> out/
 set -x
 mkdir -p out
-shot() { sleep "${2:-2}"; adb exec-out screencap -p > "out/$1.png"; }
+anr() { TRIES=1 python3 ci/tap.py "^Wait$" >/dev/null 2>&1 || true; }
+shot() { sleep "${2:-2}"; anr; adb exec-out screencap -p > "out/$1.png"; }
 swipe_up() { adb shell input swipe 540 1900 540 700 400; }
 
 adb install -r Breakdown.apk
@@ -26,6 +27,7 @@ swipe_up; shot 11_advanced_5
 python3 ci/tap.py "^INFO$" ; shot 12_info
 python3 ci/tap.py "^MAIN$" ; shot 13_main_top
 python3 ci/tap.py "Turn listening" ; shot 14_listening 5
+python3 ci/tap.py "^Calibrate background$" ; shot 14b_calibrating 1; shot 14c_calibrated 3
 adb shell dumpsys activity services pl.sciszacz > out/services.txt
 adb shell dumpsys notification --noredact | grep -A3 "pl.sciszacz" > out/notification.txt || true
 python3 ci/tap.py "PROFILES" ; shot 15_help 2

@@ -208,7 +208,7 @@
     <string name="theme_soft">FOG</string>
     <string name="btn_music_pause">PAUSE</string>
     <string name="btn_music_play">PLAY</string>
-    <string name="h_buttons">PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\n⏮ ⏯ ⏭ — control your player: previous track, pause / play, next track (works with any player, independently of listening).\nRESTORE MUSIC — appears when audio is lowered: brings it back at once and doesn\'t lower it again for a few seconds.</string>
+    <string name="h_buttons">PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\n⏮ ⏯ ⏭ — control your player: previous track, pause / play, next track (works with any player, independently of listening).\nVOLUME — the bar below the buttons sets the phone\'s media volume (same as the volume keys).</string>
     <string name="toast_threshold">Threshold set: %1$s dB above background</string>
     <string name="s_language_pick">Language</string>
     <string name="cd_prev">Previous track</string>
@@ -227,4 +227,7 @@
     <string name="status_paused_cd">Paused · %1$s s</string>
     <string name="status_label">STATUS: %1$s</string>
     <string name="h_default_profiles" formatted="false">\nDEFAULT PROFILES:\nWORK — moderate sensitivity, lowers to 25%, returns after 4 s.\nHOME — highest sensitivity and wider band (hears a child calling), lowers to 10%, returns after 6 s, vibration.\nCALM — reacts only to clear, longer speech, gentle lowering to 40%.</string>
+    <string name="s_volume">Media volume</string>
+    <string name="cd_calibrate">Calibrate background</string>
+    <string name="toast_calibrated">Calibrated: background %1$s dB, threshold %2$s dB above it — sliders updated</string>
 </resources>

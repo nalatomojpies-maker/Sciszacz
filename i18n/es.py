@@ -115,7 +115,7 @@ S = {
 "theme_soft": "NIEBLA",
 "btn_music_pause": "PAUSA",
 "btn_music_play": "REPRODUCIR",
-"h_buttons": "PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\n⏮ ⏯ ⏭ — controlan el reproductor: canción anterior, pausa / reproducir, canción siguiente (con cualquier reproductor, independientemente de la escucha).\nRESTAURAR MÚSICA — aparece cuando el sonido está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.",
+"h_buttons": "PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\n⏮ ⏯ ⏭ — controlan el reproductor: canción anterior, pausa / reproducir, canción siguiente (con cualquier reproductor, independientemente de la escucha).\nVOLUMEN — la barra bajo los botones ajusta el volumen multimedia del teléfono (igual que las teclas de volumen).",
 "toast_threshold": "Umbral fijado: %1$s dB sobre el fondo",
 "s_language_pick": "Idioma",
 "cd_prev": "Canción anterior",
@@ -134,4 +134,7 @@ S = {
 "status_paused_cd": "Pausa · %1$s s",
 "status_label": "ESTADO: %1$s",
 "h_default_profiles": "\nPERFILES PREDETERMINADOS:\nTRABAJO — sensibilidad media, baja al 25%, vuelve tras 4 s.\nCASA — máxima sensibilidad y banda más amplia (oye a un niño que llama), baja al 10%, vuelve tras 6 s, vibración.\nCALMA — solo reacciona a una voz clara y más larga, bajada suave al 40%.",
+"s_volume": "Volumen multimedia",
+"cd_calibrate": "Calibrar el fondo",
+"toast_calibrated": "Calibrado: fondo %1$s dB, umbral %2$s dB por encima — controles actualizados",
 }

@@ -6,7 +6,8 @@ def dump():
     return subprocess.run(["adb", "shell", "cat", "/sdcard/ui.xml"], capture_output=True, text=True).stdout
 
 pat = re.compile(sys.argv[1], re.I)
-for attempt in range(3):
+import os
+for attempt in range(int(os.environ.get('TRIES', '3'))):
     xml = dump()
     for node in re.finditer(r'<node [^>]*>', xml):
         n = node.group(0)

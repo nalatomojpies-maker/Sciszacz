@@ -57,7 +57,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     static volatile boolean recalibrate = false;
     static volatile boolean listenPaused = false;  // nasłuch wstrzymany (usługa działa)
     static volatile boolean forceRestore = false;
-    static volatile long restoreAtMs = 0;          // elapsedRealtime powrotu dźwięku (0 = brak)
+    static volatile long restoreAtMs = 0;
+    static volatile int calibrationSeq = 0;        // rośnie po każdej ręcznej kalibracji
+    static volatile float calFloorDb, calThreshDb;          // elapsedRealtime powrotu dźwięku (0 = brak)
     static volatile float voicing = 0f;       // 0..1, jak bardzo dźwięk przypomina głos
     static volatile long lastRejectMs = 0;    // kiedy ostatnio odrzucono hałas (wall clock)
 
@@ -321,15 +323,18 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 recalibrate = false;
                 warmup = 0;
                 warmupLen = 100; // 2 s
+                calPeak = -200f;
             }
             if (warmup < warmupLen) {
                 calibrating = warmupLen > 25;
                 floor = warmup == 0 ? db : floor + (db - floor) / (warmup + 1);
+                if (db > calPeak) calPeak = db;
                 warmup++;
                 floorDb = floor;
                 hits = 0;
                 voiceNow = false;
                 if (warmup == warmupLen) {
+                    if (calibrating) applyCalibration(floor, calPeak);
                     calibrating = false;
                     warmupLen = 25;
                 }
@@ -465,6 +470,24 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             }
         }
         return (float) best;
+    }
+
+    private float calPeak = -200f;
+
+    /**
+     * Wynik ręcznej kalibracji zapisuje do aktywnego profilu:
+     * bramka ciszy = zmierzone tło, próg = wahania tła + zapas 6 dB (6–25 dB).
+     */
+    private void applyCalibration(float floor, float peak) {
+        int gate = Math.max(-80, Math.min(-30, Math.round(floor)));
+        float th = Math.max(6f, Math.min(25f, (peak - floor) + 6f));
+        int thX10 = Math.round(th * 2f) * 5; // krok 0,5 dB
+        SharedPreferences p = Prefs.get(this);
+        Prefs.putInt(p, Prefs.GATE_DB, gate);
+        Prefs.putInt(p, Prefs.THRESH_X10, thX10);
+        calFloorDb = gate;
+        calThreshDb = thX10 / 10f;
+        calibrationSeq++;
     }
 
     private void fail(int msg) {

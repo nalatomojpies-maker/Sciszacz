@@ -115,7 +115,7 @@ S = {
 "theme_soft": "NÉVOA",
 "btn_music_pause": "PAUSAR",
 "btn_music_play": "TOCAR",
-"h_buttons": "PERFIS — conjuntos de ajustes; toque para trocar, segure para renomear ou excluir, \"+\" adiciona um novo.\nINICIAR / PARAR — liga e desliga totalmente a escuta.\n⏮ ⏯ ⏭ — controlam o player: faixa anterior, pausar / tocar, próxima faixa (funciona com qualquer player, independentemente da escuta).\nRESTAURAR MÚSICA — aparece quando o som está abaixada: traz de volta na hora e não abaixa de novo por alguns segundos.",
+"h_buttons": "PERFIS — conjuntos de ajustes; toque para trocar, segure para renomear ou excluir, \"+\" adiciona um novo.\nINICIAR / PARAR — liga e desliga totalmente a escuta.\n⏮ ⏯ ⏭ — controlam o player: faixa anterior, pausar / tocar, próxima faixa (funciona com qualquer player, independentemente da escuta).\nVOLUME — a barra abaixo dos botões ajusta o volume de mídia do celular (igual às teclas de volume).",
 "toast_threshold": "Limiar definido: %1$s dB acima do fundo",
 "s_language_pick": "Idioma",
 "cd_prev": "Faixa anterior",
@@ -134,4 +134,7 @@ S = {
 "status_paused_cd": "Pausa · %1$s s",
 "status_label": "ESTADO: %1$s",
 "h_default_profiles": "\nPERFIS PADRÃO:\nTRABALHO — sensibilidade média, abaixa para 25%, volta após 4 s.\nCASA — sensibilidade máxima e faixa mais ampla (ouve uma criança chamando), abaixa para 10%, volta após 6 s, vibração.\nCALMA — reage só a fala clara e mais longa, abaixamento suave para 40%.",
+"s_volume": "Volume de mídia",
+"cd_calibrate": "Calibrar o fundo",
+"toast_calibrated": "Calibrado: fundo %1$s dB, limiar %2$s dB acima — controles atualizados",
 }

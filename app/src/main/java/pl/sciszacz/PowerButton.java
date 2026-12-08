@@ -31,10 +31,10 @@ public class PowerButton extends View {
         halo.setStyle(Paint.Style.STROKE);
         text.setTextAlign(Paint.Align.CENTER);
         text.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        text.setTextSize(30 * d);
+        text.setTextSize(26 * d);
         text.setLetterSpacing(0.3f);
         sub.setTextAlign(Paint.Align.CENTER);
-        sub.setTextSize(10 * d);
+        sub.setTextSize(9 * d);
         sub.setLetterSpacing(0.2f);
         icon.setStyle(Paint.Style.STROKE);
         icon.setStrokeWidth(3f * d);
@@ -61,13 +61,13 @@ public class PowerButton extends View {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(110 * d));
+        setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(82 * d));
     }
 
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
-        float pad = 5 * d, rad = 22 * d;
+        float pad = 5 * d, rad = 18 * d;
         r.set(pad, pad, w - pad, h - pad);
 
         // poświata
@@ -92,7 +92,7 @@ public class PowerButton extends View {
         c.drawRoundRect(r, rad, rad, ring);
 
         // ikona zasilania z lewej
-        float cx = r.left + 48 * d, cy = r.centerY(), ir = 16 * d;
+        float cx = r.left + 42 * d, cy = r.centerY(), ir = 13 * d;
         icon.setColor(on ? Theme.ACCENT_HOT : Theme.TEXT_DIM);
         c.drawArc(cx - ir, cy - ir, cx + ir, cy + ir, -60, 300, false, icon);
         c.drawLine(cx, cy - ir - 3 * d, cx, cy - 2 * d, icon);
@@ -101,10 +101,10 @@ public class PowerButton extends View {
         Context x = getContext();
         float tx = r.centerX() + 18 * d;
         text.setColor(on ? Theme.TEXT : Theme.TEXT_DIM);
-        c.drawText(x.getString(on ? R.string.power_stop : R.string.power_start), tx, cy + 6 * d, text);
+        c.drawText(x.getString(on ? R.string.power_stop : R.string.power_start), tx, cy + 4 * d, text);
         String s = x.getString(!on ? R.string.power_sub_off : paused ? R.string.power_sub_paused
                 : voice ? R.string.power_sub_voice : R.string.power_sub_listen);
         sub.setColor(on && voice ? Theme.ACCENT_HOT : Theme.TEXT_DIM);
-        c.drawText(s, tx, cy + 26 * d, sub);
+        c.drawText(s, tx, cy + 20 * d, sub);
     }
 }

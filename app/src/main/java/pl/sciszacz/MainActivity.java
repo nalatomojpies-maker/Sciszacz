@@ -243,18 +243,15 @@ public class MainActivity extends Activity {
         pauseBtn.setOnClickListener(v -> toggleMusic());
         TextView next = iconBtn(R.drawable.ic_next, t(R.string.cd_next));
         next.setOnClickListener(v -> mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
-        quickRow.addView(prev, new LinearLayout.LayoutParams(dp(58), dp(44)));
-        LinearLayout.LayoutParams mid = new LinearLayout.LayoutParams(0, dp(44), 1);
+        pauseBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        quickRow.addView(prev, new LinearLayout.LayoutParams(dp(76), dp(58)));
+        LinearLayout.LayoutParams mid = new LinearLayout.LayoutParams(0, dp(58), 1);
         mid.setMarginStart(dp(8));
         mid.setMarginEnd(dp(8));
         quickRow.addView(pauseBtn, mid);
-        quickRow.addView(next, new LinearLayout.LayoutParams(dp(58), dp(44)));
+        quickRow.addView(next, new LinearLayout.LayoutParams(dp(76), dp(58)));
         page.addView(quickRow, lp(-1, -2, 0, 10, 0, 0));
-        restoreBtn = button(t(R.string.btn_restore), R.drawable.ic_restore, true);
-        restoreBtn.setOnClickListener(v -> startService(new Intent(this, ListenService.class)
-                .setAction(ListenService.ACTION_RESTORE)));
-        restoreBtn.setVisibility(View.GONE);
-        page.addView(restoreBtn, lp(-1, -2, 0, 8, 0, 0));
+        page.addView(buildVolumeRow(), lp(-1, -2, 0, 8, 0, 0));
 
         LinearLayout chips = hbox();
         chips.setGravity(Gravity.CENTER);
@@ -269,6 +266,27 @@ public class MainActivity extends Activity {
         page.addView(chipWrap, lp(-1, -2, 0, 10, 0, 0));
 
         LinearLayout mon = card(page, t(R.string.card_monitor), t(R.string.h_monitor));
+        LinearLayout monHead = (LinearLayout) mon.getChildAt(0);
+        TextView cal = label("", 10, Theme.TEXT);
+        cal.setGravity(Gravity.CENTER);
+        cal.setBackground(plate(false, 4));
+        cal.setContentDescription(t(R.string.cd_calibrate));
+        Drawable cd = getDrawable(R.drawable.ic_target);
+        if (cd != null) {
+            cd = cd.mutate();
+            cd.setTint(Theme.ACCENT);
+            cd.setBounds(0, 0, dp(15), dp(15));
+            cal.setCompoundDrawablesRelative(cd, null, null, null);
+            cal.setPaddingRelative(dp(6), 0, 0, 0);
+        }
+        cal.setOnClickListener(v -> {
+            if (!ListenService.running) { toast(t(R.string.toast_start_first)); return; }
+            ListenService.recalibrate = true;
+            toast(t(R.string.toast_calibrating));
+        });
+        LinearLayout.LayoutParams calLp = new LinearLayout.LayoutParams(dp(27), dp(23));
+        calLp.gravity = Gravity.CENTER_VERTICAL;
+        monHead.addView(cal, monHead.getChildCount() - 1, calLp);
         meter = new LevelMeter(this);
         meter.setClickable(true);
         meter.setOnTouchListener((v, e) -> {
@@ -332,6 +350,47 @@ public class MainActivity extends Activity {
         am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
     }
 
+    private SeekBar volBar;
+    private TextView volVal;
+    private boolean volTouching;
+
+    /** Pasek głośności multimediów telefonu (STREAM_MUSIC). */
+    private View buildVolumeRow() {
+        android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+        LinearLayout row = hbox();
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(10), dp(4), dp(12), dp(4));
+        row.setBackground(plate(false, 6));
+        TextView ic = label("", 10, Theme.TEXT);
+        setIcon(ic, R.drawable.ic_restore, Theme.ACCENT, 18);
+        ic.setContentDescription(t(R.string.s_volume));
+        row.addView(ic, new LinearLayout.LayoutParams(-2, -2));
+        volBar = new SeekBar(this);
+        int max = am != null ? am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC) : 15;
+        volBar.setMax(max);
+        volBar.setProgressTintList(ColorStateList.valueOf(Theme.ACCENT));
+        volBar.setProgressBackgroundTintList(ColorStateList.valueOf(Theme.TRACK));
+        volBar.setThumb(thumb());
+        volBar.setSplitTrack(false);
+        volBar.setContentDescription(t(R.string.s_volume));
+        row.addView(volBar, new LinearLayout.LayoutParams(0, dp(32), 1));
+        volVal = label("", 11, Theme.ACCENT_HOT);
+        volVal.setTypeface(mono);
+        volVal.setGravity(Gravity.END);
+        row.addView(volVal, new LinearLayout.LayoutParams(dp(40), -2));
+        if (am != null) volBar.setProgress(am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC));
+        volVal.setText(Math.round(volBar.getProgress() * 100f / Math.max(1, max)) + "%");
+        volBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                volVal.setText(Math.round(p * 100f / Math.max(1, sb.getMax())) + "%");
+                if (fromUser && am != null) am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, p, 0);
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) { volTouching = true; }
+            @Override public void onStopTrackingTouch(SeekBar sb) { volTouching = false; }
+        });
+        return row;
+    }
+
     /** Kwadratowa płytka z samą ikoną. */
     private TextView iconBtn(int icon, String desc) {
         TextView b = label("", 12, Theme.TEXT);
@@ -343,9 +402,9 @@ public class MainActivity extends Activity {
         if (d != null) {
             d = d.mutate();
             d.setTint(Theme.ACCENT);
-            d.setBounds(0, 0, dp(20), dp(20));
+            d.setBounds(0, 0, dp(26), dp(26));
             b.setCompoundDrawablesRelative(d, null, null, null);
-            b.setPaddingRelative(dp(19), 0, 0, 0);
+            b.setPaddingRelative(dp(25), 0, 0, 0);
         }
         return b;
     }
@@ -1493,8 +1552,16 @@ public class MainActivity extends Activity {
 
     private boolean lastPaused;
 
+    private int seenCalibration = ListenService.calibrationSeq;
+
     private void refresh() {
         if (power == null) return;
+        if (ListenService.calibrationSeq != seenCalibration) {
+            seenCalibration = ListenService.calibrationSeq;
+            for (List<Runnable> g : sliderSync.values()) for (Runnable r : new ArrayList<>(g)) r.run();
+            toast(t(R.string.toast_calibrated, String.format(Locale.US, "%.0f", ListenService.calFloorDb),
+                    String.format(Locale.US, "%.1f", ListenService.calThreshDb)));
+        }
         boolean on = ListenService.running;
         boolean paused = on && ListenService.listenPaused;
         boolean voice = on && !paused && ListenService.voiceNow;
@@ -1527,9 +1594,12 @@ public class MainActivity extends Activity {
             lastPaused = playing;
             pauseBtn.setTag(Boolean.TRUE);
             pauseBtn.setText(t(playing ? R.string.btn_music_pause : R.string.btn_music_play));
-            setIcon(pauseBtn, playing ? R.drawable.ic_pause : R.drawable.ic_play, Theme.ACCENT, 18);
+            setIcon(pauseBtn, playing ? R.drawable.ic_pause : R.drawable.ic_play, Theme.ACCENT, 22);
         }
-        restoreBtn.setVisibility(on && ListenService.ducked && !paused ? View.VISIBLE : View.GONE);
+        if (volBar != null && !volTouching && am != null) {
+            int cur = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+            if (volBar.getProgress() != cur) volBar.setProgress(cur);
+        }
 
         readout.setVisibility(prefs.getBoolean(Prefs.MONITOR_TEXT, true) ? View.VISIBLE : View.GONE);
         if (on) {

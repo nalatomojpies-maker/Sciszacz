@@ -207,7 +207,7 @@
     <string name="theme_soft">NÉVOA</string>
     <string name="btn_music_pause">PAUSAR</string>
     <string name="btn_music_play">TOCAR</string>
-    <string name="h_buttons">PERFIS — conjuntos de ajustes; toque para trocar, segure para renomear ou excluir, \"+\" adiciona um novo.\nINICIAR / PARAR — liga e desliga totalmente a escuta.\n⏮ ⏯ ⏭ — controlam o player: faixa anterior, pausar / tocar, próxima faixa (funciona com qualquer player, independentemente da escuta).\nRESTAURAR MÚSICA — aparece quando o som está abaixada: traz de volta na hora e não abaixa de novo por alguns segundos.</string>
+    <string name="h_buttons">PERFIS — conjuntos de ajustes; toque para trocar, segure para renomear ou excluir, \"+\" adiciona um novo.\nINICIAR / PARAR — liga e desliga totalmente a escuta.\n⏮ ⏯ ⏭ — controlam o player: faixa anterior, pausar / tocar, próxima faixa (funciona com qualquer player, independentemente da escuta).\nVOLUME — a barra abaixo dos botões ajusta o volume de mídia do celular (igual às teclas de volume).</string>
     <string name="toast_threshold">Limiar definido: %1$s dB acima do fundo</string>
     <string name="s_language_pick">Idioma</string>
     <string name="cd_prev">Faixa anterior</string>
@@ -226,4 +226,7 @@
     <string name="status_paused_cd">Pausa · %1$s s</string>
     <string name="status_label">ESTADO: %1$s</string>
     <string name="h_default_profiles" formatted="false">\nPERFIS PADRÃO:\nTRABALHO — sensibilidade média, abaixa para 25%, volta após 4 s.\nCASA — sensibilidade máxima e faixa mais ampla (ouve uma criança chamando), abaixa para 10%, volta após 6 s, vibração.\nCALMA — reage só a fala clara e mais longa, abaixamento suave para 40%.</string>
+    <string name="s_volume">Volume de mídia</string>
+    <string name="cd_calibrate">Calibrar o fundo</string>
+    <string name="toast_calibrated">Calibrado: fundo %1$s dB, limiar %2$s dB acima — controles atualizados</string>
 </resources>
