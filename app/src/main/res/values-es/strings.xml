@@ -229,4 +229,8 @@
     <string name="s_volume">Volumen multimedia</string>
     <string name="cd_calibrate">Calibrar el fondo</string>
     <string name="toast_calibrated">Calibrado: fondo %1$s dB, umbral %2$s dB por encima — controles actualizados</string>
+    <string name="dlg_update_title">Actualización disponible</string>
+    <string name="dlg_update_msg">Hay una nueva versión de Breakdown: %1$s (tienes %2$s). ¿Instalarla ahora?</string>
+    <string name="btn_update_now">Actualizar</string>
+    <string name="btn_later">Más tarde</string>
 </resources>

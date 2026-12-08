@@ -229,4 +229,8 @@
     <string name="s_volume">Medienlautstärke</string>
     <string name="cd_calibrate">Hintergrund kalibrieren</string>
     <string name="toast_calibrated">Kalibriert: Hintergrund %1$s dB, Schwelle %2$s dB darüber — Regler angepasst</string>
+    <string name="dlg_update_title">Update verfügbar</string>
+    <string name="dlg_update_msg">Eine neue Version von Breakdown ist da: %1$s (du hast %2$s). Jetzt installieren?</string>
+    <string name="btn_update_now">Aktualisieren</string>
+    <string name="btn_later">Später</string>
 </resources>

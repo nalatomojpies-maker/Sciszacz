@@ -230,4 +230,8 @@
     <string name="s_volume">Media volume</string>
     <string name="cd_calibrate">Calibrate background</string>
     <string name="toast_calibrated">Calibrated: background %1$s dB, threshold %2$s dB above it — sliders updated</string>
+    <string name="dlg_update_title">Update available</string>
+    <string name="dlg_update_msg">A new version of Breakdown is available: %1$s (you have %2$s). Install it now?</string>
+    <string name="btn_update_now">Update</string>
+    <string name="btn_later">Later</string>
 </resources>

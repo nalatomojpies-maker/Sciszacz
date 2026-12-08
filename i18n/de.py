@@ -137,4 +137,8 @@ S = {
 "s_volume": "Medienlautstärke",
 "cd_calibrate": "Hintergrund kalibrieren",
 "toast_calibrated": "Kalibriert: Hintergrund %1$s dB, Schwelle %2$s dB darüber — Regler angepasst",
+"dlg_update_title": "Update verfügbar",
+"dlg_update_msg": "Eine neue Version von Breakdown ist da: %1$s (du hast %2$s). Jetzt installieren?",
+"btn_update_now": "Aktualisieren",
+"btn_later": "Später",
 }

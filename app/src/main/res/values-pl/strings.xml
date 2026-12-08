@@ -229,4 +229,8 @@
     <string name="s_volume">Głośność multimediów</string>
     <string name="cd_calibrate">Kalibruj tło</string>
     <string name="toast_calibrated">Skalibrowano: tło %1$s dB, próg %2$s dB nad tłem — suwaki ustawione</string>
+    <string name="dlg_update_title">Dostępna aktualizacja</string>
+    <string name="dlg_update_msg">Jest nowa wersja Breakdown: %1$s (masz %2$s). Zainstalować teraz?</string>
+    <string name="btn_update_now">Aktualizuj</string>
+    <string name="btn_later">Później</string>
 </resources>

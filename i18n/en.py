@@ -137,4 +137,8 @@ S = {
 "s_volume": "Media volume",
 "cd_calibrate": "Calibrate background",
 "toast_calibrated": "Calibrated: background %1$s dB, threshold %2$s dB above it — sliders updated",
+"dlg_update_title": "Update available",
+"dlg_update_msg": "A new version of Breakdown is available: %1$s (you have %2$s). Install it now?",
+"btn_update_now": "Update",
+"btn_later": "Later",
 }

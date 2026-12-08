@@ -153,4 +153,8 @@ S = {
 "s_volume": "Głośność multimediów",
 "cd_calibrate": "Kalibruj tło",
 "toast_calibrated": "Skalibrowano: tło %1$s dB, próg %2$s dB nad tłem — suwaki ustawione",
+"dlg_update_title": "Dostępna aktualizacja",
+"dlg_update_msg": "Jest nowa wersja Breakdown: %1$s (masz %2$s). Zainstalować teraz?",
+"btn_update_now": "Aktualizuj",
+"btn_later": "Później",
 }

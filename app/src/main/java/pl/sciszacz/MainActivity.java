@@ -142,8 +142,8 @@ public class MainActivity extends Activity {
         if (!prefs.getBoolean(Prefs.WELCOME_SHOWN, false)) {
             showOnboarding();
         } else {
-            long last = prefs.getLong("last_update_check", 0);
-            if (System.currentTimeMillis() - last > 6 * 3600_000L) checkUpdates(false);
+            // przy każdym uruchomieniu sprawdź w tle, czy jest nowa wersja
+            if (state == null) checkUpdates(false);
             if (prefs.getBoolean(Prefs.AUTO_RESUME, true) && prefs.getBoolean(Prefs.WAS_RUNNING, false)
                     && !ListenService.running && hasMic()) {
                 startListening();
@@ -1501,6 +1501,8 @@ public class MainActivity extends Activity {
 
     // ================================================================ aktualizacje
 
+    private static boolean promptedThisSession;
+
     private void checkUpdates(boolean manual) {
         if (manual) updateBtn.setText(t(R.string.btn_checking));
         Updater.check(this, (newer, error) -> {
@@ -1517,6 +1519,14 @@ public class MainActivity extends Activity {
             }
             pendingRelease = newer;
             String v = "1." + newer.versionCode;
+            if (!manual && onboarding == null && !promptedThisSession) {
+                promptedThisSession = true;
+                dialog().setTitle(t(R.string.dlg_update_title))
+                        .setMessage(t(R.string.dlg_update_msg, v, Updater.installedName(this)))
+                        .setPositiveButton(t(R.string.btn_update_now), (d, w) -> startUpdate())
+                        .setNegativeButton(t(R.string.btn_later), null)
+                        .show();
+            }
             updateBanner.setText(t(R.string.btn_install, v));
             updateBanner.setVisibility(View.VISIBLE);
             updateBtn.setText(t(R.string.btn_install, v));
