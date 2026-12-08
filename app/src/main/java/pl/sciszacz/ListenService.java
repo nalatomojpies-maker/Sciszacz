@@ -79,6 +79,11 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile boolean passEnabled;
     private volatile boolean sleepPause, autoOffUnplugged;
     private volatile boolean alarmMode, alarmFlash;
+    // tryb OTOCZENIE
+    private volatile boolean ambientMode, ambAlarm;
+    private volatile int ambGainDb = 12, ambLow = 150, ambHigh = 6000, ambLimitDb = -6, ambGate = 3;
+    private volatile int autoOffDelayS = 30;
+    static volatile boolean ambientOn;                  // dla ekranu
     private long lastAlarmMs;
     private volatile int beepSamples;                    // ile próbek sygnału alarmowego zostało
     private int beepPhase;
@@ -139,6 +144,15 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
         alarmMode = Prefs.getBool(p, Prefs.ALARM_MODE);
         alarmFlash = Prefs.getBool(p, Prefs.ALARM_FLASH);
+        ambientMode = p.getInt(Prefs.APP_MODE, 0) == 1;
+        ambientOn = ambientMode;
+        ambAlarm = Prefs.getBool(p, Prefs.AMB_ALARM);
+        ambGainDb = Prefs.getInt(p, Prefs.AMB_GAIN);
+        ambLow = Prefs.getInt(p, Prefs.AMB_LOW);
+        ambHigh = Prefs.getInt(p, Prefs.AMB_HIGH);
+        ambLimitDb = Prefs.getInt(p, Prefs.AMB_LIMIT);
+        ambGate = Prefs.getInt(p, Prefs.AMB_GATE);
+        autoOffDelayS = Prefs.getInt(p, Prefs.AUTO_OFF_DELAY_S);
         pauseHold = Prefs.getBool(p, Prefs.PAUSE_HOLD);
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
@@ -222,7 +236,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private void setPaused(boolean p) {
         listenPaused = p;
         if (p && ducked) forceRestore = true;
-        status = p ? R.string.status_paused : R.string.status_listening;
+        status = p ? R.string.status_paused : idleStatus();
         updateNotification();
     }
 
@@ -263,7 +277,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             title = Lang.s(this, R.string.notif_title_voice, prof);
             text = Lang.s(this, pauseMode ? R.string.notif_text_pausedmusic : R.string.notif_text_ducked);
         } else {
-            title = Lang.s(this, R.string.notif_title_listen, prof);
+            title = Lang.s(this, ambientMode ? R.string.notif_title_ambient : R.string.notif_title_listen, prof);
             text = Lang.s(this, R.string.notif_text_listen);
         }
         Notification.Builder b = new Notification.Builder(this, CHANNEL_ID)
@@ -332,7 +346,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             fail(R.string.err_mic_busy);
             return;
         }
-        status = R.string.status_listening;
+        status = idleStatus();
 
         while (!stopFlag) {
             int n = rec.read(buf, 0, FRAME);
@@ -413,7 +427,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 }
                 if (!headphones) {
                     if (unpluggedSince == 0) unpluggedSince = now;
-                    else if (autoOffUnplugged && now - unpluggedSince > 5 * 60_000L) {
+                    else if (autoOffUnplugged && now - unpluggedSince > autoOffDelayS * 1000L) {
                         unpluggedSince = 0;
                         EventLog.add(this, 'U', null);
                         main.post(this::stopFromBackground);
@@ -432,7 +446,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                     continue;
                 }
                 if (!voiceActive && !listenPaused) {
-                    status = (!headphonesOnly || headphones) ? R.string.status_listening : R.string.status_plug;
+                    status = (!headphonesOnly || headphones) ? idleStatus() : R.string.status_plug;
                 }
             }
 
@@ -565,6 +579,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     private float calPeak = -200f;
 
+    private int idleStatus() {
+        return ambientMode ? R.string.status_ambient : R.string.status_listening;
+    }
+
     // ================================================================ tryb snu
 
     /** Tryb ALARM: pauza odtwarzania, wzmocniony dźwięk otoczenia + sygnał, wibracja, ekran, powiadomienie. */
@@ -693,12 +711,24 @@ public class ListenService extends Service implements SharedPreferences.OnShared
      * Gdy wykryto mowę (i opcja jest włączona), podaje dźwięk z mikrofonu do słuchawek.
      * Osobny strumień „dostępności”, więc ściszenie muzyki go nie dotyczy. Płynne narastanie/wygaszanie.
      */
+    // tor OTOCZENIA: filtry, bramka szumu, ogranicznik
+    private Biquad ambHp, ambLp;
+    private int ambHpF = -1, ambLpF = -1;
+    private float gateEnv = 0f, gateGain = 1f, limGain = 1f;
+
     private void passthrough(short[] in, int n) {
         boolean phonesOk = headphonesOn;   // dźwięk otoczenia/sygnał tylko do słuchawek (głośnik = sprzężenie)
-        boolean on = (passEnabled || alarmMode) && passWanted && !listenPaused && phonesOk;
-        float target = on
-                ? (float) Math.pow(10, (passGainDb + (alarmMode ? 6 : 0)) / 20.0)
-                        * (ducked && !pauseMode && !alarmMode ? passComp : 1f) : 0f;
+        boolean on;
+        float target;
+        if (ambientMode) {
+            on = !listenPaused && phonesOk && !sleepFading;
+            target = on ? (float) Math.pow(10, ambGainDb / 20.0) : 0f;
+        } else {
+            on = (passEnabled || alarmMode) && passWanted && !listenPaused && phonesOk;
+            target = on
+                    ? (float) Math.pow(10, (passGainDb + (alarmMode ? 6 : 0)) / 20.0)
+                            * (ducked && !pauseMode && !alarmMode ? passComp : 1f) : 0f;
+        }
         if (beepSamples > 0 && phonesOk) target = Math.max(target, 1f);
         if (target == 0f && passGain < 0.002f) {
             passGain = 0f;
@@ -711,12 +741,38 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         if (track == null) track = createTrack();
         if (track == null) return;
         if (track.getPlayState() != android.media.AudioTrack.PLAYSTATE_PLAYING) track.play();
+
+        if (ambientMode && (ambHpF != ambLow || ambLpF != ambHigh || ambHp == null)) {
+            ambHpF = ambLow;
+            ambLpF = ambHigh;
+            ambHp = Biquad.highPass(SAMPLE_RATE, ambLow);
+            ambLp = Biquad.lowPass(SAMPLE_RATE, Math.min(ambHigh, SAMPLE_RATE / 2 - 200));
+        }
+        // próg bramki: tło + 4 dB; tłumienie do 15 dB przy sile 10
+        float gateThr = (float) (Math.pow(10, (Math.max(floorDb, -80f) + 4f) / 20.0) * 32768.0);
+        float gateMin = (float) Math.pow(10, -ambGate * 1.5f / 20.0);
+        float limit = (float) (Math.pow(10, ambLimitDb / 20.0) * 32767.0);
+
         float g = passGain;
         for (int i = 0; i < n; i++) {
             g += (target - g) * 0.0015f;               // ~40 ms narastania / wygaszania
-            double x = passHp.process(in[i]) * g;
-            if (x > 24000) x = 24000 + (x - 24000) * 0.2;  // miękki ogranicznik
-            if (x < -24000) x = -24000 + (x + 24000) * 0.2;
+            double x;
+            if (ambientMode) {
+                x = ambLp.process(ambHp.process(in[i]));
+                float ax = (float) Math.abs(x);
+                gateEnv += (ax - gateEnv) * (ax > gateEnv ? 0.02f : 0.0008f);
+                float gTarget = gateEnv > gateThr ? 1f : gateMin;
+                gateGain += (gTarget - gateGain) * (gTarget > gateGain ? 0.01f : 0.0005f);
+                x *= g * gateGain;
+                double ay = Math.abs(x) * limGain;
+                if (ay > limit) limGain = (float) (limit / Math.abs(x));   // natychmiastowe ograniczenie szczytu
+                else limGain += (1f - limGain) * 0.0003f;                    // powolny powrót
+                x *= limGain;
+            } else {
+                x = passHp.process(in[i]) * g;
+                if (x > 24000) x = 24000 + (x - 24000) * 0.2;  // miękki ogranicznik
+                if (x < -24000) x = -24000 + (x + 24000) * 0.2;
+            }
             if (beepSamples > 0) {             // sygnał alarmowy: 1 kHz, 150 ms dźwięku / 100 ms przerwy
                 beepSamples--;
                 int pos = beepSamples % 4000;
@@ -853,6 +909,17 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             return;
         }
         duckStartMs = SystemClock.elapsedRealtime();
+        if (ambientMode) {                     // otoczenie gra cały czas — przy dźwięku tylko alarm (opcjonalnie)
+            if (ambAlarm) {
+                EventLog.add(this, 'A', null);
+                alarm();
+            } else {
+                ducked = true;
+                status = R.string.status_voice;
+                updateNotification();
+            }
+            return;
+        }
         if (alarmMode) {
             EventLog.add(this, 'A', null);
             alarm();
@@ -906,17 +973,17 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         if (testActive) {
             testActive = false;
             ducked = false;
-            status = listenPaused ? R.string.status_paused : R.string.status_listening;
+            status = listenPaused ? R.string.status_paused : idleStatus();
             return;
         }
-        if (duckStartMs > 0 && !alarmMode) {
+        if (duckStartMs > 0 && !alarmMode && !ambientMode) {
             String secs = String.format(java.util.Locale.US, "%.1f",
                     (SystemClock.elapsedRealtime() - duckStartMs) / 1000f);
             EventLog.add(this, pauseMode ? 'P' : 'D', secs);
         }
         duckStartMs = 0;
         ducked = false;
-        status = listenPaused ? R.string.status_paused : R.string.status_listening;
+        status = listenPaused ? R.string.status_paused : idleStatus();
         updateNotification();
         if (pausedByUs) {
             pausedByUs = false;

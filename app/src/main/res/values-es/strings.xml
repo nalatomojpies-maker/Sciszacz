@@ -2,7 +2,7 @@
 <resources>
     <string name="by_author">por %1$s</string>
     <string name="tab_main">PRINCIPAL</string>
-    <string name="tab_adv">AVANZADO</string>
+    <string name="tab_adv">AJUSTES</string>
     <string name="tab_info">INFO</string>
     <string name="status_off">Apagado</string>
     <string name="status_listening">Escuchando</string>
@@ -40,9 +40,9 @@
     <string name="noise_rejected">✕ ruido filtrado</string>
     <string name="card_settings">AJUSTES · %1$s</string>
     <string name="s_sensitivity">Sensibilidad</string>
-    <string name="h_sensitivity">Con qué facilidad un sonido se considera voz. Más alta = reacciona a voces más bajas, pero hay más falsas alarmas. Más baja = solo voz clara y fuerte.</string>
+    <string name="h_sensitivity">Con qué facilidad un sonido cuenta como voz. Más alto = reacciona a voz más baja, pero más falsas alarmas. Más bajo = solo voz clara y fuerte. Con la calibración adaptativa fija el margen sobre el fondo actual. En modo ENTORNO solo actúa con la alarma activada.</string>
     <string name="s_reaction">Tiempo de reacción</string>
-    <string name="h_reaction">Cuánta voz debe oír antes de reaccionar. Menos = baja antes; más = ignora sonidos cortos y se equivoca menos.</string>
+    <string name="h_reaction">Cuánta voz debe oír antes de reaccionar. Más corto = reacción más rápida; más largo = ignora sonidos breves y se equivoca menos.</string>
     <string name="s_mode">Al detectar sonido</string>
     <string name="mode_duck">BAJAR</string>
     <string name="mode_pause">PAUSA</string>
@@ -88,7 +88,7 @@
     <string name="btn_reset">Restaurar</string>
     <string name="card_detect">DETECCIÓN · %1$s</string>
     <string name="s_thresh">Umbral sobre el fondo</string>
-    <string name="h_thresh">Lo mismo que la sensibilidad, en decibelios: cuánto más fuerte que el fondo debe ser un sonido. Menos = más sensible.</string>
+    <string name="h_thresh">Igual que la sensibilidad, en decibelios: cuánto más fuerte que el fondo debe ser un sonido. Menos = más sensible. Con calibración adaptativa es el margen sobre el límite superior del fondo.</string>
     <string name="s_noise">Filtrar ruidos repentinos</string>
     <string name="h_noise">Ignora golpes, tos, estornudos, objetos que caen y crujidos. Solo reacciona a sonidos con tono de voz.</string>
     <string name="s_noise_strength">Fuerza del filtro</string>
@@ -96,11 +96,11 @@
     <string name="s_gate">Puerta de silencio</string>
     <string name="h_gate">En una habitación muy silenciosa el fondo se cuenta al menos desde este valor, para que pequeños ruidos no lo activen.</string>
     <string name="s_adapt">Adaptación al fondo</string>
-    <string name="h_adapt">Lo rápido que la app se acostumbra a un ruido constante (ventilador, tráfico) para que deje de activarla.</string>
+    <string name="h_adapt">Lo rápido que la app se acostumbra a un ruido constante (ventilador, tráfico) para que deje de activarla. Con calibración adaptativa: velocidad con la que se ajusta el umbral.</string>
     <string name="s_lowcut">Filtro — corte bajo</string>
-    <string name="h_lowcut">Elimina sonidos graves: zumbidos, pasos, bajos del entorno. Más alto = menos graves, pero las voces masculinas graves se oirán peor.</string>
+    <string name="h_lowcut">Elimina graves en la detección de voz: zumbido, pasos, bajos. Más alto = menos graves, pero las voces graves pueden detectarse peor. No cambia lo que oyes en los auriculares.</string>
     <string name="s_highcut">Filtro — corte alto</string>
-    <string name="h_highcut">Límite superior de la banda de voz. Más alto = se oyen mejor las voces agudas (p. ej. niños), pero también más siseos.</string>
+    <string name="h_highcut">Límite superior de la banda donde se busca la voz. Más bajo = menos reacciones a siseos y chirridos. No cambia lo que oyes en los auriculares.</string>
     <string name="btn_calibrate">CALIBRAR FONDO</string>
     <string name="h_calibrate">Mide durante 2 segundos el silencio a tu alrededor y reajusta el nivel de fondo.</string>
     <string name="toast_start_first">Activa primero la escucha</string>
@@ -273,7 +273,7 @@
     <string name="s_sleep_pause">El temporizador detiene la reproducción</string>
     <string name="h_sleep_pause">Al terminar el temporizador, el sonido baja durante unos 8 s, la reproducción se detiene (el volumen vuelve al anterior) y después se apaga la escucha.</string>
     <string name="s_auto_off">Apagar al desconectar los auriculares</string>
-    <string name="h_auto_off">Si los auriculares están desconectados más de 5 minutos, la escucha se apaga sola: ahorra batería si te olvidas.</string>
+    <string name="h_auto_off">Al desconectar los auriculares, la escucha se apaga sola tras un momento (el tiempo se ajusta abajo): ahorra batería.</string>
     <string name="status_sleep_fading">Temporizador — bajando</string>
     <string name="mode_alarm">ALARMA</string>
     <string name="notif_alarm_channel">Alarma</string>
@@ -313,4 +313,42 @@
     <string name="s_test_mode">Modo prueba</string>
     <string name="h_test_mode">Para ajustar la sensibilidad: al detectar voz la app solo vibra brevemente y suma un contador; no baja ni pausa el sonido. Se apaga al detener la escucha.</string>
     <string name="status_test_hit">Prueba: voz detectada (%1$d)</string>
+    <string name="more_settings_easy">Más opciones en AJUSTES — cambia a PRO.</string>
+    <string name="app_mode_media">MULTIMEDIA</string>
+    <string name="app_mode_ambient">ENTORNO</string>
+    <string name="app_mode_media_sub">baja cuando te hablan</string>
+    <string name="app_mode_ambient_sub">amplifica los sonidos de alrededor</string>
+    <string name="h_app_mode">MULTIMEDIA — escuchas música, pódcasts, vídeos; cuando alguien te habla, la reproducción baja o se detiene.\nENTORNO — tus auriculares se convierten en un amplificador: el micrófono les envía continuamente los sonidos de alrededor, amplificados y limpios; alarma opcional al detectar un sonido. Este modo gasta más batería.</string>
+    <string name="card_ambient">AMPLIFICACIÓN DEL ENTORNO</string>
+    <string name="h_ambient">El sonido del micrófono llega amplificado a los auriculares. El volumen total también se regula con el volumen del teléfono. Cuida tu oído: empieza con poca ganancia. Con los auriculares cerca del micrófono puede haber pitidos; baja entonces la ganancia.</string>
+    <string name="s_amb_preset">Tono</string>
+    <string name="h_amb_preset">VOZ — voces claras, menos graves y ruido. NATURAL — banda completa. DETALLE — más agudos (pasos, crujidos, llanto de bebé).</string>
+    <string name="amb_preset_speech">VOZ</string>
+    <string name="amb_preset_natural">NATURAL</string>
+    <string name="amb_preset_detail">DETALLE</string>
+    <string name="s_amb_gain">Ganancia</string>
+    <string name="h_amb_gain">Cuánto más fuerte oyes el entorno. Empieza bajo.</string>
+    <string name="s_amb_limit">Limitador de sonidos fuertes</string>
+    <string name="h_amb_limit">Protege el oído: los sonidos fuertes repentinos (golpe, grito) se limitan a este nivel. Más bajo = más seguro.</string>
+    <string name="s_amb_gate">Reducción de ruido</string>
+    <string name="h_amb_gate">Silencia el leve ruido de fondo entre sonidos (ventilador, ruido del micro). Más alto = más silencio entre sonidos.</string>
+    <string name="s_amb_low">Corte de graves</string>
+    <string name="h_amb_low">Elimina sonidos graves: retumbe, viento, pasos. Más alto = menos graves.</string>
+    <string name="s_amb_high">Corte de agudos</string>
+    <string name="h_amb_high">Los sonidos más agudos que pasan. Más bajo = menos siseo, más alto = más detalle.</string>
+    <string name="s_amb_alarm">Alarma al detectar un sonido</string>
+    <string name="h_amb_alarm">Al detectar una voz o un sonido fuerte: vibración, señal en los auriculares, pantalla encendida, notificación (y linterna si está activada).</string>
+    <string name="card_ui_level">NIVEL DE AJUSTES</string>
+    <string name="h_ui_level">FÁCIL — solo las opciones más importantes y la calibración adaptativa; el resto se ajusta solo. PRO — todos los ajustes: detección, filtros, reacción, micrófono, entornos, copia de seguridad.</string>
+    <string name="ui_easy">FÁCIL</string>
+    <string name="ui_pro">PRO</string>
+    <string name="card_view">PANTALLA PRINCIPAL</string>
+    <string name="s_show_player">Controles del reproductor</string>
+    <string name="h_show_player">Botones anterior / pausa-reproducir / siguiente en la pantalla principal.</string>
+    <string name="s_show_volume">Control de volumen del teléfono</string>
+    <string name="h_show_volume">Control de volumen multimedia en la pantalla principal.</string>
+    <string name="s_auto_off_delay">Apagar tras desconectar en</string>
+    <string name="h_auto_off_delay">Cuánto tiempo después de desconectar los auriculares se apaga la escucha. Una caída breve (p. ej. reconexión Bluetooth) no la apaga.</string>
+    <string name="status_ambient">Amplificando el entorno</string>
+    <string name="notif_title_ambient">Breakdown amplifica el entorno · %1$s</string>
 </resources>

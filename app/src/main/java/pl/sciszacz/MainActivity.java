@@ -251,7 +251,11 @@ public class MainActivity extends Activity {
         page.removeAllViews();
         sliderSync.clear();
 
-        page.addView(buildProfileRow(), lp(-1, -2, 0, 12, 0, 0));
+        boolean pro = prefs.getBoolean(Prefs.UI_PRO, false);
+        boolean ambient = prefs.getInt(Prefs.APP_MODE, 0) == 1;
+        detectDeps.clear();
+        page.addView(buildAppModeRow(ambient), lp(-1, -2, 0, 12, 0, 0));
+        page.addView(buildProfileRow(), lp(-1, -2, 0, 10, 0, 0));
 
         // STAN — nad przyciskiem, jedna linia o stałej wysokości
         statusText = label("", 11, Theme.TEXT_DIM);
@@ -285,7 +289,10 @@ public class MainActivity extends Activity {
         quickRow.addView(pauseBtn, mid);
         quickRow.addView(next, new LinearLayout.LayoutParams(dp(76), dp(58)));
         page.addView(quickRow, lp(-1, -2, 0, 10, 0, 0));
-        page.addView(buildVolumeRow(), lp(-1, -2, 0, 8, 0, 0));
+        quickRow.setVisibility(!ambient && prefs.getBoolean(Prefs.SHOW_PLAYER, true) ? View.VISIBLE : View.GONE);
+        View volRow = buildVolumeRow();
+        page.addView(volRow, lp(-1, -2, 0, 8, 0, 0));
+        volRow.setVisibility(prefs.getBoolean(Prefs.SHOW_VOLUME, true) ? View.VISIBLE : View.GONE);
 
         LinearLayout chips = hbox();
         chips.setGravity(Gravity.CENTER);
@@ -303,6 +310,8 @@ public class MainActivity extends Activity {
         modeCard = card(page, t(R.string.s_mode).toUpperCase(Locale.getDefault()), t(R.string.h_mode));
         modeCard.setPadding(dp(16), dp(12), dp(16), dp(12));
         addModeSelector(modeCard, duckBox);
+        modeCard.setVisibility(ambient ? View.GONE : View.VISIBLE);
+        if (ambient) buildAmbientCard(page, pro);
 
         LinearLayout sleepCard = card(page, t(R.string.card_sleep), t(R.string.h_sleep));
         sleepCard.setPadding(dp(16), dp(12), dp(16), dp(12));
@@ -352,7 +361,7 @@ public class MainActivity extends Activity {
         readout.setLineSpacing(0, 1f);
         // sztywna wysokość w pikselach — znaki z innych krojów (np. ✕) nie zmienią rozmiaru monitora
         mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
-        Switch testSw = makeSwitch(mon, R.string.s_test_mode, R.string.h_test_mode);
+        Switch testSw = makeSwitch(pro ? mon : vbox(), R.string.s_test_mode, R.string.h_test_mode);
         testSw.setChecked(ListenService.testMode);
         testSw.setOnCheckedChangeListener((b, c) -> {
             ListenService.testMode = c;
@@ -363,25 +372,124 @@ public class MainActivity extends Activity {
         LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), null);
         setCard = set;
         monCard = mon;
-        addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 5, true,
-                v -> Math.round((300 - v) * 100f / 270f) + "%");
-        addSlider(set, R.string.s_reaction, R.string.h_reaction,
-                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
+        detectDeps.add(addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 5, true,
+                v -> Math.round((300 - v) * 100f / 270f) + "%"));
+        detectDeps.add((View) addProfileSwitch(set, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE).getParent());
+        if (pro) detectDeps.add(addSlider(set, R.string.s_reaction, R.string.h_reaction,
+                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms"));
         set.addView(duckBox);
+        duckBox.setVisibility(ambient ? View.GONE : duckBox.getVisibility());
         addSlider(duckBox, R.string.s_duck_to, R.string.h_duck_to, Prefs.DUCK_PERCENT, 0, 80, 1, false,
                 v -> v == 0 ? t(R.string.val_silence) : v + "%");
-        holdBox = addSlider(set, R.string.s_hold, R.string.h_hold, Prefs.HOLD_MS, 500, 15000, 250, false,
+        LinearLayout mediaOnly = vbox();
+        set.addView(mediaOnly);
+        mediaOnly.setVisibility(ambient ? View.GONE : View.VISIBLE);
+        holdBox = addSlider(mediaOnly, R.string.s_hold, R.string.h_hold, Prefs.HOLD_MS, 500, 15000, 250, false,
                 v -> String.format(Locale.US, "%.1f s", v / 1000f));
-        fadeBox = addSlider(set, R.string.s_fade, R.string.h_fade, Prefs.FADE_MS, 0, 10000, 250, false,
+        fadeBox = addSlider(pro ? mediaOnly : vbox(), R.string.s_fade, R.string.h_fade, Prefs.FADE_MS, 0, 10000, 250, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
         applyModeDeps();
-        TextView more = hint(t(R.string.more_settings));
+        TextView more = hint(t(pro ? R.string.more_settings : R.string.more_settings_easy));
         more.setGravity(Gravity.CENTER);
         set.addView(more, lp(-1, -2, 0, 14, 0, 0));
 
         makeCollapsible(monCard, "ui_mon_collapsed", null);
         makeCollapsible(setCard, "ui_set_collapsed", null);
         applyMainSizes();
+        applyDetectDeps();
+    }
+
+    /** Dwie duże płytki: MULTIMEDIA (ściszanie odtwarzania) i OTOCZENIE (wzmacnianie dźwięków wokół). */
+    private View buildAppModeRow(boolean ambient) {
+        LinearLayout row = hbox();
+        int[] names = {R.string.app_mode_media, R.string.app_mode_ambient};
+        int[] subs = {R.string.app_mode_media_sub, R.string.app_mode_ambient_sub};
+        int[] icons = {R.drawable.ic_mode_media, R.drawable.ic_mode_ambient};
+        for (int i = 0; i < 2; i++) {
+            final int m = i;
+            boolean sel = (i == 1) == ambient;
+            LinearLayout tile = hbox();
+            tile.setGravity(Gravity.CENTER_VERTICAL);
+            tile.setPadding(dp(12), dp(8), dp(10), dp(8));
+            tile.setBackground(sel ? new Plate(density, Theme.SEL_BG, Theme.blend(Theme.SEL_BG, Theme.BG, 0.4f),
+                    Theme.ACCENT, Theme.ACCENT_HOT, 10) : plate(false, 10));
+            ImageView ic = new ImageView(this);
+            Drawable d = getDrawable(icons[i]);
+            if (d != null) { d = d.mutate(); d.setTint(sel ? Theme.ACCENT_HOT : Theme.TEXT_DIM); }
+            ic.setImageDrawable(d);
+            tile.addView(ic, new LinearLayout.LayoutParams(dp(24), dp(24)));
+            LinearLayout tx = vbox();
+            tx.setPaddingRelative(dp(9), 0, 0, 0);
+            TextView n = label(t(names[i]), 13, sel ? Theme.SEL_TEXT : Theme.TEXT);
+            n.setTypeface(condensed);
+            n.setLetterSpacing(0.14f);
+            n.setSingleLine(true);
+            tx.addView(n);
+            TextView sb = label(t(subs[i]), 9, Theme.TEXT_FAINT);
+            sb.setSingleLine(true);
+            sb.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            tx.addView(sb);
+            tile.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+            tile.setClickable(true);
+            tile.setOnClickListener(v -> {
+                if ((m == 1) == (prefs.getInt(Prefs.APP_MODE, 0) == 1)) return;
+                prefs.edit().putInt(Prefs.APP_MODE, m).apply();
+                rebuildProfileViews();
+            });
+            row.addView(tile, weighted(i == 0 ? 0 : 5, i == 0 ? 5 : 0));
+            ((LinearLayout.LayoutParams) tile.getLayoutParams()).height = dp(54);
+        }
+        LinearLayout wrapRow = hbox();
+        wrapRow.setGravity(Gravity.CENTER_VERTICAL);
+        wrapRow.addView(row, new LinearLayout.LayoutParams(0, -2, 1));
+        wrapRow.addView(helpIcon(t(R.string.h_app_mode)), helpLp());
+        return wrapRow;
+    }
+
+    /** Karta trybu OTOCZENIE: barwa, wzmocnienie, ogranicznik, redukcja szumu, alarm. */
+    private void buildAmbientCard(LinearLayout page, boolean pro) {
+        LinearLayout c = card(page, t(R.string.card_ambient), t(R.string.h_ambient));
+        // gotowe barwy
+        c.addView(labelRow(t(R.string.s_amb_preset), t(R.string.h_amb_preset), null), lp(-1, -2, 0, 10, 0, 4));
+        LinearLayout seg = hbox();
+        seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        seg.setPadding(dp(2), dp(2), dp(2), dp(2));
+        int[] names = {R.string.amb_preset_speech, R.string.amb_preset_natural, R.string.amb_preset_detail};
+        int[][] vals = {{300, 4000, 5}, {120, 7000, 2}, {200, 8000, 3}};   // dół Hz, góra Hz, redukcja szumu
+        int curLow = Prefs.getInt(prefs, Prefs.AMB_LOW), curHigh = Prefs.getInt(prefs, Prefs.AMB_HIGH);
+        for (int i = 0; i < 3; i++) {
+            final int[] v = vals[i];
+            boolean sel = curLow == v[0] && curHigh == v[1];
+            TextView b = label(t(names[i]), 10, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            b.setTypeface(condensed);
+            b.setGravity(Gravity.CENTER);
+            b.setSingleLine(true);
+            fitText(b, 7, 10);
+            if (sel) b.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            b.setOnClickListener(x -> {
+                Prefs.putInt(prefs, Prefs.AMB_LOW, v[0]);
+                Prefs.putInt(prefs, Prefs.AMB_HIGH, v[1]);
+                Prefs.putInt(prefs, Prefs.AMB_GATE, v[2]);
+                rebuildProfileViews();
+            });
+            seg.addView(b, new LinearLayout.LayoutParams(0, dp(26), 1));
+        }
+        c.addView(seg);
+        addSlider(c, R.string.s_amb_gain, R.string.h_amb_gain, Prefs.AMB_GAIN, 0, 30, 1, false, v -> "+" + v + " dB");
+        addSlider(c, R.string.s_amb_limit, R.string.h_amb_limit, Prefs.AMB_LIMIT, -30, -1, 1, false, v -> v + " dB");
+        if (pro) {
+            addSlider(c, R.string.s_amb_gate, R.string.h_amb_gate, Prefs.AMB_GATE, 0, 10, 1, false, v -> v + "/10");
+            addSlider(c, R.string.s_amb_low, R.string.h_amb_low, Prefs.AMB_LOW, 50, 600, 25, false, v -> v + " Hz");
+            addSlider(c, R.string.s_amb_high, R.string.h_amb_high, Prefs.AMB_HIGH, 2000, 8000, 250, false, v -> v + " Hz");
+        }
+        Switch al = addProfileSwitch(c, R.string.s_amb_alarm, R.string.h_amb_alarm, Prefs.AMB_ALARM);
+        View flash = pro ? (View) addProfileSwitch(c, R.string.s_alarm_flash, R.string.h_alarm_flash, Prefs.ALARM_FLASH).getParent() : null;
+        if (flash != null) setActive(flash, al.isChecked());
+        al.setOnCheckedChangeListener((b, on) -> {
+            Prefs.putBool(prefs, Prefs.AMB_ALARM, on);
+            if (flash != null) setActive(flash, on);
+            applyDetectDeps();
+        });
     }
 
     /** Stuknięcie w monitor: próg reakcji = poziom w miejscu stuknięcia. */
@@ -762,6 +870,39 @@ public class MainActivity extends Activity {
         LinearLayout page = tabPages[1];
         page.removeAllViews();
         String prof = Prefs.activeName(this);
+        boolean pro = prefs.getBoolean(Prefs.UI_PRO, false);
+        advDetectDeps.clear();
+        mediaDeps.clear();
+        LinearLayout proPage = pro ? page : vbox();   // w trybie ŁATWYM karty PRO nie trafiają na ekran
+
+        // ---- poziom ustawień
+        LinearLayout lvl = card(page, t(R.string.card_ui_level), t(R.string.h_ui_level));
+        LinearLayout lseg = hbox();
+        lseg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        lseg.setPadding(dp(3), dp(3), dp(3), dp(3));
+        int[] ln = {R.string.ui_easy, R.string.ui_pro};
+        for (int i = 0; i < 2; i++) {
+            final boolean wantPro = i == 1;
+            boolean sel = wantPro == pro;
+            TextView b = label(t(ln[i]), 13, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            b.setTypeface(condensed);
+            b.setLetterSpacing(0.2f);
+            b.setGravity(Gravity.CENTER);
+            if (sel) b.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            b.setOnClickListener(v -> {
+                if (prefs.getBoolean(Prefs.UI_PRO, false) == wantPro) return;
+                prefs.edit().putBoolean(Prefs.UI_PRO, wantPro).apply();
+                rebuildProfileViews();
+            });
+            lseg.addView(b, new LinearLayout.LayoutParams(0, dp(34), 1));
+        }
+        lvl.addView(lseg, lp(-1, -2, 0, 10, 0, 0));
+
+        // ---- widok ekranu głównego
+        LinearLayout view = card(page, t(R.string.card_view), null);
+        addViewSwitch(view, R.string.s_show_player, R.string.h_show_player, Prefs.SHOW_PLAYER);
+        addViewSwitch(view, R.string.s_show_volume, R.string.h_show_volume, Prefs.SHOW_VOLUME);
+        addCommonSwitch(view, R.string.s_monitor_text, R.string.h_monitor_text, Prefs.MONITOR_TEXT, true);
 
         // ---- profil
         LinearLayout pc = card(page, t(R.string.card_profile, prof), t(R.string.h_profile));
@@ -789,7 +930,7 @@ public class MainActivity extends Activity {
         pc.addView(r2, lp(-1, -2, 0, 10, 0, 0));
 
         // ---- warunki otoczenia
-        LinearLayout env = card(page, t(R.string.card_env), t(R.string.h_env));
+        LinearLayout env = card(proPage, t(R.string.card_env), t(R.string.h_env));
         envRow = hbox();
         HorizontalScrollView envScroll = new HorizontalScrollView(this);
         envScroll.setHorizontalScrollBarEnabled(false);
@@ -812,22 +953,25 @@ public class MainActivity extends Activity {
         env.addView(er, lp(-1, -2, 0, 10, 0, 0));
 
         // ---- detekcja
-        LinearLayout d = card(page, t(R.string.card_detect, prof), null);
-        addProfileSwitch(d, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
-        addSlider(d, R.string.s_thresh, R.string.h_thresh,
-                Prefs.THRESH_X10, 30, 300, 5, false, v -> String.format(Locale.US, "%.1f dB", v / 10f));
+        LinearLayout d = card(proPage, t(R.string.card_detect, prof), null);
+        Switch adSw = addProfileSwitch(d, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
+        advDetectDeps.add((View) adSw.getParent());
+        advDetectDeps.add(addSlider(d, R.string.s_thresh, R.string.h_thresh,
+                Prefs.THRESH_X10, 30, 300, 5, false, v -> String.format(Locale.US, "%.1f dB", v / 10f)));
         Switch noiseSw = addProfileSwitch(d, R.string.s_noise, R.string.h_noise, Prefs.IMPULSE_FILTER);
         View noiseBox = addSlider(d, R.string.s_noise_strength, R.string.h_noise_strength,
                 Prefs.FILTER_STRENGTH, 1, 10, 1, false, v -> v + "/10");
         linkSwitch(noiseSw, Prefs.IMPULSE_FILTER, noiseBox);
+        advDetectDeps.add((View) noiseSw.getParent());
+        if (noiseSw.isChecked()) advDetectDeps.add(noiseBox);
         addSlider(d, R.string.s_gate, R.string.h_gate,
                 Prefs.GATE_DB, -80, -30, 1, false, v -> v + " dB");
         addSlider(d, R.string.s_adapt, R.string.h_adapt,
                 Prefs.FLOOR_SPEED, 1, 10, 1, false, v -> v + "/10");
-        addSlider(d, R.string.s_lowcut, R.string.h_lowcut,
-                Prefs.LOW_CUT, 100, 800, 50, false, v -> v + " Hz");
-        addSlider(d, R.string.s_highcut, R.string.h_highcut,
-                Prefs.HIGH_CUT, 2000, 6000, 100, false, v -> v + " Hz");
+        advDetectDeps.add(addSlider(d, R.string.s_lowcut, R.string.h_lowcut,
+                Prefs.LOW_CUT, 100, 800, 50, false, v -> v + " Hz"));
+        advDetectDeps.add(addSlider(d, R.string.s_highcut, R.string.h_highcut,
+                Prefs.HIGH_CUT, 2000, 6000, 100, false, v -> v + " Hz"));
         TextView calib = button(t(R.string.btn_calibrate), R.drawable.ic_target, false);
         calib.setOnClickListener(v -> {
             if (!ListenService.running) { toast(t(R.string.toast_start_first)); return; }
@@ -837,7 +981,7 @@ public class MainActivity extends Activity {
         d.addView(withHelp(calib, t(R.string.h_calibrate)), lp(-1, -2, 0, 16, 0, 0));
 
         // ---- reakcja
-        LinearLayout re = card(page, t(R.string.card_reaction, prof), null);
+        LinearLayout re = card(proPage, t(R.string.card_reaction, prof), null);
         duckFadeBox = addSlider(re, R.string.s_duck_fade, R.string.h_duck_fade,
                 Prefs.DUCK_FADE_MS, 0, 3000, 100, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
@@ -848,9 +992,12 @@ public class MainActivity extends Activity {
                 v -> "+" + v + " dB");
         linkSwitch(passSw, Prefs.PASSTHROUGH, passBox);
         applyModeDeps();
+        mediaDeps.add((View) passSw.getParent());
+        if (passSw.isChecked()) mediaDeps.add(passBox);
+        applyDetectDeps();
 
         // ---- mikrofon
-        LinearLayout mic = card(page, t(R.string.card_mic), null);
+        LinearLayout mic = card(proPage, t(R.string.card_mic), null);
         addMicChooser(mic);
         addCommonSwitch(mic, R.string.s_phones_only, R.string.h_phones_only, Prefs.HEADPHONES_ONLY, true);
 
@@ -859,19 +1006,26 @@ public class MainActivity extends Activity {
         look.addView(labelRow(t(R.string.s_colors), t(R.string.h_colors), null), lp(-1, -2, 0, 10, 0, 6));
         look.addView(themeRow());
 
-        addCommonSwitch(look, R.string.s_monitor_text, R.string.h_monitor_text, Prefs.MONITOR_TEXT, true);
 
         look.addView(labelRow(t(R.string.s_language), t(R.string.h_language), null), lp(-1, -2, 0, 18, 0, 6));
         look.addView(languageRow());
 
         // ---- ekran i system
         LinearLayout sys = card(page, t(R.string.card_system), null);
-        addCommonSwitch(sys, R.string.s_wake, R.string.h_wake, Prefs.WAKE_SCREEN, false);
-        addCommonSwitch(sys, R.string.s_keep_on, R.string.h_keep_on, Prefs.KEEP_SCREEN_ON, false);
-        addCommonSwitch(sys, R.string.s_lock, R.string.h_lock, Prefs.SHOW_ON_LOCK, false);
+        addCommonSwitch(pro ? sys : vbox(), R.string.s_wake, R.string.h_wake, Prefs.WAKE_SCREEN, false);
+        addCommonSwitch(pro ? sys : vbox(), R.string.s_keep_on, R.string.h_keep_on, Prefs.KEEP_SCREEN_ON, false);
+        addCommonSwitch(pro ? sys : vbox(), R.string.s_lock, R.string.h_lock, Prefs.SHOW_ON_LOCK, false);
         addCommonSwitch(sys, R.string.s_remember, R.string.h_remember, Prefs.AUTO_RESUME, true);
         addCommonSwitch(sys, R.string.s_sleep_pause, R.string.h_sleep_pause, Prefs.SLEEP_PAUSE, true);
-        addCommonSwitch(sys, R.string.s_auto_off, R.string.h_auto_off, Prefs.AUTO_OFF_UNPLUGGED, true);
+        Switch offSw = makeSwitch(sys, R.string.s_auto_off, R.string.h_auto_off);
+        offSw.setChecked(prefs.getBoolean(Prefs.AUTO_OFF_UNPLUGGED, true));
+        View offDelay = addSlider(sys, R.string.s_auto_off_delay, R.string.h_auto_off_delay, Prefs.AUTO_OFF_DELAY_S,
+                10, 300, 10, false, v -> v < 60 ? v + " s" : String.format(Locale.US, "%d min %02d s", v / 60, v % 60));
+        setActive(offDelay, offSw.isChecked());
+        offSw.setOnCheckedChangeListener((b, c) -> {
+            prefs.edit().putBoolean(Prefs.AUTO_OFF_UNPLUGGED, c).apply();
+            setActive(offDelay, c);
+        });
         Switch plugSw = makeSwitch(sys, R.string.s_plug_remind, R.string.h_plug_remind);
         plugSw.setChecked(prefs.getBoolean(Prefs.PLUG_REMIND, true));
         plugSw.setOnCheckedChangeListener((b, c) -> {
@@ -888,7 +1042,7 @@ public class MainActivity extends Activity {
         batRow.setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
 
         // ---- kopia zapasowa
-        LinearLayout bk = card(page, t(R.string.card_backup), t(R.string.h_backup));
+        LinearLayout bk = card(proPage, t(R.string.card_backup), t(R.string.h_backup));
         LinearLayout br = hbox();
         TextView exp = button(t(R.string.btn_export), R.drawable.ic_save, false);
         exp.setOnClickListener(v -> {
@@ -1541,10 +1695,24 @@ public class MainActivity extends Activity {
 
     // zależności od trybu reakcji
     private View holdBox, fadeBox, duckFadeBox, alarmFlashBox;
+    /** Suwaki wykrywania — w trybie OTOCZENIE bez alarmu nic nie robią, więc są wyszarzane. */
+    private final java.util.List<View> detectDeps = new java.util.ArrayList<>();
+    private final java.util.List<View> advDetectDeps = new java.util.ArrayList<>();
+    /** Elementy tylko dla trybu MULTIMEDIA (w OTOCZENIU dźwięk i tak jest stale podawany). */
+    private final java.util.List<View> mediaDeps = new java.util.ArrayList<>();
+
+    private void applyDetectDeps() {
+        boolean ambient = prefs.getInt(Prefs.APP_MODE, 0) == 1;
+        boolean on = !ambient || Prefs.getBool(prefs, Prefs.AMB_ALARM);
+        for (View v : detectDeps) setActive(v, on);
+        for (View v : advDetectDeps) setActive(v, on);
+        for (View v : mediaDeps) setActive(v, !ambient);
+    }
 
     private void applyModeDeps() {
         int m = mode();
-        setActive(duckFadeBox, m == 0);          // płynne ściszanie — tylko ŚCISZ
+        boolean ambient = prefs.getInt(Prefs.APP_MODE, 0) == 1;
+        setActive(duckFadeBox, m == 0 && !ambient);   // płynne ściszanie — tylko ŚCISZ w MULTIMEDIACH
         setActive(holdBox, m != 2);              // STOP: wznawiasz ręcznie
         setActive(fadeBox, m != 2);
         setActive(alarmFlashBox, m == 3);        // latarka — tylko w trybie ALARM
@@ -1565,6 +1733,15 @@ public class MainActivity extends Activity {
         sw.setChecked(Prefs.getBool(prefs, key));
         sw.setOnCheckedChangeListener((b, c) -> Prefs.putBool(prefs, key, c));
         return sw;
+    }
+
+    private void addViewSwitch(LinearLayout parent, int nameRes, int helpRes, String key) {
+        Switch sw = makeSwitch(parent, nameRes, helpRes);
+        sw.setChecked(prefs.getBoolean(key, true));
+        sw.setOnCheckedChangeListener((b, c) -> {
+            prefs.edit().putBoolean(key, c).apply();
+            rebuildProfileViews();
+        });
     }
 
     /** Przełącznik, od którego zależy suwak — wyłączenie wyszarza suwak. */

@@ -2,7 +2,7 @@
 <resources>
     <string name="by_author">por %1$s</string>
     <string name="tab_main">PRINCIPAL</string>
-    <string name="tab_adv">AVANÇADO</string>
+    <string name="tab_adv">AJUSTES</string>
     <string name="tab_info">INFO</string>
     <string name="status_off">Desligado</string>
     <string name="status_listening">Ouvindo</string>
@@ -40,9 +40,9 @@
     <string name="noise_rejected">✕ ruído filtrado</string>
     <string name="card_settings">AJUSTES · %1$s</string>
     <string name="s_sensitivity">Sensibilidade</string>
-    <string name="h_sensitivity">Com que facilidade um som é considerado voz. Mais alta = reage a falas mais baixas, mas há mais alarmes falsos. Mais baixa = só fala clara e alta.</string>
+    <string name="h_sensitivity">Com que facilidade um som conta como voz. Mais alto = reage a fala mais baixa, mas mais alarmes falsos. Mais baixo = só fala clara e alta. Com a calibração adaptativa define a margem acima do fundo atual. No modo AMBIENTE só atua com o alarme ligado.</string>
     <string name="s_reaction">Tempo de reação</string>
-    <string name="h_reaction">Quanta voz precisa ouvir antes de reagir. Menos = abaixa mais rápido; mais = ignora sons curtos e erra menos.</string>
+    <string name="h_reaction">Quanta voz precisa ouvir antes de reagir. Mais curto = reação mais rápida; mais longo = ignora sons curtos e erra menos.</string>
     <string name="s_mode">Ao detectar som</string>
     <string name="mode_duck">ABAIXAR</string>
     <string name="mode_pause">PAUSAR</string>
@@ -88,7 +88,7 @@
     <string name="btn_reset">Restaurar</string>
     <string name="card_detect">DETECÇÃO · %1$s</string>
     <string name="s_thresh">Limiar acima do fundo</string>
-    <string name="h_thresh">O mesmo que a sensibilidade, em decibéis: quanto mais alto que o fundo um som deve ser. Menos = mais sensível.</string>
+    <string name="h_thresh">O mesmo que sensibilidade, em decibéis: quanto mais alto que o fundo um som precisa ser. Menos = mais sensível. Com calibração adaptativa é a margem acima do limite superior do fundo.</string>
     <string name="s_noise">Filtrar ruídos repentinos</string>
     <string name="h_noise">Ignora batidas, tosse, espirros, objetos caindo e farfalhar. Reage só a sons com tom de voz.</string>
     <string name="s_noise_strength">Força do filtro</string>
@@ -96,11 +96,11 @@
     <string name="s_gate">Portão de silêncio</string>
     <string name="h_gate">Num ambiente muito silencioso, o fundo é contado a partir deste valor, para pequenos ruídos não acionarem nada.</string>
     <string name="s_adapt">Adaptação ao fundo</string>
-    <string name="h_adapt">Quão rápido o app se acostuma a um ruído constante (ventilador, trânsito) para que ele pare de acioná-lo.</string>
+    <string name="h_adapt">Quão rápido o app se acostuma a um ruído constante (ventilador, trânsito) para que pare de disparar. Com calibração adaptativa: velocidade com que o limiar acompanha.</string>
     <string name="s_lowcut">Filtro — corte grave</string>
-    <string name="h_lowcut">Remove sons graves: zumbido, passos, graves do ambiente. Mais alto = menos graves, mas vozes masculinas graves serão menos ouvidas.</string>
+    <string name="h_lowcut">Remove graves na detecção de voz: zumbido, passos, baixo. Mais alto = menos graves, mas vozes graves podem ser detectadas pior. Não muda o que você ouve nos fones.</string>
     <string name="s_highcut">Filtro — corte agudo</string>
-    <string name="h_highcut">Limite superior da faixa de voz. Mais alto = vozes agudas (ex. crianças) são melhor ouvidas, mas também mais chiado.</string>
+    <string name="h_highcut">Limite superior da faixa onde a voz é procurada. Mais baixo = menos reações a chiados e rangidos. Não muda o que você ouve nos fones.</string>
     <string name="btn_calibrate">CALIBRAR FUNDO</string>
     <string name="h_calibrate">Mede o silêncio ao seu redor por 2 segundos e redefine o nível de fundo.</string>
     <string name="toast_start_first">Ligue a escuta primeiro</string>
@@ -273,7 +273,7 @@
     <string name="s_sleep_pause">O timer para a reprodução</string>
     <string name="h_sleep_pause">Ao fim do timer, o som abaixa por cerca de 8 s, a reprodução para (o volume volta ao anterior) e então a escuta desliga.</string>
     <string name="s_auto_off">Desligar ao desconectar os fones</string>
-    <string name="h_auto_off">Se os fones ficarem desconectados por mais de 5 minutos, a escuta desliga sozinha — economiza bateria se você esquecer.</string>
+    <string name="h_auto_off">Ao desconectar os fones, a escuta desliga sozinha após um momento (tempo ajustável abaixo) — economiza bateria.</string>
     <string name="status_sleep_fading">Timer de sono — abaixando</string>
     <string name="mode_alarm">ALARME</string>
     <string name="notif_alarm_channel">Alarme</string>
@@ -313,4 +313,42 @@
     <string name="s_test_mode">Modo teste</string>
     <string name="h_test_mode">Para ajustar a sensibilidade: ao detectar voz o app só vibra rapidamente e soma um contador — não abaixa nem pausa o som. Desliga quando a escuta para.</string>
     <string name="status_test_hit">Teste: voz detectada (%1$d)</string>
+    <string name="more_settings_easy">Mais opções em AJUSTES — mude para PRO.</string>
+    <string name="app_mode_media">MÍDIA</string>
+    <string name="app_mode_ambient">AMBIENTE</string>
+    <string name="app_mode_media_sub">abaixa quando falam com você</string>
+    <string name="app_mode_ambient_sub">amplifica os sons ao redor</string>
+    <string name="h_app_mode">MÍDIA — você ouve música, podcasts, vídeos; quando alguém fala, a reprodução abaixa ou para.\nAMBIENTE — os fones viram um amplificador: o microfone envia continuamente os sons ao redor, amplificados e limpos; alarme opcional ao detectar um som. Este modo gasta mais bateria.</string>
+    <string name="card_ambient">AMPLIFICAÇÃO DO AMBIENTE</string>
+    <string name="h_ambient">O som do microfone vai amplificado para os fones. O volume geral também é ajustado pelo volume do celular. Cuidado com a audição — comece com pouco ganho. Com os fones perto do microfone pode surgir microfonia — diminua o ganho.</string>
+    <string name="s_amb_preset">Timbre</string>
+    <string name="h_amb_preset">FALA — vozes claras, menos graves e ruído. NATURAL — faixa completa. DETALHE — mais agudos (passos, farfalhar, choro de bebê).</string>
+    <string name="amb_preset_speech">FALA</string>
+    <string name="amb_preset_natural">NATURAL</string>
+    <string name="amb_preset_detail">DETALHE</string>
+    <string name="s_amb_gain">Ganho</string>
+    <string name="h_amb_gain">Quanto mais alto você ouve o ambiente. Comece baixo.</string>
+    <string name="s_amb_limit">Limitador de sons altos</string>
+    <string name="h_amb_limit">Protege a audição: sons altos repentinos (estalo, grito) são limitados a este nível. Mais baixo = mais seguro.</string>
+    <string name="s_amb_gate">Redução de ruído</string>
+    <string name="h_amb_gate">Silencia o leve chiado de fundo entre os sons (ventilador, ruído do microfone). Mais alto = mais silêncio entre sons.</string>
+    <string name="s_amb_low">Corte de graves</string>
+    <string name="h_amb_low">Remove sons graves: ronco, vento, passos. Mais alto = menos graves.</string>
+    <string name="s_amb_high">Corte de agudos</string>
+    <string name="h_amb_high">Os sons mais agudos transmitidos. Mais baixo = menos chiado, mais alto = mais detalhes.</string>
+    <string name="s_amb_alarm">Alarme ao detectar um som</string>
+    <string name="h_amb_alarm">Ao detectar uma voz ou som alto: vibração, sinal nos fones, tela acesa, notificação (e lanterna, se ativada).</string>
+    <string name="card_ui_level">NÍVEL DE AJUSTES</string>
+    <string name="h_ui_level">FÁCIL — só as opções mais importantes e a calibração adaptativa; o resto se ajusta sozinho. PRO — todos os ajustes: detecção, filtros, reação, microfone, ambientes, backup.</string>
+    <string name="ui_easy">FÁCIL</string>
+    <string name="ui_pro">PRO</string>
+    <string name="card_view">TELA PRINCIPAL</string>
+    <string name="s_show_player">Controles do player</string>
+    <string name="h_show_player">Botões anterior / pausar-tocar / próximo na tela principal.</string>
+    <string name="s_show_volume">Controle de volume do celular</string>
+    <string name="h_show_volume">Controle de volume de mídia na tela principal.</string>
+    <string name="s_auto_off_delay">Desligar após desconectar em</string>
+    <string name="h_auto_off_delay">Quanto tempo após desconectar os fones a escuta desliga. Uma queda breve (ex. reconexão Bluetooth) não desliga.</string>
+    <string name="status_ambient">Amplificando o ambiente</string>
+    <string name="notif_title_ambient">Breakdown amplifica o ambiente · %1$s</string>
 </resources>

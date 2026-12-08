@@ -2,7 +2,7 @@
 <resources>
     <string name="by_author">von %1$s</string>
     <string name="tab_main">START</string>
-    <string name="tab_adv">ERWEITERT</string>
+    <string name="tab_adv">EINSTELLUNGEN</string>
     <string name="tab_info">INFO</string>
     <string name="status_off">Aus</string>
     <string name="status_listening">Hört zu</string>
@@ -40,9 +40,9 @@
     <string name="noise_rejected">✕ Geräusch herausgefiltert</string>
     <string name="card_settings">EINSTELLUNGEN · %1$s</string>
     <string name="s_sensitivity">Empfindlichkeit</string>
-    <string name="h_sensitivity">Wie leicht ein Geräusch als Stimme gilt. Höher = reagiert auf leisere Sprache, aber mehr Fehlalarme. Niedriger = nur klare, laute Sprache.</string>
+    <string name="h_sensitivity">Wie leicht ein Geräusch als Stimme gilt. Höher = reagiert auf leisere Sprache, aber mehr Fehlalarme. Niedriger = nur deutliche, laute Sprache. Mit adaptiver Kalibrierung legt sie den Abstand über dem aktuellen Hintergrund fest. Im Modus UMGEBUNG nur mit eingeschaltetem Alarm wirksam.</string>
     <string name="s_reaction">Reaktionszeit</string>
-    <string name="h_reaction">Wie lange eine Stimme zu hören sein muss, bevor reagiert wird. Kürzer = senkt schneller; länger = ignoriert kurze Geräusche und irrt seltener.</string>
+    <string name="h_reaction">Wie viel Stimme zu hören sein muss, bevor reagiert wird. Kürzer = schnellere Reaktion; länger = ignoriert kurze Geräusche und irrt seltener.</string>
     <string name="s_mode">Bei erkanntem Ton</string>
     <string name="mode_duck">LEISER</string>
     <string name="mode_pause">PAUSE</string>
@@ -88,7 +88,7 @@
     <string name="btn_reset">Zurücksetzen</string>
     <string name="card_detect">ERKENNUNG · %1$s</string>
     <string name="s_thresh">Schwelle über Hintergrund</string>
-    <string name="h_thresh">Wie die Empfindlichkeit, aber in Dezibel: um wie viel ein Geräusch lauter als der Hintergrund sein muss. Weniger = empfindlicher.</string>
+    <string name="h_thresh">Wie Empfindlichkeit, in Dezibel: um wie viel ein Geräusch lauter als der Hintergrund sein muss. Weniger = empfindlicher. Mit adaptiver Kalibrierung der Abstand über der oberen Schwankungsgrenze des Hintergrunds.</string>
     <string name="s_noise">Plötzliche Geräusche filtern</string>
     <string name="h_noise">Ignoriert Schläge, Husten, Niesen, herunterfallende Dinge und Rascheln. Reagiert nur auf Geräusche mit der Tonhöhe einer Stimme.</string>
     <string name="s_noise_strength">Filterstärke</string>
@@ -96,11 +96,11 @@
     <string name="s_gate">Stille-Schwelle</string>
     <string name="h_gate">In einem sehr leisen Raum wird der Hintergrund mindestens ab diesem Wert gezählt, damit kleine Geräusche nichts auslösen.</string>
     <string name="s_adapt">Anpassung an Hintergrund</string>
-    <string name="h_adapt">Wie schnell sich die App an Dauergeräusche (Lüfter, Verkehr) gewöhnt, damit sie nicht mehr auslösen.</string>
+    <string name="h_adapt">Wie schnell sich die App an gleichmäßigen Lärm (Lüfter, Verkehr) gewöhnt, damit er nicht mehr auslöst. Mit adaptiver Kalibrierung: wie schnell die Schwelle folgt.</string>
     <string name="s_lowcut">Filter — untere Grenze</string>
-    <string name="h_lowcut">Entfernt tiefe Töne: Brummen, Schritte, Bass aus der Umgebung. Höher = weniger Bass, aber tiefe Männerstimmen werden schwächer erkannt.</string>
+    <string name="h_lowcut">Schneidet tiefe Töne bei der Stimmerkennung ab: Brummen, Schritte, Bass. Höher = weniger Bass, tiefe Männerstimmen werden aber evtl. schlechter erkannt. Ändert nicht, was du in den Kopfhörern hörst.</string>
     <string name="s_highcut">Filter — obere Grenze</string>
-    <string name="h_highcut">Obere Grenze des Sprachbands. Höher = hohe Stimmen (z. B. Kinder) werden besser erkannt, aber auch mehr Zischen und Rascheln.</string>
+    <string name="h_highcut">Obere Grenze des Bereichs, in dem nach Stimmen gesucht wird. Niedriger = weniger Reaktionen auf Zischen und Quietschen. Ändert nicht, was du in den Kopfhörern hörst.</string>
     <string name="btn_calibrate">HINTERGRUND KALIBRIEREN</string>
     <string name="h_calibrate">Misst 2 Sekunden lang die Stille um dich herum und setzt den Hintergrundpegel neu.</string>
     <string name="toast_start_first">Zuerst Zuhören einschalten</string>
@@ -273,7 +273,7 @@
     <string name="s_sleep_pause">Schlaf-Timer stoppt Wiedergabe</string>
     <string name="h_sleep_pause">Am Ende des Schlaf-Timers wird der Ton etwa 8 s lang ausgeblendet, die Wiedergabe stoppt (Lautstärke kehrt zurück), dann endet das Zuhören.</string>
     <string name="s_auto_off">Aus beim Trennen der Kopfhörer</string>
-    <string name="h_auto_off">Sind die Kopfhörer länger als 5 Minuten getrennt, schaltet sich das Zuhören selbst aus — spart Akku, wenn du es vergisst.</string>
+    <string name="h_auto_off">Trennst du die Kopfhörer, endet das Zuhören nach kurzer Zeit selbst (Verzögerung unten) — spart Akku.</string>
     <string name="status_sleep_fading">Schlaf-Timer — ausblenden</string>
     <string name="mode_alarm">ALARM</string>
     <string name="notif_alarm_channel">Alarm</string>
@@ -313,4 +313,42 @@
     <string name="s_test_mode">Testmodus</string>
     <string name="h_test_mode">Zum Einstellen der Empfindlichkeit: Bei erkannter Stimme vibriert die App nur kurz und zählt mit — sie macht den Ton nicht leiser und pausiert nicht. Endet, wenn das Zuhören stoppt.</string>
     <string name="status_test_hit">Test: Stimme erkannt (%1$d)</string>
+    <string name="more_settings_easy">Mehr Optionen unter EINSTELLUNGEN — auf PRO umschalten.</string>
+    <string name="app_mode_media">MEDIEN</string>
+    <string name="app_mode_ambient">UMGEBUNG</string>
+    <string name="app_mode_media_sub">leiser, wenn jemand spricht</string>
+    <string name="app_mode_ambient_sub">verstärkt Umgebungsgeräusche</string>
+    <string name="h_app_mode">MEDIEN — du hörst Musik, Podcasts, Videos; spricht jemand, wird die Wiedergabe leiser oder stoppt.\nUMGEBUNG — die Kopfhörer werden zum Verstärker: das Mikrofon leitet ständig die Geräusche ringsum hinein, verstärkt und bereinigt; optional Alarm bei erkanntem Geräusch. Dieser Modus braucht mehr Akku.</string>
+    <string name="card_ambient">UMGEBUNGSVERSTÄRKUNG</string>
+    <string name="h_ambient">Der Mikrofonton geht verstärkt in die Kopfhörer. Die Gesamtlautstärke regelst du auch mit dem Lautstärkeregler des Handys. Achte auf dein Gehör — beginne mit wenig Verstärkung. Sind die Kopfhörer nah am Mikrofon, kann es pfeifen — dann Verstärkung senken.</string>
+    <string name="s_amb_preset">Klang</string>
+    <string name="h_amb_preset">SPRACHE — klare Stimmen, weniger Bass und Rauschen. NATÜRLICH — volles Spektrum. DETAILS — mehr Höhen (Schritte, Rascheln, weinendes Baby).</string>
+    <string name="amb_preset_speech">SPRACHE</string>
+    <string name="amb_preset_natural">NATÜRLICH</string>
+    <string name="amb_preset_detail">DETAILS</string>
+    <string name="s_amb_gain">Verstärkung</string>
+    <string name="h_amb_gain">Wie viel lauter du die Umgebung hörst. Beginne niedrig.</string>
+    <string name="s_amb_limit">Begrenzer für laute Geräusche</string>
+    <string name="h_amb_limit">Schützt das Gehör: plötzliche laute Geräusche (Knall, Schrei) werden auf diesen Pegel begrenzt. Niedriger = sicherer.</string>
+    <string name="s_amb_gate">Rauschunterdrückung</string>
+    <string name="h_amb_gate">Dämpft leises Hintergrundrauschen zwischen Geräuschen (Lüfter, Mikrofonrauschen). Höher = stiller zwischen Geräuschen.</string>
+    <string name="s_amb_low">Untere Grenze</string>
+    <string name="h_amb_low">Schneidet tiefe Töne ab: Brummen, Wind, Schritte. Höher = weniger Bass.</string>
+    <string name="s_amb_high">Obere Grenze</string>
+    <string name="h_amb_high">Höchste durchgelassene Töne. Niedriger = weniger Zischen, höher = mehr Details.</string>
+    <string name="s_amb_alarm">Alarm bei erkanntem Geräusch</string>
+    <string name="h_amb_alarm">Bei erkannter Stimme oder lautem Geräusch: Vibration, Ton in den Kopfhörern, Bildschirm an, Benachrichtigung (und Taschenlampe, falls aktiviert).</string>
+    <string name="card_ui_level">EINSTELLUNGSSTUFE</string>
+    <string name="h_ui_level">EINFACH — nur die wichtigsten Optionen und adaptive Kalibrierung; der Rest stellt sich selbst ein. PRO — alle Einstellungen: Erkennung, Filter, Reaktion, Mikrofon, Umgebungen, Sicherung.</string>
+    <string name="ui_easy">EINFACH</string>
+    <string name="ui_pro">PRO</string>
+    <string name="card_view">HAUPTBILDSCHIRM</string>
+    <string name="s_show_player">Player-Steuerung</string>
+    <string name="h_show_player">Tasten Zurück / Pause-Play / Weiter auf dem Hauptbildschirm.</string>
+    <string name="s_show_volume">Lautstärkeregler des Handys</string>
+    <string name="h_show_volume">Medienlautstärke-Regler auf dem Hauptbildschirm.</string>
+    <string name="s_auto_off_delay">Ausschalten nach Trennen nach</string>
+    <string name="h_auto_off_delay">Wie lange nach dem Trennen der Kopfhörer das Zuhören endet. Kurze Unterbrechungen (z. B. Bluetooth-Neuverbindung) schalten es nicht aus.</string>
+    <string name="status_ambient">Verstärke Umgebung</string>
+    <string name="notif_title_ambient">Breakdown verstärkt die Umgebung · %1$s</string>
 </resources>

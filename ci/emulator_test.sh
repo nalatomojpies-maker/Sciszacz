@@ -19,12 +19,19 @@ swipe_up; swipe_up; shot 03_onboarding_end
 python3 ci/tap.py "LET'S GO" ; shot 04_main 3
 swipe_up; shot 05_main_settings
 swipe_up; shot 06_main_settings_end
-python3 ci/tap.py "^ADVANCED$" ; shot 07_advanced
+python3 ci/tap.py "^SETTINGS$" ; shot 07_settings_easy
+swipe_up; shot 07b_settings_easy_2
+python3 ci/tap.py "^SETTINGS$" ; python3 ci/tap.py "^PRO$" ; shot 07c_settings_pro 2
 swipe_up; shot 08_advanced_2
 swipe_up; shot 09_advanced_3
 swipe_up; shot 10_advanced_4
 swipe_up; shot 11_advanced_5
 python3 ci/tap.py "^INFO$" ; shot 12_info
+python3 ci/tap.py "^MAIN$" ; python3 ci/tap.py "^SURROUNDINGS$" ; shot 12b_ambient 2
+swipe_up; shot 12c_ambient_2
+python3 ci/tap.py "^Alarm when a sound is detected$" ; shot 12d_ambient_alarm 1
+python3 ci/tap.py "^Alarm when a sound is detected$" ; adb shell input swipe 500 600 500 1800 300; sleep 1
+python3 ci/tap.py "^MEDIA$" ; sleep 2
 python3 ci/tap.py "^MAIN$" ; shot 13_main_top
 python3 ci/tap.py "Turn listening" ; shot 14_listening 5
 python3 ci/tap.py "^Calibrate background$" ; shot 14b_calibrating 1; shot 14c_calibrated 3
@@ -36,9 +43,9 @@ adb shell dumpsys notification --noredact | grep -A3 "pl.sciszacz" > out/notific
 python3 ci/tap.py "PROFILES" ; shot 15_help 2
 python3 ci/tap.py "PROFILES" ; sleep 1
 n=0
-for th in BLOOD TOXIC VIOLET NIGHT RUST GRAPHITE STEEL ASH FOG DARK; do
+for th in TOXIC ASH DARK; do
   n=$((n+1))
-  python3 ci/tap.py "^ADVANCED$"; sleep 1
+  python3 ci/tap.py "^SETTINGS$"; sleep 1
   for i in 1 2 3; do swipe_up; done
   [ $n -eq 1 ] && shot 15a_advanced_look 1
   python3 ci/tap.py "^$th$" || { adb shell input swipe 900 1200 200 1200 300; sleep 1; python3 ci/tap.py "^$th$"; }

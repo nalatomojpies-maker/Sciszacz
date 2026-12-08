@@ -43,8 +43,9 @@ final class Prefs {
     static final String ALARM_FLASH = "alarm_flash";      // miganie latarką przy alarmie
 
     private static final String[] INT_KEYS = {THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED,
-            LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB};
-    private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE, ALARM_MODE, ALARM_FLASH};
+            LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB,
+            AMB_GAIN, AMB_LOW, AMB_HIGH, AMB_LIMIT, AMB_GATE};
+    private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE, ALARM_MODE, ALARM_FLASH, AMB_ALARM};
 
     // ---- wspólne
     static final String MIC_SOURCE = "mic_source";
@@ -60,6 +61,19 @@ final class Prefs {
     static final String SLEEP_PAUSE = "sleep_pause";
     static final String AUTO_OFF_UNPLUGGED = "auto_off_unplugged";
     static final String PLUG_REMIND = "plug_remind";
+    static final String AUTO_OFF_DELAY_S = "auto_off_delay_s";  // 10..300 s
+    // tryb aplikacji i interfejs
+    static final String APP_MODE = "app_mode";           // 0 multimedia, 1 otoczenie
+    static final String UI_PRO = "ui_pro";               // false = ŁATWY, true = PRO
+    static final String SHOW_PLAYER = "show_player";
+    static final String SHOW_VOLUME = "show_volume";
+    // wzmacnianie otoczenia
+    static final String AMB_GAIN = "amb_gain";           // 0..30 dB
+    static final String AMB_LOW = "amb_low";             // 50..600 Hz
+    static final String AMB_HIGH = "amb_high";           // 2000..8000 Hz
+    static final String AMB_LIMIT = "amb_limit";         // -30..-1 dBFS
+    static final String AMB_GATE = "amb_gate";           // 0..10
+    static final String AMB_ALARM = "amb_alarm";         // alarm przy wykryciu dźwięku
 
     static final int MIC_PHONE = 0;
     static final int MIC_HEADSET = 1;
@@ -172,6 +186,12 @@ final class Prefs {
             case DUCK_FADE_MS:    return calm ? 800 : 0;
             case FILTER_STRENGTH: return home ? 4 : calm ? 8 : 6;
             case PASS_GAIN_DB:    return 6;
+            case AMB_GAIN:        return home ? 15 : 12;
+            case AMB_LOW:         return 150;
+            case AMB_HIGH:        return 6000;
+            case AMB_LIMIT:       return -6;
+            case AMB_GATE:        return 3;
+            case AUTO_OFF_DELAY_S: return 30;
             default:              return 0;
         }
     }
@@ -192,7 +212,13 @@ final class Prefs {
         return p.getBoolean("p" + prof + "_" + k, defBool(prof, k));
     }
 
+    /** Klucze wspólne dla wszystkich profili (zapisywane bez prefiksu). */
+    private static boolean common(String k) {
+        return AUTO_OFF_DELAY_S.equals(k);
+    }
+
     static int getInt(SharedPreferences p, String k) {
+        if (common(k)) return p.getInt(k, defInt(0, k));
         return getInt(p, profile(p), k);
     }
 
@@ -201,6 +227,7 @@ final class Prefs {
     }
 
     static void putInt(SharedPreferences p, String k, int v) {
+        if (common(k)) { p.edit().putInt(k, v).apply(); return; }
         p.edit().putInt("p" + profile(p) + "_" + k, v).apply();
     }
 
