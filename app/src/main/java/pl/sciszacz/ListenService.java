@@ -20,11 +20,13 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.view.KeyEvent;
 
 /**
- * Usługa pierwszoplanowa: nasłuchuje mikrofonem telefonu i gdy wykryje głos,
- * ścisza (albo pauzuje) muzykę. Po kilku sekundach ciszy przywraca głośność.
+ * Usługa pierwszoplanowa: działa w tle (także przy wygaszonym ekranie),
+ * nasłuchuje mikrofonem i gdy wykryje głos, ścisza (albo pauzuje) muzykę.
  */
 public class ListenService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -33,33 +35,43 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private static final int NOTIF_ID = 1;
 
     private static final int SAMPLE_RATE = 16000;
-    private static final int FRAME = 320;            // 20 ms
-    private static final int TRIGGER_FRAMES = 8;     // ~160 ms głosu, żeby zareagować
-    private static final float MIN_FLOOR_DB = -65f;  // w cichym pokoju nie reaguj na drobiazgi
+    private static final int FRAME = 320;           // 20 ms
+    private static final int FRAME_MS = 20;
 
-    // Stan widoczny dla ekranu aplikacji.
+    // ---- stan widoczny dla ekranu aplikacji
     static volatile boolean running = false;
     static volatile float levelDb = -90f;
     static volatile float floorDb = -90f;
-    static volatile float thresholdDb = 16f;
+    static volatile float triggerDb = -50f;   // poziom, od którego reaguje
+    static volatile boolean voiceNow = false; // głos wykryty teraz (nawet bez muzyki)
     static volatile boolean ducked = false;
+    static volatile boolean headphonesOn = false;
+    static volatile boolean musicOn = false;
+    static volatile boolean usingHeadsetMic = false;
+    static volatile boolean calibrating = false;
     static volatile String status = "";
     static volatile String error = null;
-    static volatile String micLabel = "";
+    static volatile boolean recalibrate = false;
 
-    // Ustawienia.
-    private volatile int duckPercent = Prefs.DEF_DUCK_PERCENT;
-    private volatile long holdMs = Prefs.DEF_HOLD_SECONDS * 1000L;
-    private volatile boolean pauseMode = false;
-    private volatile boolean headphonesOnly = true;
-    private volatile int micSource = Prefs.MIC_PHONE;
+    // ---- ustawienia
+    private volatile float thresholdDb;
+    private volatile int triggerFrames;
+    private volatile float gateDb;
+    private volatile float floorRise;
+    private volatile int lowCut, highCut;
+    private volatile int duckPercent;
+    private volatile long holdMs;
+    private volatile int fadeMs;
+    private volatile boolean pauseMode, vibrate, headphonesOnly;
+    private volatile int micSource;
 
     private AudioManager am;
+    private Vibrator vibrator;
     private Handler main;
     private Thread worker;
     private volatile boolean stopFlag;
 
-    // Stan ściszenia (używany tylko w wątku głównym).
+    // ---- stan ściszenia (tylko wątek główny)
     private int savedVolume = -1;
     private int duckedVolume = -1;
     private boolean pausedByUs = false;
@@ -68,6 +80,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     public void onCreate() {
         super.onCreate();
         am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        vibrator = getSystemService(Vibrator.class);
         main = new Handler(Looper.getMainLooper());
         SharedPreferences p = Prefs.get(this);
         p.registerOnSharedPreferenceChangeListener(this);
@@ -75,10 +88,17 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     }
 
     private void loadPrefs(SharedPreferences p) {
-        thresholdDb = Prefs.thresholdDb(p.getInt(Prefs.SENSITIVITY, Prefs.DEF_SENSITIVITY));
-        duckPercent = p.getInt(Prefs.DUCK_PERCENT, Prefs.DEF_DUCK_PERCENT);
-        holdMs = p.getInt(Prefs.HOLD_SECONDS, Prefs.DEF_HOLD_SECONDS) * 1000L;
-        pauseMode = p.getBoolean(Prefs.PAUSE_MODE, false);
+        thresholdDb = Prefs.getInt(p, Prefs.THRESH_X10) / 10f;
+        triggerFrames = Math.max(1, Prefs.getInt(p, Prefs.MIN_VOICE_MS) / FRAME_MS);
+        gateDb = Prefs.getInt(p, Prefs.GATE_DB);
+        floorRise = 0.0006f * Prefs.getInt(p, Prefs.FLOOR_SPEED);
+        lowCut = Prefs.getInt(p, Prefs.LOW_CUT);
+        highCut = Prefs.getInt(p, Prefs.HIGH_CUT);
+        duckPercent = Prefs.getInt(p, Prefs.DUCK_PERCENT);
+        holdMs = Prefs.getInt(p, Prefs.HOLD_MS);
+        fadeMs = Prefs.getInt(p, Prefs.FADE_MS);
+        pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
+        vibrate = Prefs.getBool(p, Prefs.VIBRATE);
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
         micSource = p.getInt(Prefs.MIC_SOURCE, Prefs.MIC_PHONE);
     }
@@ -91,30 +111,33 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            Prefs.get(this).edit().putBoolean(Prefs.WAS_RUNNING, false).apply();
             stopSelf();
             return START_NOT_STICKY;
         }
 
-        Notification n = buildNotification();
         try {
+            Notification n = buildNotification();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             } else {
                 startForeground(NOTIF_ID, n);
             }
         } catch (RuntimeException e) {
-            error = "Nie udało się uruchomić nasłuchu: " + e.getMessage();
+            error = "Nie udało się uruchomić nasłuchu. Otwórz aplikację i włącz go ponownie.";
             stopSelf();
             return START_NOT_STICKY;
         }
 
+        Prefs.get(this).edit().putBoolean(Prefs.WAS_RUNNING, true).apply();
         if (worker == null) {
             stopFlag = false;
             running = true;
-            worker = new Thread(this::listenLoop, "sciszacz-mic");
+            worker = new Thread(this::listenLoop, "breakdown-mic");
             worker.start();
         }
-        return START_NOT_STICKY;
+        // Gdy system zabije usługę, spróbuje ją wskrzesić.
+        return START_STICKY;
     }
 
     private Notification buildNotification() {
@@ -122,30 +145,31 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL_ID, "Nasłuch", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Ściszacz nasłuchuje mikrofonem");
+            ch.setDescription("Breakdown nasłuchuje mikrofonem");
+            ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
         }
-
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent stop = PendingIntent.getService(this, 1,
                 new Intent(this, ListenService.class).setAction(ACTION_STOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-
+        String prof = Prefs.PROFILE_NAMES[Prefs.profile(Prefs.get(this))];
         return new Notification.Builder(this, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                .setContentTitle("Ściszacz nasłuchuje")
+                .setSmallIcon(R.drawable.ic_notif)
+                .setColor(0xFFE53935)
+                .setContentTitle("Breakdown nasłuchuje · " + prof)
                 .setContentText("Ściszy muzykę, gdy ktoś do Ciebie mówi")
                 .setContentIntent(open)
                 .setOngoing(true)
                 .addAction(new Notification.Action.Builder(
-                        Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
+                        Icon.createWithResource(this, R.drawable.ic_notif),
                         "Zatrzymaj", stop).build())
                 .build();
     }
 
-    // ---------------------------------------------------------------- nasłuch
+    // ================================================================ nasłuch
 
     private void listenLoop() {
         int minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE,
@@ -156,40 +180,39 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
                     Math.max(minBuf, FRAME * 2 * 8));
         } catch (SecurityException e) {
-            error = "Brak zgody na mikrofon";
-            main.post(this::stopSelf);
+            fail("Brak zgody na mikrofon");
             return;
         }
         if (rec.getState() != AudioRecord.STATE_INITIALIZED) {
-            error = "Nie można otworzyć mikrofonu";
             rec.release();
-            main.post(this::stopSelf);
+            fail("Nie można otworzyć mikrofonu");
             return;
         }
 
-        int currentMicId = selectMic(rec, -1);
+        int currentMicId = selectMic(rec, Integer.MIN_VALUE);
 
-        Biquad hp = Biquad.highPass(SAMPLE_RATE, 300f);
-        Biquad lp = Biquad.lowPass(SAMPLE_RATE, 3400f);
+        int fLow = lowCut, fHigh = highCut;
+        Biquad hp = Biquad.highPass(SAMPLE_RATE, fLow);
+        Biquad lp = Biquad.lowPass(SAMPLE_RATE, fHigh);
 
         short[] buf = new short[FRAME];
         float floor = 0f;
-        int warmup = 0;
+        int warmup = 0, warmupLen = 25;
         int hits = 0;
         boolean voiceActive = false;
         long lastVoice = 0;
         int frameCount = 0;
-        boolean headphones = true;
+        boolean headphones = headphonesConnected();
+        headphonesOn = headphones;
 
         try {
             rec.startRecording();
         } catch (IllegalStateException e) {
-            error = "Mikrofon jest zajęty przez inną aplikację";
             rec.release();
-            main.post(this::stopSelf);
+            fail("Mikrofon jest zajęty przez inną aplikację");
             return;
         }
-        status = "Nasłuchuję…";
+        status = "Nasłuchuję";
 
         while (!stopFlag) {
             int n = rec.read(buf, 0, FRAME);
@@ -198,58 +221,77 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 continue;
             }
 
+            if (fLow != lowCut || fHigh != highCut) {
+                fLow = lowCut;
+                fHigh = highCut;
+                hp = Biquad.highPass(SAMPLE_RATE, fLow);
+                lp = Biquad.lowPass(SAMPLE_RATE, fHigh);
+            }
+
             double sum = 0;
             for (int i = 0; i < n; i++) {
                 double x = lp.process(hp.process(buf[i]));
                 sum += x * x;
             }
-            double rms = Math.sqrt(sum / n) / 32768.0;
-            float db = (float) (20.0 * Math.log10(rms + 1e-9));
+            float db = (float) (20.0 * Math.log10(Math.sqrt(sum / n) / 32768.0 + 1e-9));
             levelDb = db;
 
-            // Pierwsze pół sekundy: ustal poziom tła.
-            if (warmup < 25) {
+            if (recalibrate) {
+                recalibrate = false;
+                warmup = 0;
+                warmupLen = 100; // 2 s
+            }
+            if (warmup < warmupLen) {
+                calibrating = warmupLen > 25;
                 floor = warmup == 0 ? db : floor + (db - floor) / (warmup + 1);
                 warmup++;
                 floorDb = floor;
+                hits = 0;
+                voiceNow = false;
+                if (warmup == warmupLen) {
+                    calibrating = false;
+                    warmupLen = 25;
+                }
                 continue;
             }
 
-            if ((frameCount++ % 100) == 0) {
+            long now = SystemClock.elapsedRealtime();
+            if ((frameCount++ % 50) == 0) {
                 headphones = headphonesConnected();
+                headphonesOn = headphones;
+                musicOn = am.isMusicActive();
                 int newMicId = selectMic(rec, currentMicId);
                 if (newMicId != currentMicId) {
                     currentMicId = newMicId;
-                    warmup = 0; // inny mikrofon = inne tło, mierzymy od nowa
-                    hits = 0;
+                    warmup = 0;
+                    continue;
                 }
                 if (!voiceActive) {
-                    status = (!headphonesOnly || headphones)
-                            ? "Nasłuchuję…"
-                            : "Podłącz słuchawki — do tego czasu nie ściszam";
+                    status = (!headphonesOnly || headphones) ? "Nasłuchuję" : "Podłącz słuchawki";
                 }
             }
 
-            float effFloor = Math.max(floor, MIN_FLOOR_DB);
-            boolean loud = db > effFloor + thresholdDb;
+            float trig = Math.max(floor, gateDb) + thresholdDb;
+            triggerDb = trig;
+            boolean loud = db > trig;
 
-            // Tło śledzimy powoli (szybciej w dół). W trakcie głośnych dźwięków bardzo
-            // powoli, żeby stały hałas (np. odkurzacz) nie ściszał muzyki na zawsze.
             float rate;
             if (db < floor) rate = 0.05f;
-            else if (!voiceActive && !loud) rate = 0.003f;
-            else rate = 0.0008f;
+            else if (!voiceActive && !loud) rate = floorRise;
+            else rate = floorRise * 0.25f;
             floor += (db - floor) * rate;
             floorDb = floor;
 
-            hits = loud ? Math.min(hits + 1, TRIGGER_FRAMES * 3) : Math.max(hits - 1, 0);
-            long now = SystemClock.elapsedRealtime();
+            int frames = triggerFrames;
+            hits = loud ? Math.min(hits + 1, frames * 3) : Math.max(hits - 1, 0);
+            boolean voice = hits >= frames;
+            voiceNow = voice || (voiceActive && loud);
 
-            if (hits >= TRIGGER_FRAMES) {
+            if (voice) {
                 lastVoice = now;
                 if (!voiceActive) {
                     boolean allowed = !headphonesOnly || headphones;
-                    if (allowed && am.isMusicActive()) {
+                    if (allowed) {
                         voiceActive = true;
                         main.post(this::duck);
                     }
@@ -268,12 +310,15 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         rec.release();
     }
 
+    private void fail(String msg) {
+        error = msg;
+        main.post(this::stopSelf);
+    }
+
     /**
-     * Wybiera mikrofon zgodnie z ustawieniem. Zwraca id wybranego urządzenia.
-     * Mikrofon słuchawek: przewodowe (jack) i USB-C. Mikrofon słuchawek Bluetooth
-     * pomijamy, bo jego użycie przełącza słuchawki w tryb rozmowy i psuje dźwięk muzyki.
-     * Przejściówka USB-C bez mikrofonu potrafi "udawać" wejście audio, dlatego
-     * w trybie "telefon" wymuszamy wbudowany mikrofon.
+     * Mikrofon słuchawek: przewodowe i USB-C. Bluetooth pomijamy, bo jego użycie
+     * przełącza słuchawki w tryb rozmowy i psuje muzykę. W trybie "telefon" wymuszamy
+     * wbudowany mikrofon (przejściówka USB-C potrafi udawać wejście audio).
      */
     private int selectMic(AudioRecord rec, int currentId) {
         AudioDeviceInfo builtin = null, headset = null;
@@ -291,20 +336,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                     break;
             }
         }
-        AudioDeviceInfo chosen;
-        if (micSource == Prefs.MIC_HEADSET && headset != null) {
-            chosen = headset;
-            micLabel = "Mikrofon: słuchawki";
-        } else {
-            chosen = builtin;
-            micLabel = micSource == Prefs.MIC_HEADSET
-                    ? "Mikrofon: telefon (w słuchawkach nie znaleziono mikrofonu)"
-                    : "Mikrofon: telefon";
-        }
+        AudioDeviceInfo chosen = (micSource == Prefs.MIC_HEADSET && headset != null) ? headset : builtin;
+        usingHeadsetMic = chosen != null && chosen == headset;
         int id = chosen != null ? chosen.getId() : -1;
-        if (id != currentId) {
-            rec.setPreferredDevice(chosen);
-        }
+        if (id != currentId) rec.setPreferredDevice(chosen);
         return id;
     }
 
@@ -325,15 +360,22 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         return false;
     }
 
-    // ---------------------------------------------------------------- ściszanie
+    // ================================================================ reakcja
 
     private void duck() {
         if (ducked) return;
+        if (vibrate && vibrator != null && vibrator.hasVibrator()) {
+            vibrator.vibrate(VibrationEffect.createWaveform(new long[]{0, 120, 80, 120}, -1));
+        }
+        if (!am.isMusicActive()) {
+            // Nic nie gra — tylko wibracja, ale zaznaczamy stan, żeby nie wibrować w kółko.
+            ducked = true;
+            status = "Ktoś mówi";
+            return;
+        }
         if (pauseMode) {
-            if (am.isMusicActive()) {
-                sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
-                pausedByUs = true;
-            }
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
+            pausedByUs = true;
         } else {
             savedVolume = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             duckedVolume = Math.round(savedVolume * duckPercent / 100f);
@@ -342,18 +384,16 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             }
         }
         ducked = true;
-        status = pauseMode ? "Ktoś mówi — muzyka wstrzymana" : "Ktoś mówi — muzyka ściszona";
+        status = pauseMode ? "Ktoś mówi — pauza" : "Ktoś mówi — ściszono";
     }
 
     private void restore() {
         if (!ducked) return;
         ducked = false;
-        status = "Nasłuchuję…";
-        if (pauseMode) {
-            if (pausedByUs) {
-                sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
-            }
+        status = "Nasłuchuję";
+        if (pausedByUs) {
             pausedByUs = false;
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
             return;
         }
         final int target = savedVolume;
@@ -361,17 +401,17 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         savedVolume = -1;
         duckedVolume = -1;
         if (target < 0) return;
-        // Jeśli w międzyczasie sam zmieniłeś głośność, zostawiamy Twoje ustawienie.
-        if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != expected) return;
-        fadeUp(target);
+        int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+        if (cur != expected) return; // sam zmieniłeś głośność — zostawiamy
+        int steps = Math.max(1, target - cur);
+        fadeUp(target, Math.max(10, fadeMs / steps));
     }
 
-    /** Płynny powrót głośności, krok co 80 ms. */
-    private void fadeUp(final int target) {
+    private void fadeUp(final int target, final int stepMs) {
         int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
         if (ducked || cur >= target) return;
         am.setStreamVolume(AudioManager.STREAM_MUSIC, cur + 1, 0);
-        main.postDelayed(() -> fadeUp(target), 80);
+        main.postDelayed(() -> fadeUp(target, stepMs), stepMs);
     }
 
     private void sendMediaKey(int code) {
@@ -379,7 +419,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
     }
 
-    // ---------------------------------------------------------------- koniec
+    // ================================================================ koniec
 
     @Override
     public void onDestroy() {
@@ -390,8 +430,14 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             worker = null;
         }
         main.removeCallbacksAndMessages(null);
-        restore();
+        if (ducked && savedVolume >= 0) {
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, savedVolume, 0);
+        } else if (ducked && pausedByUs) {
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+        }
+        ducked = false;
         running = false;
+        voiceNow = false;
         levelDb = -90f;
         status = "";
         super.onDestroy();
@@ -402,33 +448,29 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         return null;
     }
 
-    /** Prosty filtr bikwadratowy (RBJ) do wycięcia pasma mowy 300–3400 Hz. */
+    /** Filtr bikwadratowy (RBJ). */
     static final class Biquad {
         private final double b0, b1, b2, a1, a2;
         private double x1, x2, y1, y2;
 
         private Biquad(double b0, double b1, double b2, double a0, double a1, double a2) {
-            this.b0 = b0 / a0;
-            this.b1 = b1 / a0;
-            this.b2 = b2 / a0;
-            this.a1 = a1 / a0;
-            this.a2 = a2 / a0;
+            this.b0 = b0 / a0; this.b1 = b1 / a0; this.b2 = b2 / a0;
+            this.a1 = a1 / a0; this.a2 = a2 / a0;
         }
 
         static Biquad lowPass(int fs, float f0) {
-            double w = 2 * Math.PI * f0 / fs, c = Math.cos(w), alpha = Math.sin(w) / (2 * 0.7071);
-            return new Biquad((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + alpha, -2 * c, 1 - alpha);
+            double w = 2 * Math.PI * f0 / fs, c = Math.cos(w), al = Math.sin(w) / (2 * 0.7071);
+            return new Biquad((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + al, -2 * c, 1 - al);
         }
 
         static Biquad highPass(int fs, float f0) {
-            double w = 2 * Math.PI * f0 / fs, c = Math.cos(w), alpha = Math.sin(w) / (2 * 0.7071);
-            return new Biquad((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + alpha, -2 * c, 1 - alpha);
+            double w = 2 * Math.PI * f0 / fs, c = Math.cos(w), al = Math.sin(w) / (2 * 0.7071);
+            return new Biquad((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + al, -2 * c, 1 - al);
         }
 
         double process(double x) {
             double y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-            x2 = x1; x1 = x;
-            y2 = y1; y1 = y;
+            x2 = x1; x1 = x; y2 = y1; y1 = y;
             return y;
         }
     }

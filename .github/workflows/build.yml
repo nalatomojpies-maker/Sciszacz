@@ -27,17 +27,21 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Budowanie
-        run: gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+        run: gradle assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
 
       - name: Publikacja APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Sciszacz.apk
+          cp app/build/outputs/apk/release/app-release.apk Breakdown.apk
+          gh release create "v${{ github.run_number }}" Breakdown.apk \
+            --title "Breakdown – wersja 1.${{ github.run_number }}" \
+            --notes "Pobierz Breakdown.apk na telefon i zainstaluj." --latest
           gh release delete najnowsza --yes --cleanup-tag || true
-          gh release create najnowsza Sciszacz.apk \
-            --title "Ściszacz – najnowsza wersja" \
-            --notes "Pobierz Sciszacz.apk na telefon i zainstaluj."
+          # sprzątanie: zostaw tylko 3 najnowsze wydania
+          gh release list --limit 100 --json tagName --jq '.[3:][].tagName' | while read t; do
+            gh release delete "$t" --yes --cleanup-tag || true
+          done
 
       - name: Zapisz log błędu
         if: failure()

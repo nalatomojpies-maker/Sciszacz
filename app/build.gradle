@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+def vc = (project.findProperty('vc') ?: '1') as Integer
+
 android {
     namespace 'pl.sciszacz'
     compileSdk 35
@@ -10,12 +12,37 @@ android {
         applicationId 'pl.sciszacz'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode vc
+        versionName "1." + vc
+    }
+
+    // Stały klucz podpisu, żeby aktualizacje instalowały się na poprzedniej wersji.
+    signingConfigs {
+        fixed {
+            storeFile file('release.keystore')
+            storePassword 'breakdown'
+            keyAlias 'breakdown'
+            keyPassword 'breakdown'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixed
+        }
+        debug {
+            signingConfig signingConfigs.fixed
+        }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 }

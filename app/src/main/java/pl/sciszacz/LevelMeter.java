@@ -1,0 +1,93 @@
+package pl.sciszacz;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.view.View;
+
+/** Poziomy wskaźnik głośności: poziom, tło (szare) i próg reakcji (czerwony). */
+public class LevelMeter extends View {
+    static final float MIN = -90f, MAX = -10f;
+
+    private float level = MIN, floor = MIN, trigger = MIN;
+    private boolean voice, active;
+
+    private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint floorP = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint trigP = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint tick = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF r = new RectF();
+    private final float d;
+
+    public LevelMeter(Context c) {
+        super(c);
+        d = c.getResources().getDisplayMetrics().density;
+        track.setColor(0xFF1E1E24);
+        floorP.setColor(0xFF8A8F98);
+        floorP.setStrokeWidth(2 * d);
+        trigP.setColor(Theme.ACCENT);
+        trigP.setStrokeWidth(3 * d);
+        tick.setColor(0xFF3A3A42);
+        tick.setStrokeWidth(1 * d);
+        label.setColor(0xFF6E737C);
+        label.setTextSize(9 * d);
+        label.setTypeface(Typeface.MONOSPACE);
+    }
+
+    void set(boolean active, float level, float floor, float trigger, boolean voice) {
+        this.active = active;
+        // lekkie wygładzenie wskazówki
+        this.level = this.level + (level - this.level) * 0.6f;
+        this.floor = floor;
+        this.trigger = trigger;
+        this.voice = voice;
+        invalidate();
+    }
+
+    private float x(float db, float w) {
+        float f = (db - MIN) / (MAX - MIN);
+        return Math.max(0f, Math.min(1f, f)) * w;
+    }
+
+    @Override
+    protected void onMeasure(int wSpec, int hSpec) {
+        setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(40 * d));
+    }
+
+    @Override
+    protected void onDraw(Canvas c) {
+        float w = getWidth();
+        float barTop = 6 * d, barH = 16 * d, rad = 8 * d;
+        r.set(0, barTop, w, barTop + barH);
+        c.drawRoundRect(r, rad, rad, track);
+
+        for (int db = -80; db <= -20; db += 10) {
+            float xx = x(db, w);
+            c.drawLine(xx, barTop + barH + 2 * d, xx, barTop + barH + 6 * d, tick);
+            c.drawText(String.valueOf(db), xx - 7 * d, barTop + barH + 16 * d, label);
+        }
+
+        if (!active) return;
+
+        float lx = x(level, w);
+        if (lx > 1) {
+            int end = voice ? Theme.ACCENT_HOT : Theme.ACCENT;
+            fill.setShader(new LinearGradient(0, 0, w, 0,
+                    new int[]{0xFF3A3F48, 0xFF7A2020, end}, new float[]{0f, 0.55f, 1f},
+                    Shader.TileMode.CLAMP));
+            r.set(0, barTop, lx, barTop + barH);
+            c.drawRoundRect(r, rad, rad, fill);
+        }
+
+        float fx = x(floor, w);
+        c.drawLine(fx, barTop - 3 * d, fx, barTop + barH + 3 * d, floorP);
+        float tx = x(trigger, w);
+        c.drawLine(tx, barTop - 5 * d, tx, barTop + barH + 5 * d, trigP);
+    }
+}
