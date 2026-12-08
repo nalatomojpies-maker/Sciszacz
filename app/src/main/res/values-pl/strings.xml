@@ -239,4 +239,14 @@
     <string name="h_passthrough">Gdy aplikacja wykryje mowę, oprócz ściszenia odtwarzania podaje do słuchawek dźwięk z mikrofonu — słyszysz rozmówcę wyraźniej (jak tryb przezroczystości w słuchawkach z ANC). Po rozmowie wycisza go płynnie.\nUwaga: przy dużym wzmocnieniu i słuchawkach blisko mikrofonu może pojawić się piszczenie (sprzężenie) — wtedy zmniejsz wzmocnienie. Przez Bluetooth dźwięk otoczenia ma małe opóźnienie. Nieco zwiększa zużycie baterii.</string>
     <string name="s_pass_gain">Wzmocnienie otoczenia</string>
     <string name="h_pass_gain">Jak głośno słychać otoczenie w słuchawkach podczas rozmowy.</string>
+    <string name="card_battery_stats">BATERIA — POMIAR</string>
+    <string name="bat_now">Teraz: %1$d%%</string>
+    <string name="bat_charging"> · ładowanie</string>
+    <string name="bat_avg">Średnie zużycie przy nasłuchu: %1$s %%/h (pomiar: %2$s)</string>
+    <string name="bat_left">Szacowany czas na baterii: ok. %1$s</string>
+    <string name="bat_nodata">Za mało danych — pomiar zbiera się sam, gdy nasłuch działa na baterii (potrzeba ok. 15 minut).</string>
+    <string name="btn_bat_reset">WYZERUJ POMIAR</string>
+    <string name="h_bat_stats">Android nie podaje zużycia pojedynczej aplikacji, więc to zużycie całego telefonu mierzone tylko wtedy, gdy nasłuch jest włączony, a telefon się nie ładuje. Wynik zależy też od innych aplikacji i ekranu.</string>
+    <string name="card_battery_tips">JAK OSZCZĘDZAĆ BATERIĘ</string>
+    <string name="battery_tips">• Wstrzymuj albo wyłączaj nasłuch, gdy go nie potrzebujesz — najszybciej z powiadomienia.\n• Nie włączaj „Nie wygaszaj ekranu” ani „Wybudzaj ekran” — ekran zużywa najwięcej energii.\n• Zamykaj ekran aplikacji — nasłuch i tak działa w tle.\n• Zwiń monitor i wyłącz komunikaty monitora — mniej odświeżania ekranu.\n• Wybierz ciemny motyw — na ekranie AMOLED (jak w Galaxy A56) czarne piksele prawie nie pobierają prądu.\n• Wyłącz „Słyszenie otoczenia”, jeśli go nie potrzebujesz.\n• Wibrację zostaw tylko w profilach, gdzie jest potrzebna.\n• Słuchawki przewodowe zużywają mniej energii niż Bluetooth.</string>
 </resources>

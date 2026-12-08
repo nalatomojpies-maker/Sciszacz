@@ -240,4 +240,14 @@
     <string name="h_passthrough">When speech is detected, besides lowering playback the app feeds the microphone sound into your headphones — you hear the person more clearly (like transparency mode on ANC headphones). It fades out smoothly after the conversation.\nNote: with high gain and headphones close to the microphone, squealing (feedback) may occur — lower the gain then. Over Bluetooth the ambient sound has a slight delay. Uses a bit more battery.</string>
     <string name="s_pass_gain">Ambient gain</string>
     <string name="h_pass_gain">How loud your surroundings are in the headphones during a conversation.</string>
+    <string name="card_battery_stats">BATTERY — MEASUREMENT</string>
+    <string name="bat_now">Now: %1$d%%</string>
+    <string name="bat_charging"> · charging</string>
+    <string name="bat_avg">Average drain while listening: %1$s %%/h (measured: %2$s)</string>
+    <string name="bat_left">Estimated time on battery: about %1$s</string>
+    <string name="bat_nodata">Not enough data yet — it\'s measured automatically while listening on battery (about 15 minutes needed).</string>
+    <string name="btn_bat_reset">RESET MEASUREMENT</string>
+    <string name="h_bat_stats">Android doesn\'t report a single app\'s usage, so this is the whole phone\'s drain, measured only while listening is on and the phone isn\'t charging. Other apps and the screen affect it too.</string>
+    <string name="card_battery_tips">HOW TO SAVE BATTERY</string>
+    <string name="battery_tips">• Pause or turn off listening when you don\'t need it — quickest from the notification.\n• Don\'t enable \"Keep the screen on\" or \"Wake the screen\" — the screen uses the most energy.\n• Close the app\'s screen — listening keeps working in the background.\n• Collapse the monitor and turn off monitor messages — less screen refreshing.\n• Pick a dark theme — on an AMOLED screen (like the Galaxy A56) black pixels use almost no power.\n• Turn off \"Hear surroundings\" if you don\'t need it.\n• Keep vibration only in profiles where it\'s needed.\n• Wired headphones use less energy than Bluetooth.</string>
 </resources>

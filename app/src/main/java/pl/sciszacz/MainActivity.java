@@ -157,6 +157,7 @@ public class MainActivity extends Activity {
         if (prefs == null) return;
         if (batteryBtn != null) ((View) batteryBtn.getParent()).setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
         for (Runnable r : onboardingRefresh) r.run();
+        if (prefs.getInt(TAB, 0) == 2) refreshBattery();
         ui.post(tick);
     }
 
@@ -210,6 +211,7 @@ public class MainActivity extends Activity {
             setIcon(tabButtons[i], icons[i], sel ? Theme.ACCENT_HOT : Theme.TEXT_DIM, 14);
         }
         if (scroll != null) scroll.scrollTo(0, 0);
+        if (idx == 2) refreshBattery();
     }
 
     // ================================================================ zakładka GŁÓWNE
@@ -936,8 +938,33 @@ public class MainActivity extends Activity {
         LinearLayout how = card(page, t(R.string.card_howto), null);
         how.addView(body(t(R.string.howto)));
 
-        LinearLayout bat = card(page, t(R.string.card_battery), null);
-        bat.addView(body(t(R.string.battery_info)));
+        // ---- bateria: pomiar liczony dopiero przy otwarciu zakładki INFO
+        LinearLayout bat = card(page, t(R.string.card_battery_stats), t(R.string.h_bat_stats));
+        batBar = new View(this) {
+            final android.graphics.Paint pp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                float w = getWidth(), h = getHeight(), r = dp(5), tip = dp(6);
+                pp.setStyle(android.graphics.Paint.Style.STROKE);
+                pp.setStrokeWidth(dp(2));
+                pp.setColor(Theme.TEXT_DIM);
+                c.drawRoundRect(dp(1), dp(1), w - tip - dp(1), h - dp(1), r, r, pp);
+                pp.setStyle(android.graphics.Paint.Style.FILL);
+                c.drawRect(w - tip, h * 0.3f, w, h * 0.7f, pp);
+                float f = Math.max(0, Math.min(100, batLevel)) / 100f;
+                pp.setColor(batLevel <= 20 ? Theme.ACCENT : Theme.OK);
+                c.drawRoundRect(dp(4), dp(4), dp(4) + (w - tip - dp(8)) * f, h - dp(4), dp(3), dp(3), pp);
+            }
+        };
+        bat.addView(batBar, lp(-1, dp(30), 0, 10, 0, 0));
+        batText = body("");
+        bat.addView(batText);
+        TextView batReset = button(t(R.string.btn_bat_reset), R.drawable.ic_trash, false);
+        batReset.setOnClickListener(v -> { BatteryStats.reset(this); refreshBattery(); });
+        bat.addView(batReset, lp(-1, -2, 0, 12, 0, 0));
+
+        LinearLayout tips = card(page, t(R.string.card_battery_tips), null);
+        tips.addView(body(t(R.string.battery_info)));
+        tips.addView(body(t(R.string.battery_tips)));
 
         LinearLayout perm = card(page, t(R.string.card_privacy), null);
         perm.addView(body(t(R.string.privacy)));
@@ -956,6 +983,33 @@ public class MainActivity extends Activity {
                 full.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
         lic.addView(showFull, lp(-1, -2, 0, 12, 0, 8));
         lic.addView(full);
+    }
+
+    private View batBar;
+    private TextView batText;
+    private int batLevel;
+
+    private static String duration(long ms) {
+        long min = Math.max(0, ms / 60_000L);
+        return min >= 60 ? (min / 60) + " h " + String.format(Locale.US, "%02d", min % 60) + " min" : min + " min";
+    }
+
+    /** Liczone tylko przy wejściu w zakładkę INFO — żadnych obliczeń w tle. */
+    private void refreshBattery() {
+        if (batText == null) return;
+        BatteryStats.Result r = BatteryStats.read(this);
+        batLevel = r.level;
+        batBar.invalidate();
+        StringBuilder b = new StringBuilder(t(R.string.bat_now, r.level));
+        if (r.charging) b.append(t(R.string.bat_charging));
+        b.append("\n");
+        if (r.perHour > 0) {
+            b.append(t(R.string.bat_avg, String.format(Locale.US, "%.1f", r.perHour), duration(r.measuredMs)));
+            if (!r.charging && r.leftMs > 0) b.append("\n").append(t(R.string.bat_left, duration(r.leftMs)));
+        } else {
+            b.append(t(R.string.bat_nodata));
+        }
+        batText.setText(b.toString());
     }
 
     static final String LICENSE_MIT = "MIT License\n\nCopyright (c) 2026 " + AUTHOR + "\n\n"

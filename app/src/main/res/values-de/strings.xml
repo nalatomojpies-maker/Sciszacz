@@ -239,4 +239,14 @@
     <string name="h_passthrough">Wird Sprache erkannt, macht die App nicht nur die Wiedergabe leiser, sondern leitet auch den Mikrofonton in die Kopfhörer — du hörst dein Gegenüber deutlicher (wie der Transparenzmodus bei ANC-Kopfhörern). Nach dem Gespräch wird er sanft ausgeblendet.\nHinweis: Bei hoher Verstärkung und Kopfhörern nahe am Mikrofon kann es pfeifen (Rückkopplung) — dann Verstärkung senken. Über Bluetooth ist der Umgebungston leicht verzögert. Braucht etwas mehr Akku.</string>
     <string name="s_pass_gain">Umgebungsverstärkung</string>
     <string name="h_pass_gain">Wie laut die Umgebung während eines Gesprächs in den Kopfhörern ist.</string>
+    <string name="card_battery_stats">AKKU — MESSUNG</string>
+    <string name="bat_now">Jetzt: %1$d%%</string>
+    <string name="bat_charging"> · lädt</string>
+    <string name="bat_avg">Durchschnittsverbrauch beim Zuhören: %1$s %%/h (gemessen: %2$s)</string>
+    <string name="bat_left">Geschätzte Akkulaufzeit: ca. %1$s</string>
+    <string name="bat_nodata">Noch zu wenige Daten — gemessen wird automatisch, während das Zuhören im Akkubetrieb läuft (ca. 15 Minuten nötig).</string>
+    <string name="btn_bat_reset">MESSUNG ZURÜCKSETZEN</string>
+    <string name="h_bat_stats">Android meldet nicht den Verbrauch einzelner Apps, daher ist dies der Verbrauch des ganzen Handys — nur gemessen, wenn das Zuhören an ist und das Handy nicht lädt. Andere Apps und der Bildschirm beeinflussen ihn ebenfalls.</string>
+    <string name="card_battery_tips">SO SPARST DU AKKU</string>
+    <string name="battery_tips">• Pausiere oder beende das Zuhören, wenn du es nicht brauchst — am schnellsten über die Benachrichtigung.\n• Schalte „Bildschirm anlassen“ und „Bildschirm wecken“ nicht ein — der Bildschirm verbraucht am meisten.\n• Schließe den App-Bildschirm — das Zuhören läuft im Hintergrund weiter.\n• Klappe den Monitor ein und schalte die Monitor-Meldungen aus — weniger Bildschirmaktualisierung.\n• Wähle ein dunkles Design — auf AMOLED-Bildschirmen (wie beim Galaxy A56) brauchen schwarze Pixel kaum Strom.\n• Schalte „Umgebung hören“ aus, wenn du es nicht brauchst.\n• Vibration nur in Profilen, wo sie nötig ist.\n• Kabelkopfhörer verbrauchen weniger als Bluetooth.</string>
 </resources>

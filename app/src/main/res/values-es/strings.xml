@@ -239,4 +239,14 @@
     <string name="h_passthrough">Al detectar voz, además de bajar la reproducción, la app envía el sonido del micrófono a tus auriculares: oyes mejor a la otra persona (como el modo transparencia de los auriculares con ANC). Se desvanece suavemente tras la conversación.\nNota: con mucha ganancia y auriculares cerca del micrófono puede aparecer un pitido (acoplamiento); baja entonces la ganancia. Por Bluetooth el sonido ambiente tiene un ligero retraso. Gasta algo más de batería.</string>
     <string name="s_pass_gain">Ganancia del entorno</string>
     <string name="h_pass_gain">Volumen del entorno en los auriculares durante una conversación.</string>
+    <string name="card_battery_stats">BATERÍA — MEDICIÓN</string>
+    <string name="bat_now">Ahora: %1$d%%</string>
+    <string name="bat_charging"> · cargando</string>
+    <string name="bat_avg">Consumo medio con la escucha: %1$s %%/h (medido: %2$s)</string>
+    <string name="bat_left">Tiempo estimado de batería: unos %1$s</string>
+    <string name="bat_nodata">Aún faltan datos — se mide solo mientras la escucha funciona con batería (unos 15 minutos).</string>
+    <string name="btn_bat_reset">REINICIAR MEDICIÓN</string>
+    <string name="h_bat_stats">Android no informa del consumo de una sola app, así que es el consumo de todo el teléfono, medido solo cuando la escucha está activa y el teléfono no carga. También influyen otras apps y la pantalla.</string>
+    <string name="card_battery_tips">CÓMO AHORRAR BATERÍA</string>
+    <string name="battery_tips">• Pausa o apaga la escucha cuando no la necesites — lo más rápido, desde la notificación.\n• No actives «Mantener la pantalla encendida» ni «Encender la pantalla»: la pantalla es lo que más gasta.\n• Cierra la pantalla de la app: la escucha sigue en segundo plano.\n• Contrae el monitor y desactiva sus mensajes: menos refresco de pantalla.\n• Elige un tema oscuro: en una pantalla AMOLED (como la del Galaxy A56) los píxeles negros casi no gastan.\n• Desactiva «Oír el entorno» si no lo necesitas.\n• Deja la vibración solo en los perfiles donde haga falta.\n• Los auriculares con cable gastan menos que los Bluetooth.</string>
 </resources>

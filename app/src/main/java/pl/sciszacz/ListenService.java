@@ -170,6 +170,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
         Prefs.get(this).edit().putBoolean(Prefs.WAS_RUNNING, true).apply();
         if (worker == null) {
+            BatteryStats.sessionStart(this);   // jeden odczyt poziomu baterii, bez pracy w tle
             stopFlag = false;
             running = true;
             worker = new Thread(this::listenLoop, "breakdown-mic");
@@ -755,6 +756,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         if (worker != null) {
             try { worker.join(500); } catch (InterruptedException ignored) { }
             worker = null;
+            BatteryStats.sessionEnd(this);
         }
         main.removeCallbacksAndMessages(null);
         if (ducked && pausedByUs) {

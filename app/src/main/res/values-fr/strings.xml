@@ -239,4 +239,14 @@
     <string name="h_passthrough">Quand une voix est détectée, en plus de baisser la lecture, l\'app envoie le son du micro dans vos écouteurs — vous entendez mieux votre interlocuteur (comme le mode transparence des casques à réduction de bruit). Il disparaît en douceur après la conversation.\nAttention : avec un gain élevé et des écouteurs proches du micro, un sifflement (larsen) peut apparaître — baissez alors le gain. En Bluetooth, le son ambiant a un léger retard. Consomme un peu plus de batterie.</string>
     <string name="s_pass_gain">Gain ambiant</string>
     <string name="h_pass_gain">Volume de l\'environnement dans les écouteurs pendant une conversation.</string>
+    <string name="card_battery_stats">BATTERIE — MESURE</string>
+    <string name="bat_now">Maintenant : %1$d %%</string>
+    <string name="bat_charging"> · en charge</string>
+    <string name="bat_avg">Consommation moyenne pendant l\'écoute : %1$s %%/h (mesuré : %2$s)</string>
+    <string name="bat_left">Autonomie estimée : environ %1$s</string>
+    <string name="bat_nodata">Pas encore assez de données — la mesure se fait automatiquement pendant l\'écoute sur batterie (environ 15 minutes).</string>
+    <string name="btn_bat_reset">RÉINITIALISER LA MESURE</string>
+    <string name="h_bat_stats">Android n\'indique pas la consommation d\'une seule app : il s\'agit donc de celle de tout le téléphone, mesurée seulement quand l\'écoute est active et que le téléphone ne charge pas. Les autres apps et l\'écran l\'influencent aussi.</string>
+    <string name="card_battery_tips">ÉCONOMISER LA BATTERIE</string>
+    <string name="battery_tips">• Mettez en pause ou arrêtez l\'écoute quand vous n\'en avez pas besoin — le plus vite depuis la notification.\n• N\'activez pas « Garder l\'écran allumé » ni « Allumer l\'écran » — l\'écran consomme le plus.\n• Fermez l\'écran de l\'app — l\'écoute continue en arrière-plan.\n• Repliez le moniteur et désactivez ses messages — moins de rafraîchissement.\n• Choisissez un thème sombre — sur un écran AMOLED (comme le Galaxy A56) les pixels noirs ne consomment presque rien.\n• Désactivez « Entendre l\'environnement » si inutile.\n• Gardez la vibration seulement dans les profils où elle sert.\n• Les écouteurs filaires consomment moins que le Bluetooth.</string>
 </resources>
