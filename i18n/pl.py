@@ -131,7 +131,9 @@ S = {
 "theme_soft": "SZARY",
 "btn_music_pause": "PAUZA",
 "btn_music_play": "GRAJ",
-"h_buttons": "PROFILE — zestawy ustawień; stuknij, by przełączyć, przytrzymaj, by zmienić nazwę lub usunąć, „+” dodaje nowy.\nSTART / STOP — włącza i całkowicie wyłącza nasłuch.\nPAUZA / GRAJ — zatrzymuje i wznawia muzykę w odtwarzaczu, niezależnie od nasłuchu.\nPRZYWRÓĆ MUZYKĘ — pojawia się, gdy muzyka jest ściszona: od razu ją przywraca i przez kilka sekund nie ścisza ponownie.",
+"h_buttons": "PROFILE — zestawy ustawień; stuknij, by przełączyć, przytrzymaj, by zmienić nazwę lub usunąć, „+” dodaje nowy.\nSTART / STOP — włącza i całkowicie wyłącza nasłuch.\n⏮ ⏯ ⏭ — sterują odtwarzaczem muzyki: poprzedni utwór, pauza / graj, następny utwór (działa z każdym odtwarzaczem, niezależnie od nasłuchu).\nPRZYWRÓĆ MUZYKĘ — pojawia się, gdy muzyka jest ściszona: od razu ją przywraca i przez kilka sekund nie ścisza ponownie.",
 "toast_threshold": "Próg ustawiony: %1$s dB nad tłem",
 "s_language_pick": "Język",
+"cd_prev": "Poprzedni utwór",
+"cd_next": "Następny utwór",
 }

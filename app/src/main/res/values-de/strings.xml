@@ -207,7 +207,9 @@
     <string name="theme_soft">GRAU</string>
     <string name="btn_music_pause">PAUSE</string>
     <string name="btn_music_play">PLAY</string>
-    <string name="h_buttons">PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\nPAUSE / PLAY — stoppt und startet die Musik im Player, unabhängig vom Zuhören.\nMUSIK ZURÜCK — erscheint, wenn die Musik leiser ist: holt sie sofort zurück und senkt sie einige Sekunden lang nicht erneut.</string>
+    <string name="h_buttons">PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\n⏮ ⏯ ⏭ — steuern den Musikplayer: vorheriger Titel, Pause / Play, nächster Titel (funktioniert mit jedem Player, unabhängig vom Zuhören).\nMUSIK ZURÜCK — erscheint, wenn die Musik leiser ist: holt sie sofort zurück und senkt sie einige Sekunden lang nicht erneut.</string>
     <string name="toast_threshold">Schwelle gesetzt: %1$s dB über Hintergrund</string>
     <string name="s_language_pick">Sprache</string>
+    <string name="cd_prev">Vorheriger Titel</string>
+    <string name="cd_next">Nächster Titel</string>
 </resources>

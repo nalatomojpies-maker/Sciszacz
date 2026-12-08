@@ -115,7 +115,9 @@ S = {
 "theme_soft": "CINZA",
 "btn_music_pause": "PAUSAR",
 "btn_music_play": "TOCAR",
-"h_buttons": "PERFIS — conjuntos de ajustes; toque para trocar, segure para renomear ou excluir, \"+\" adiciona um novo.\nINICIAR / PARAR — liga e desliga totalmente a escuta.\nPAUSAR / TOCAR — para e retoma a música do player, independentemente da escuta.\nRESTAURAR MÚSICA — aparece quando a música está abaixada: traz de volta na hora e não abaixa de novo por alguns segundos.",
+"h_buttons": "PERFIS — conjuntos de ajustes; toque para trocar, segure para renomear ou excluir, \"+\" adiciona um novo.\nINICIAR / PARAR — liga e desliga totalmente a escuta.\n⏮ ⏯ ⏭ — controlam o player de música: faixa anterior, pausar / tocar, próxima faixa (funciona com qualquer player, independentemente da escuta).\nRESTAURAR MÚSICA — aparece quando a música está abaixada: traz de volta na hora e não abaixa de novo por alguns segundos.",
 "toast_threshold": "Limiar definido: %1$s dB acima do fundo",
 "s_language_pick": "Idioma",
+"cd_prev": "Faixa anterior",
+"cd_next": "Próxima faixa",
 }

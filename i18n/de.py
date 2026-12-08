@@ -115,7 +115,9 @@ S = {
 "theme_soft": "GRAU",
 "btn_music_pause": "PAUSE",
 "btn_music_play": "PLAY",
-"h_buttons": "PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\nPAUSE / PLAY — stoppt und startet die Musik im Player, unabhängig vom Zuhören.\nMUSIK ZURÜCK — erscheint, wenn die Musik leiser ist: holt sie sofort zurück und senkt sie einige Sekunden lang nicht erneut.",
+"h_buttons": "PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\n⏮ ⏯ ⏭ — steuern den Musikplayer: vorheriger Titel, Pause / Play, nächster Titel (funktioniert mit jedem Player, unabhängig vom Zuhören).\nMUSIK ZURÜCK — erscheint, wenn die Musik leiser ist: holt sie sofort zurück und senkt sie einige Sekunden lang nicht erneut.",
 "toast_threshold": "Schwelle gesetzt: %1$s dB über Hintergrund",
 "s_language_pick": "Sprache",
+"cd_prev": "Vorheriger Titel",
+"cd_next": "Nächster Titel",
 }

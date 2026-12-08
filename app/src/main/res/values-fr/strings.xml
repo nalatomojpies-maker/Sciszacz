@@ -207,7 +207,9 @@
     <string name="theme_soft">GRIS</string>
     <string name="btn_music_pause">PAUSE</string>
     <string name="btn_music_play">LECTURE</string>
-    <string name="h_buttons">PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l\'écoute.\nPAUSE / LECTURE — arrête et relance la musique du lecteur, indépendamment de l\'écoute.\nRÉTABLIR LA MUSIQUE — apparaît quand la musique est baissée : la rétablit aussitôt et ne la baisse plus pendant quelques secondes.</string>
+    <string name="h_buttons">PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l\'écoute.\n⏮ ⏯ ⏭ — pilotent le lecteur de musique : morceau précédent, pause / lecture, morceau suivant (avec n\'importe quel lecteur, indépendamment de l\'écoute).\nRÉTABLIR LA MUSIQUE — apparaît quand la musique est baissée : la rétablit aussitôt et ne la baisse plus pendant quelques secondes.</string>
     <string name="toast_threshold">Seuil réglé : %1$s dB au-dessus du fond</string>
     <string name="s_language_pick">Langue</string>
+    <string name="cd_prev">Morceau précédent</string>
+    <string name="cd_next">Morceau suivant</string>
 </resources>

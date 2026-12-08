@@ -115,7 +115,9 @@ S = {
 "theme_soft": "GREY",
 "btn_music_pause": "PAUSE",
 "btn_music_play": "PLAY",
-"h_buttons": "PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\nPAUSE / PLAY — stops and resumes the music in your player, independently of listening.\nRESTORE MUSIC — appears when music is lowered: brings it back at once and doesn't lower it again for a few seconds.",
+"h_buttons": "PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\n⏮ ⏯ ⏭ — control your music player: previous track, pause / play, next track (works with any player, independently of listening).\nRESTORE MUSIC — appears when music is lowered: brings it back at once and doesn't lower it again for a few seconds.",
 "toast_threshold": "Threshold set: %1$s dB above background",
 "s_language_pick": "Language",
+"cd_prev": "Previous track",
+"cd_next": "Next track",
 }

@@ -207,7 +207,9 @@
     <string name="theme_soft">CINZA</string>
     <string name="btn_music_pause">PAUSAR</string>
     <string name="btn_music_play">TOCAR</string>
-    <string name="h_buttons">PERFIS — conjuntos de ajustes; toque para trocar, segure para renomear ou excluir, \"+\" adiciona um novo.\nINICIAR / PARAR — liga e desliga totalmente a escuta.\nPAUSAR / TOCAR — para e retoma a música do player, independentemente da escuta.\nRESTAURAR MÚSICA — aparece quando a música está abaixada: traz de volta na hora e não abaixa de novo por alguns segundos.</string>
+    <string name="h_buttons">PERFIS — conjuntos de ajustes; toque para trocar, segure para renomear ou excluir, \"+\" adiciona um novo.\nINICIAR / PARAR — liga e desliga totalmente a escuta.\n⏮ ⏯ ⏭ — controlam o player de música: faixa anterior, pausar / tocar, próxima faixa (funciona com qualquer player, independentemente da escuta).\nRESTAURAR MÚSICA — aparece quando a música está abaixada: traz de volta na hora e não abaixa de novo por alguns segundos.</string>
     <string name="toast_threshold">Limiar definido: %1$s dB acima do fundo</string>
     <string name="s_language_pick">Idioma</string>
+    <string name="cd_prev">Faixa anterior</string>
+    <string name="cd_next">Próxima faixa</string>
 </resources>

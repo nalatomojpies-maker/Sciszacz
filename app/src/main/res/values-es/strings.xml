@@ -207,7 +207,9 @@
     <string name="theme_soft">GRIS</string>
     <string name="btn_music_pause">PAUSA</string>
     <string name="btn_music_play">REPRODUCIR</string>
-    <string name="h_buttons">PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\nPAUSA / REPRODUCIR — detiene y reanuda la música del reproductor, independientemente de la escucha.\nRESTAURAR MÚSICA — aparece cuando la música está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.</string>
+    <string name="h_buttons">PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\n⏮ ⏯ ⏭ — controlan el reproductor: canción anterior, pausa / reproducir, canción siguiente (con cualquier reproductor, independientemente de la escucha).\nRESTAURAR MÚSICA — aparece cuando la música está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.</string>
     <string name="toast_threshold">Umbral fijado: %1$s dB sobre el fondo</string>
     <string name="s_language_pick">Idioma</string>
+    <string name="cd_prev">Canción anterior</string>
+    <string name="cd_next">Canción siguiente</string>
 </resources>

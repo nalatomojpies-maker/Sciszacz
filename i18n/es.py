@@ -115,7 +115,9 @@ S = {
 "theme_soft": "GRIS",
 "btn_music_pause": "PAUSA",
 "btn_music_play": "REPRODUCIR",
-"h_buttons": "PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\nPAUSA / REPRODUCIR — detiene y reanuda la música del reproductor, independientemente de la escucha.\nRESTAURAR MÚSICA — aparece cuando la música está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.",
+"h_buttons": "PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\n⏮ ⏯ ⏭ — controlan el reproductor: canción anterior, pausa / reproducir, canción siguiente (con cualquier reproductor, independientemente de la escucha).\nRESTAURAR MÚSICA — aparece cuando la música está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.",
 "toast_threshold": "Umbral fijado: %1$s dB sobre el fondo",
 "s_language_pick": "Idioma",
+"cd_prev": "Canción anterior",
+"cd_next": "Canción siguiente",
 }

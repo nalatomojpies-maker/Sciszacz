@@ -115,7 +115,9 @@ S = {
 "theme_soft": "GRIS",
 "btn_music_pause": "PAUSE",
 "btn_music_play": "LECTURE",
-"h_buttons": "PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l'écoute.\nPAUSE / LECTURE — arrête et relance la musique du lecteur, indépendamment de l'écoute.\nRÉTABLIR LA MUSIQUE — apparaît quand la musique est baissée : la rétablit aussitôt et ne la baisse plus pendant quelques secondes.",
+"h_buttons": "PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l'écoute.\n⏮ ⏯ ⏭ — pilotent le lecteur de musique : morceau précédent, pause / lecture, morceau suivant (avec n'importe quel lecteur, indépendamment de l'écoute).\nRÉTABLIR LA MUSIQUE — apparaît quand la musique est baissée : la rétablit aussitôt et ne la baisse plus pendant quelques secondes.",
 "toast_threshold": "Seuil réglé : %1$s dB au-dessus du fond",
 "s_language_pick": "Langue",
+"cd_prev": "Morceau précédent",
+"cd_next": "Morceau suivant",
 }

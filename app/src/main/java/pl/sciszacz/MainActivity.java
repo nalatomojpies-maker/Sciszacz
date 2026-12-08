@@ -113,8 +113,11 @@ public class MainActivity extends Activity {
 
         LinearLayout shell = vbox();
         frame.addView(shell, new FrameLayout.LayoutParams(-1, -1));
-        shell.addView(buildHeader());
-        shell.addView(buildTabBar(), lp(-1, -2, 14, 8, 14, 0));
+        updateBanner = button("", R.drawable.ic_update, true);
+        updateBanner.setVisibility(View.GONE);
+        updateBanner.setOnClickListener(v -> startUpdate());
+        shell.addView(updateBanner, lp(-1, -2, 14, 10, 14, 0));
+        shell.addView(buildTabBar(), lp(-1, -2, 14, 10, 14, 0));
 
         scroll = new ScrollView(this);
         scroll.setClipToPadding(false);
@@ -170,39 +173,6 @@ public class MainActivity extends Activity {
     }
 
     // ================================================================ szkielet
-
-    private View buildHeader() {
-        LinearLayout h = hbox();
-        h.setGravity(Gravity.CENTER_VERTICAL);
-        h.setPadding(dp(14), dp(12), dp(14), 0);
-        h.addView(logo(40), new LinearLayout.LayoutParams(dp(40), dp(40)));
-
-        LinearLayout tt = vbox();
-        tt.setPadding(dp(10), 0, dp(10), 0);
-        TextView title = label("BREAKDOWN", 22, Theme.TEXT);
-        title.setTypeface(condensed);
-        title.setLetterSpacing(0.28f);
-        if (!Theme.light) title.setShadowLayer(dp(10), 0, 0, 0x99E53935);
-        tt.addView(title);
-        TextView by = label(t(R.string.by_author, AUTHOR), 10, Theme.TEXT_FAINT);
-        by.setTypeface(condensed);
-        by.setLetterSpacing(0.2f);
-        LinearLayout.LayoutParams byLp = new LinearLayout.LayoutParams(-2, -2);
-        byLp.gravity = Gravity.END;
-        tt.addView(by, byLp);
-        h.addView(tt, new LinearLayout.LayoutParams(-2, -2));
-        h.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-
-        updateBanner = label("", 10, Theme.SEL_TEXT);
-        updateBanner.setTypeface(condensed);
-        updateBanner.setLetterSpacing(0.12f);
-        updateBanner.setPadding(dp(10), dp(7), dp(10), dp(7));
-        updateBanner.setBackground(plate(true, 6));
-        updateBanner.setVisibility(View.GONE);
-        updateBanner.setOnClickListener(v -> startUpdate());
-        h.addView(updateBanner);
-        return h;
-    }
 
     private View buildTabBar() {
         LinearLayout bar = hbox();
@@ -262,14 +232,24 @@ public class MainActivity extends Activity {
         page.addView(statusText);
 
         quickRow = hbox();
+        TextView prev = iconBtn(R.drawable.ic_prev, t(R.string.cd_prev));
+        prev.setOnClickListener(v -> mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
         pauseBtn = button(t(R.string.btn_music_pause), R.drawable.ic_pause, false);
         pauseBtn.setOnClickListener(v -> toggleMusic());
+        TextView next = iconBtn(R.drawable.ic_next, t(R.string.cd_next));
+        next.setOnClickListener(v -> mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
+        quickRow.addView(prev, new LinearLayout.LayoutParams(dp(58), dp(44)));
+        LinearLayout.LayoutParams mid = new LinearLayout.LayoutParams(0, dp(44), 1);
+        mid.setMarginStart(dp(8));
+        mid.setMarginEnd(dp(8));
+        quickRow.addView(pauseBtn, mid);
+        quickRow.addView(next, new LinearLayout.LayoutParams(dp(58), dp(44)));
+        page.addView(quickRow, lp(-1, -2, 0, 10, 0, 0));
         restoreBtn = button(t(R.string.btn_restore), R.drawable.ic_restore, true);
         restoreBtn.setOnClickListener(v -> startService(new Intent(this, ListenService.class)
                 .setAction(ListenService.ACTION_RESTORE)));
-        quickRow.addView(pauseBtn, weighted(0, 5));
-        quickRow.addView(restoreBtn, weighted(5, 0));
-        page.addView(quickRow, lp(-1, -2, 0, 10, 0, 0));
+        restoreBtn.setVisibility(View.GONE);
+        page.addView(restoreBtn, lp(-1, -2, 0, 8, 0, 0));
 
         LinearLayout chips = hbox();
         chips.setGravity(Gravity.CENTER);
@@ -332,10 +312,34 @@ public class MainActivity extends Activity {
     private void toggleMusic() {
         android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
         if (am == null) return;
-        int code = am.isMusicActive() ? android.view.KeyEvent.KEYCODE_MEDIA_PAUSE
-                : android.view.KeyEvent.KEYCODE_MEDIA_PLAY;
+        mediaKey(am.isMusicActive() ? android.view.KeyEvent.KEYCODE_MEDIA_PAUSE
+                : android.view.KeyEvent.KEYCODE_MEDIA_PLAY);
+    }
+
+    /** Wysyła klawisz multimedialny do aktywnego odtwarzacza (bez dodatkowych zgód). */
+    private void mediaKey(int code) {
+        android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+        if (am == null) return;
         am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
         am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
+    }
+
+    /** Kwadratowa płytka z samą ikoną. */
+    private TextView iconBtn(int icon, String desc) {
+        TextView b = label("", 12, Theme.TEXT);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(plate(false, 8));
+        b.setClickable(true);
+        b.setContentDescription(desc);
+        Drawable d = getDrawable(icon);
+        if (d != null) {
+            d = d.mutate();
+            d.setTint(Theme.ACCENT);
+            d.setBounds(0, 0, dp(20), dp(20));
+            b.setCompoundDrawablesRelative(d, null, null, null);
+            b.setPaddingRelative(dp(19), 0, 0, 0);
+        }
+        return b;
     }
 
     /** Rząd profili + „+”. Przytrzymaj profil, by go edytować. */
@@ -350,21 +354,22 @@ public class MainActivity extends Activity {
             p.setTypeface(condensed);
             p.setLetterSpacing(0.16f);
             p.setGravity(Gravity.CENTER);
-            p.setMinHeight(dp(40));
-            p.setMinWidth(dp(80));
-            p.setPadding(dp(14), 0, dp(14), 0);
+            p.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            p.setMinHeight(dp(34));
+            p.setMinWidth(dp(68));
+            p.setPadding(dp(12), 0, dp(12), 0);
             p.setBackground(sel ? new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, Theme.ACCENT, 8)
                     : plate(false, 8));
             p.setOnClickListener(v -> switchProfile(id));
             p.setOnLongClickListener(v -> { profileMenu(id); return true; });
             LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, -2);
-            l.setMarginEnd(dp(8));
+            l.setMarginEnd(dp(6));
             row.addView(p, l);
         }
         TextView add = label("", 13, Theme.TEXT);
         add.setGravity(Gravity.CENTER);
-        add.setMinHeight(dp(40));
-        add.setMinWidth(dp(44));
+        add.setMinHeight(dp(34));
+        add.setMinWidth(dp(40));
         add.setPadding(dp(12), 0, dp(12), 0);
         add.setBackground(plate(false, 8));
         setIcon(add, R.drawable.ic_plus, Theme.ACCENT_HOT, 18);
@@ -791,7 +796,7 @@ public class MainActivity extends Activity {
         TextView by = label(t(R.string.by_author, AUTHOR), 11, Theme.ACCENT_HOT);
         by.setTypeface(condensed);
         by.setLetterSpacing(0.25f);
-        head.addView(by);
+        head.addView(by, new LinearLayout.LayoutParams(-2, -2));
         head.addView(languageRow(), lp(-1, -2, 0, 14, 0, 0));
         c.addView(head, lp(-1, -2, 0, 0, 0, 4));
 
@@ -1393,7 +1398,7 @@ public class MainActivity extends Activity {
             }
             pendingRelease = newer;
             String v = "1." + newer.versionCode;
-            updateBanner.setText(t(R.string.banner_update, v));
+            updateBanner.setText(t(R.string.btn_install, v));
             updateBanner.setVisibility(View.VISIBLE);
             updateBtn.setText(t(R.string.btn_install, v));
             updateInfo.setText(t(R.string.upd_available, Updater.installedName(this), v));
@@ -1462,7 +1467,7 @@ public class MainActivity extends Activity {
             pauseBtn.setText(t(playing ? R.string.btn_music_pause : R.string.btn_music_play));
             setIcon(pauseBtn, playing ? R.drawable.ic_pause : R.drawable.ic_play, Theme.ACCENT, 18);
         }
-        restoreBtn.setVisibility(on && ListenService.ducked && !paused ? View.VISIBLE : View.INVISIBLE);
+        restoreBtn.setVisibility(on && ListenService.ducked && !paused ? View.VISIBLE : View.GONE);
 
         if (on) {
             boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;

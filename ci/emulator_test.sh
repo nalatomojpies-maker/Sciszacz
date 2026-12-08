@@ -29,7 +29,7 @@ python3 ci/tap.py "Turn listening" ; shot 14_listening 5
 adb shell dumpsys activity services pl.sciszacz > out/services.txt
 adb shell dumpsys notification --noredact | grep -A3 "pl.sciszacz" > out/notification.txt || true
 python3 ci/tap.py "PROFILES" ; shot 15_help 2
-adb shell input keyevent 4; sleep 1
+python3 ci/tap.py "PROFILES" ; sleep 1
 python3 ci/tap.py "^ADVANCED$"; sleep 1
 for i in 1 2 3 4 5 6; do swipe_up; done
 python3 ci/tap.py "^GREY$" ; shot 15b_grey 4
