@@ -54,6 +54,6 @@ final class Lang {
     }
 
     static String s(Context any, int id, Object... args) {
-        return ctx(any).getString(id, args);
+        return args.length == 0 ? ctx(any).getString(id) : ctx(any).getString(id, args);
     }
 }

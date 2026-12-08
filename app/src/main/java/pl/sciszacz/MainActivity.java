@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context base) {
+        CrashLog.install(base.getApplicationContext() != null ? base.getApplicationContext() : base);
         super.attachBaseContext(Lang.wrap(base));
     }
 
@@ -129,6 +130,9 @@ public class MainActivity extends Activity {
         setContentView(frame);
         applyWindowFlags();
 
+        String crash = CrashLog.take(this);
+        if (crash != null) showCrash(crash);
+
         if (!prefs.getBoolean(Prefs.WELCOME_SHOWN, false)) {
             showOnboarding();
         } else {
@@ -156,8 +160,9 @@ public class MainActivity extends Activity {
         if (helpPopup != null) helpPopup.dismiss();
     }
 
+    /** Tekst z zasobów; formatowanie tylko gdy są argumenty (inaczej „0%” wywraca aplikację). */
     private String t(int id, Object... args) {
-        return getString(id, args);
+        return args.length == 0 ? getString(id) : getString(id, args);
     }
 
     // ================================================================ szkielet
@@ -1231,6 +1236,27 @@ public class MainActivity extends Activity {
         } catch (RuntimeException e) {
             ListenService.error = R.string.err_start;
         }
+    }
+
+    /** Pokazuje szczegóły ostatniej awarii z możliwością skopiowania. */
+    private void showCrash(String text) {
+        TextView tv = label(text, 9, Theme.TEXT_DIM);
+        tv.setTypeface(Typeface.MONOSPACE);
+        tv.setTextIsSelectable(true);
+        tv.setPadding(dp(16), dp(8), dp(16), dp(8));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(tv);
+        dialog().setTitle("Breakdown — crash report")
+                .setView(sv)
+                .setPositiveButton("Copy", (d, w) -> {
+                    android.content.ClipboardManager cm = getSystemService(android.content.ClipboardManager.class);
+                    if (cm != null) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Breakdown crash", text));
+                        toast("✓");
+                    }
+                })
+                .setNegativeButton("OK", null)
+                .show();
     }
 
     private void askBatteryExemption() {
