@@ -219,7 +219,7 @@ S = {
 "act_start": "Iniciar escucha",
 "widget_desc": "Breakdown — INICIAR/PARAR rápido",
 "s_test_mode": "Modo prueba",
-"h_test_mode": "Para ajustar la sensibilidad: al detectar voz la app solo vibra brevemente y suma un contador; no baja ni pausa el sonido. Se apaga al detener la escucha.",
+"h_test_mode": "Para ajustar la sensibilidad: al detectar una voz no se baja ni pausa el sonido — solo sube el contador junto al interruptor y en el ESTADO (vibración corta opcional). Habla desde distintas distancias y mira cuándo sube el contador. Funciona tras START; se apaga al detener la escucha.",
 "status_test_hit": "Prueba: voz detectada (%1$d)",
 "more_settings_easy": "Más opciones en AJUSTES — cambia a PRO.",
 "app_mode_media": "MULTIMEDIA",
@@ -317,4 +317,8 @@ S = {
 "alarm_screen_text": "Breakdown oyó una voz o un sonido fuerte cerca.",
 "alarm_screen_ok": "APAGAR ALARMA",
 "alarm_screen_stop": "APAGAR ESCUCHA",
+"s_test_vibrate": "Vibrar al detectar",
+"h_test_vibrate": "Una vibración corta en cada detección en modo prueba — útil si no miras la pantalla.",
+"toast_test_start": "Pulsa START para empezar la prueba",
+"test_hits": "detecciones: %1$d",
 }

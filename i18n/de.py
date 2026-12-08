@@ -219,7 +219,7 @@ S = {
 "act_start": "Zuhören starten",
 "widget_desc": "Breakdown — schnelles START/STOPP",
 "s_test_mode": "Testmodus",
-"h_test_mode": "Zum Einstellen der Empfindlichkeit: Bei erkannter Stimme vibriert die App nur kurz und zählt mit — sie macht den Ton nicht leiser und pausiert nicht. Endet, wenn das Zuhören stoppt.",
+"h_test_mode": "Zum Einstellen der Empfindlichkeit: bei erkannter Stimme wird der Ton weder leiser noch pausiert — nur der Trefferzähler neben dem Schalter und im STATUS steigt (optional kurze Vibration). Sprich aus verschiedenen Entfernungen und beobachte den Zähler. Funktioniert nach START, endet beim Stoppen des Zuhörens.",
 "status_test_hit": "Test: Stimme erkannt (%1$d)",
 "more_settings_easy": "Mehr Optionen unter EINSTELLUNGEN — auf PRO umschalten.",
 "app_mode_media": "MEDIEN",
@@ -317,4 +317,8 @@ S = {
 "alarm_screen_text": "Breakdown hat eine Stimme oder ein lautes Geräusch in der Nähe gehört.",
 "alarm_screen_ok": "ALARM BEENDEN",
 "alarm_screen_stop": "ZUHÖREN AUS",
+"s_test_vibrate": "Bei Treffer vibrieren",
+"h_test_vibrate": "Kurze Vibration bei jeder Erkennung im Testmodus — praktisch, wenn du nicht auf den Bildschirm schaust.",
+"toast_test_start": "Drücke START, um den Test zu beginnen",
+"test_hits": "Treffer: %1$d",
 }

@@ -978,7 +978,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             testActive = true;
             testHits++;
             status = R.string.status_test_hit;
-            if (vibrator != null && vibrator.hasVibrator()) {
+            if (Prefs.get(this).getBoolean(Prefs.TEST_VIBRATE, true) && vibrator != null && vibrator.hasVibrator()) {
                 vibrator.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE));
             }
             EventLog.add(this, 'T', null);

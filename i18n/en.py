@@ -219,7 +219,7 @@ S = {
 "act_start": "Start listening",
 "widget_desc": "Breakdown — quick listening START/STOP",
 "s_test_mode": "Test mode",
-"h_test_mode": "For tuning sensitivity: when a voice is detected the app only vibrates briefly and increases a counter — it doesn't lower or pause the sound. Turns off when listening stops.",
+"h_test_mode": "For tuning sensitivity: when a voice is detected, sound is not muted or paused — only the hit counter next to the switch and in STATUS goes up (optionally a short vibration). Speak from different distances and watch when the counter rises. Works after START; turns itself off when listening stops.",
 "status_test_hit": "Test: voice detected (%1$d)",
 "more_settings_easy": "More options in SETTINGS — switch to PRO.",
 "app_mode_media": "MEDIA",
@@ -317,4 +317,8 @@ S = {
 "alarm_screen_text": "Breakdown heard a voice or a loud sound nearby.",
 "alarm_screen_ok": "DISMISS ALARM",
 "alarm_screen_stop": "TURN OFF LISTENING",
+"s_test_vibrate": "Vibrate on hit",
+"h_test_vibrate": "A short vibration on every detection in test mode — handy when you aren't looking at the screen.",
+"toast_test_start": "Press START to begin the test",
+"test_hits": "hits: %1$d",
 }

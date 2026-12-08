@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
 
     // zakładka główna
     private PowerButton power;
+    private TextView testCount;
     /** Czy ekran aplikacji jest na wierzchu (wtedy monit alarmu można otworzyć od razu). */
     static volatile boolean visible;
     private View alarmCard;
@@ -374,11 +375,25 @@ public class MainActivity extends Activity {
         readout.setLineSpacing(0, 1f);
         // sztywna wysokość w pikselach — znaki z innych krojów (np. ✕) nie zmienią rozmiaru monitora
         mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
-        Switch testSw = makeSwitch(pro ? mon : vbox(), R.string.s_test_mode, R.string.h_test_mode);
+        Switch testSw = makeSwitch(mon, R.string.s_test_mode, R.string.h_test_mode);
         testSw.setChecked(ListenService.testMode);
+        // licznik trafień — widoczny bez wibracji
+        testCount = label("", 11, Theme.ACCENT_HOT);
+        testCount.setTypeface(condensed);
+        testCount.setLetterSpacing(0.1f);
+        LinearLayout testRow = (LinearLayout) testSw.getParent();
+        testRow.addView(testCount, testRow.indexOfChild(testSw), new LinearLayout.LayoutParams(-2, -2));
+        testCount.setPadding(dp(8), 0, dp(8), 0);
+        Switch testVib = makeSwitch(mon, R.string.s_test_vibrate, R.string.h_test_vibrate);
+        testVib.setChecked(prefs.getBoolean(Prefs.TEST_VIBRATE, true));
+        testVib.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean(Prefs.TEST_VIBRATE, c).apply());
+        View testVibRow = (View) testVib.getParent();
+        testVibRow.setVisibility(ListenService.testMode ? View.VISIBLE : View.GONE);
         testSw.setOnCheckedChangeListener((b, c) -> {
             ListenService.testMode = c;
             ListenService.testHits = 0;
+            testVibRow.setVisibility(c ? View.VISIBLE : View.GONE);
+            if (c && !ListenService.running) toast(t(R.string.toast_test_start));
         });
 
 
@@ -2525,6 +2540,10 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         if (power == null) return;
+        if (testCount != null) {
+            String tc = ListenService.testMode && ListenService.running ? t(R.string.test_hits, ListenService.testHits) : "";
+            if (!tc.contentEquals(testCount.getText())) testCount.setText(tc);
+        }
         if (ListenService.calibrationSeq != seenCalibration) {
             seenCalibration = ListenService.calibrationSeq;
             for (List<Runnable> g : sliderSync.values()) for (Runnable r : new ArrayList<>(g)) r.run();

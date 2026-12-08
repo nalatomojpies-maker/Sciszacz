@@ -311,7 +311,7 @@
     <string name="act_start">Włącz nasłuch</string>
     <string name="widget_desc">Breakdown — szybki START/STOP nasłuchu</string>
     <string name="s_test_mode">Tryb próby</string>
-    <string name="h_test_mode">Do dostrajania czułości: gdy aplikacja wykryje głos, tylko krótko zawibruje i zwiększy licznik — nie wycisza i nie pauzuje dźwięku. Wyłącza się sam po zatrzymaniu nasłuchu.</string>
+    <string name="h_test_mode">Do dostrajania czułości: gdy aplikacja wykryje głos, nie wycisza ani nie pauzuje dźwięku — tylko zwiększa licznik trafień obok przełącznika i w STANIE (opcjonalnie krótko wibruje). Mów z różnej odległości i patrz, kiedy licznik rośnie. Działa po naciśnięciu START, wyłącza się sam po zatrzymaniu nasłuchu.</string>
     <string name="status_test_hit">Próba: wykryto głos (%1$d)</string>
     <string name="more_settings_easy">Więcej opcji w USTAWIENIACH — przełącz na PRO.</string>
     <string name="app_mode_media">MULTIMEDIA</string>
@@ -409,4 +409,8 @@
     <string name="alarm_screen_text">Breakdown usłyszał głos lub głośny dźwięk w pobliżu.</string>
     <string name="alarm_screen_ok">WYŁĄCZ ALARM</string>
     <string name="alarm_screen_stop">WYŁĄCZ NASŁUCH</string>
+    <string name="s_test_vibrate">Wibruj przy trafieniu</string>
+    <string name="h_test_vibrate">Krótka wibracja przy każdym wykryciu w trybie próby — przydatne, gdy nie patrzysz na ekran.</string>
+    <string name="toast_test_start">Naciśnij START, żeby rozpocząć próbę</string>
+    <string name="test_hits">trafień: %1$d</string>
 </resources>
