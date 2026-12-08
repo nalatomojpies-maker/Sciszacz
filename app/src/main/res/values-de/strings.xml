@@ -220,4 +220,8 @@
     <string name="theme_steel">STAHL</string>
     <string name="theme_ash">ASCHE</string>
     <string name="theme_rust">ROST</string>
+    <string name="s_monitor_text">Monitor-Meldungen</string>
+    <string name="h_monitor_text">Zeigt unter dem Monitorbalken die dB-Pegel und Hinweise auf gefilterte Geräusche. Ausschalten, wenn dir der Balken allein reicht.</string>
+    <string name="status_ducked_cd">Leiser · %1$s s</string>
+    <string name="status_paused_cd">Pause · %1$s s</string>
 </resources>

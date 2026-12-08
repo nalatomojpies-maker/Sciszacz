@@ -144,4 +144,8 @@ S = {
 "theme_steel": "STAL",
 "theme_ash": "POPIÓŁ",
 "theme_rust": "RDZA",
+"s_monitor_text": "Komunikaty monitora",
+"h_monitor_text": "Pokazuje pod paskiem monitora poziomy w dB i informację o odfiltrowanych hałasach. Wyłącz, jeśli wolisz sam pasek.",
+"status_ducked_cd": "Ściszono · %1$s s",
+"status_paused_cd": "Pauza · %1$s s",
 }

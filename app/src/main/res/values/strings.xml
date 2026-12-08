@@ -221,4 +221,8 @@
     <string name="theme_steel">STEEL</string>
     <string name="theme_ash">ASH</string>
     <string name="theme_rust">RUST</string>
+    <string name="s_monitor_text">Monitor messages</string>
+    <string name="h_monitor_text">Shows the dB levels and filtered-noise notices below the monitor bar. Turn off if you prefer just the bar.</string>
+    <string name="status_ducked_cd">Lowered · %1$s s</string>
+    <string name="status_paused_cd">Paused · %1$s s</string>
 </resources>

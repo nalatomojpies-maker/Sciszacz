@@ -593,6 +593,8 @@ public class MainActivity extends Activity {
         look.addView(labelRow(t(R.string.s_colors), t(R.string.h_colors), null), lp(-1, -2, 0, 10, 0, 6));
         look.addView(themeRow());
 
+        addCommonSwitch(look, R.string.s_monitor_text, R.string.h_monitor_text, Prefs.MONITOR_TEXT, true);
+
         look.addView(labelRow(t(R.string.s_language), t(R.string.h_language), null), lp(-1, -2, 0, 18, 0, 6));
         look.addView(languageRow());
 
@@ -1499,7 +1501,17 @@ public class MainActivity extends Activity {
         if (!on) st = err != 0 ? err : R.string.status_off;
         else if (ListenService.calibrating) st = R.string.status_calibrating;
         else st = ListenService.status != 0 ? ListenService.status : R.string.status_listening;
-        String s = t(st).toUpperCase(Locale.getDefault());
+        String s;
+        long left = ListenService.restoreAtMs - android.os.SystemClock.elapsedRealtime();
+        if (on && ListenService.ducked && ListenService.restoreAtMs > 0
+                && (st == R.string.status_voice_ducked
+                    || (st == R.string.status_voice_paused && !Prefs.getBool(prefs, Prefs.PAUSE_HOLD)))) {
+            String sec = String.format(Locale.US, "%.1f", Math.max(0, left) / 1000f);
+            s = t(st == R.string.status_voice_ducked ? R.string.status_ducked_cd : R.string.status_paused_cd, sec);
+        } else {
+            s = t(st);
+        }
+        s = s.toUpperCase(Locale.getDefault());
         if (!s.contentEquals(statusText.getText())) statusText.setText(s);
         statusText.setTextColor(on && ListenService.ducked ? Theme.ACCENT_HOT
                 : (!on && err != 0 ? Theme.ACCENT : Theme.TEXT_DIM));
@@ -1514,6 +1526,7 @@ public class MainActivity extends Activity {
         }
         restoreBtn.setVisibility(on && ListenService.ducked && !paused ? View.VISIBLE : View.GONE);
 
+        readout.setVisibility(prefs.getBoolean(Prefs.MONITOR_TEXT, true) ? View.VISIBLE : View.GONE);
         if (on) {
             boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;
             String r = String.format(Locale.US, getString(R.string.readout),

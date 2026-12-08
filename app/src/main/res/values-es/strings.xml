@@ -220,4 +220,8 @@
     <string name="theme_steel">ACERO</string>
     <string name="theme_ash">CENIZA</string>
     <string name="theme_rust">ÓXIDO</string>
+    <string name="s_monitor_text">Mensajes del monitor</string>
+    <string name="h_monitor_text">Muestra bajo la barra los niveles en dB y los ruidos filtrados. Desactívalo si prefieres solo la barra.</string>
+    <string name="status_ducked_cd">Bajado · %1$s s</string>
+    <string name="status_paused_cd">Pausa · %1$s s</string>
 </resources>

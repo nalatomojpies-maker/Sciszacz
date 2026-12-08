@@ -128,4 +128,8 @@ S = {
 "theme_steel": "STAHL",
 "theme_ash": "ASCHE",
 "theme_rust": "ROST",
+"s_monitor_text": "Monitor-Meldungen",
+"h_monitor_text": "Zeigt unter dem Monitorbalken die dB-Pegel und Hinweise auf gefilterte Geräusche. Ausschalten, wenn dir der Balken allein reicht.",
+"status_ducked_cd": "Leiser · %1$s s",
+"status_paused_cd": "Pause · %1$s s",
 }

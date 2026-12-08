@@ -57,6 +57,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     static volatile boolean recalibrate = false;
     static volatile boolean listenPaused = false;  // nasłuch wstrzymany (usługa działa)
     static volatile boolean forceRestore = false;
+    static volatile long restoreAtMs = 0;          // elapsedRealtime powrotu dźwięku (0 = brak)
     static volatile float voicing = 0f;       // 0..1, jak bardzo dźwięk przypomina głos
     static volatile long lastRejectMs = 0;    // kiedy ostatnio odrzucono hałas (wall clock)
 
@@ -343,6 +344,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 hits = 0;
                 if (voiceActive) {
                     voiceActive = false;
+                    restoreAtMs = 0;
                     main.post(this::restore);
                 }
                 suppressUntil = now + Math.max(holdMs, 3000);
@@ -433,6 +435,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 voiceActive = false;
                 main.post(this::restore);
             }
+            restoreAtMs = voiceActive ? lastVoice + holdMs : 0;
         }
 
         try { rec.stop(); } catch (IllegalStateException ignored) { }

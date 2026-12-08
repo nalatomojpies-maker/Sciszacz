@@ -220,4 +220,8 @@
     <string name="theme_steel">STAL</string>
     <string name="theme_ash">POPIÓŁ</string>
     <string name="theme_rust">RDZA</string>
+    <string name="s_monitor_text">Komunikaty monitora</string>
+    <string name="h_monitor_text">Pokazuje pod paskiem monitora poziomy w dB i informację o odfiltrowanych hałasach. Wyłącz, jeśli wolisz sam pasek.</string>
+    <string name="status_ducked_cd">Ściszono · %1$s s</string>
+    <string name="status_paused_cd">Pauza · %1$s s</string>
 </resources>

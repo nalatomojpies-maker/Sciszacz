@@ -128,4 +128,8 @@ S = {
 "theme_steel": "STEEL",
 "theme_ash": "ASH",
 "theme_rust": "RUST",
+"s_monitor_text": "Monitor messages",
+"h_monitor_text": "Shows the dB levels and filtered-noise notices below the monitor bar. Turn off if you prefer just the bar.",
+"status_ducked_cd": "Lowered · %1$s s",
+"status_paused_cd": "Paused · %1$s s",
 }

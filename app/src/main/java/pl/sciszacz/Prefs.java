@@ -51,6 +51,7 @@ final class Prefs {
     static final String SHOW_ON_LOCK = "show_on_lock";
     static final String COLOR_MODE = "color_mode";
     static final String WELCOME_SHOWN = "welcome_shown";
+    static final String MONITOR_TEXT = "monitor_text";
 
     static final int MIC_PHONE = 0;
     static final int MIC_HEADSET = 1;

@@ -128,4 +128,8 @@ S = {
 "theme_steel": "ACIER",
 "theme_ash": "CENDRE",
 "theme_rust": "ROUILLE",
+"s_monitor_text": "Messages du moniteur",
+"h_monitor_text": "Affiche sous la barre les niveaux en dB et les bruits filtrés. Désactivez si vous préférez la barre seule.",
+"status_ducked_cd": "Baissé · %1$s s",
+"status_paused_cd": "Pause · %1$s s",
 }
