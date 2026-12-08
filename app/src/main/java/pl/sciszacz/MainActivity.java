@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
     // zakładka główna
     private PowerButton power;
     private Switch testSwitch;
+    private TextView ambLatency;
     private static final String KEEP_GONE = "keep_gone";
 
     private static void keepGone(View v, boolean gone) {
@@ -518,6 +519,14 @@ public class MainActivity extends Activity {
         }
         c.addView(seg);
         addSlider(c, R.string.s_amb_gain, R.string.h_amb_gain, Prefs.AMB_GAIN, 0, 30, 1, false, v -> "+" + v + " dB");
+        addSlider(c, R.string.s_amb_nr, R.string.h_amb_nr, Prefs.AMB_NR, 0, 10, 1, false,
+                v -> v == 0 ? t(R.string.sleep_off) : v + "/10");
+        Switch ll = makeSwitch(c, R.string.s_amb_lowlat, R.string.h_amb_lowlat);
+        ll.setChecked(prefs.getBoolean(Prefs.AMB_LOWLAT, true));
+        ll.setOnCheckedChangeListener((b, on) -> prefs.edit().putBoolean(Prefs.AMB_LOWLAT, on).apply());
+        ambLatency = label("", 10, Theme.TEXT_FAINT);
+        ambLatency.setTypeface(mono);
+        c.addView(ambLatency, lp(-1, -2, 0, 2, 0, 0));
         addSlider(c, R.string.s_amb_limit, R.string.h_amb_limit, Prefs.AMB_LIMIT, -30, -1, 1, false, v -> v + " dB");
         if (pro) {
             addSlider(c, R.string.s_amb_gate, R.string.h_amb_gate, Prefs.AMB_GATE, 0, 10, 1, false, v -> v + "/10");
@@ -2612,6 +2621,14 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         if (power == null) return;
+        if (ambLatency != null && ambLatency.isShown()) {
+            String lt = "";
+            if (ListenService.running && ListenService.passLatencyMs > 0f) {
+                lt = t(R.string.amb_latency, Math.round(ListenService.passLatencyMs));
+            }
+            if (ListenService.running && ListenService.passBluetooth) lt = (lt.isEmpty() ? "" : lt + "\n") + t(R.string.amb_bt_warn);
+            if (!lt.contentEquals(ambLatency.getText())) ambLatency.setText(lt);
+        }
         if (testSwitch != null) {
             String tc = t(R.string.s_test_mode);
             if (ListenService.testMode && ListenService.running) tc += "  ·  " + t(R.string.test_hits, ListenService.testHits);

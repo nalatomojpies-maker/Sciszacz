@@ -331,8 +331,8 @@
     <string name="h_amb_gain">How much louder you hear your surroundings. Start low.</string>
     <string name="s_amb_limit">Loud sound limiter</string>
     <string name="h_amb_limit">Protects your hearing: sudden loud sounds (a bang, a shout) are capped at this level. Lower = safer.</string>
-    <string name="s_amb_gate">Noise reduction</string>
-    <string name="h_amb_gate">Silences quiet background hiss between sounds (fan, microphone noise). Higher = quieter between sounds.</string>
+    <string name="s_amb_gate">Silence between sounds</string>
+    <string name="h_amb_gate">Fully lowers monitoring when it\'s quiet around you (between sounds) and opens it on sound. Higher = quieter in the gaps.</string>
     <string name="s_amb_low">Low cut</string>
     <string name="h_amb_low">Cuts low sounds: rumble, wind, footsteps. Higher = less bass.</string>
     <string name="s_amb_high">High cut</string>
@@ -416,4 +416,10 @@
     <string name="test_hits">hits: %1$d</string>
     <string name="exact_thresh_title">Trigger threshold (dB)</string>
     <string name="exact_thresh_hint">Enter a value from 3.0 to 30.0 dB (0.1 steps). Less = more sensitive.</string>
+    <string name="s_amb_nr">Background noise reduction</string>
+    <string name="h_amb_nr">The app learns steady noise (fan, fridge, street or office hum) separately in 6 bands and suppresses it in your headphones. Voices and sudden sounds stand out above the noise, so they pass. Higher = stronger cut (up to −20 dB). No added delay. With well-fitted IEM tips it feels similar to ANC with a transparency mode.</string>
+    <string name="s_amb_lowlat">Low latency (less echo)</string>
+    <string name="h_amb_lowlat">Echo comes from delay: you hear a sound directly and a moment later from the microphone. In this mode the microphone and playback run at 48 kHz in 5 ms chunks, and any backlog is skipped. Uses a bit more battery. Best with wired headphones — Bluetooth alone adds 150–300 ms.</string>
+    <string name="amb_latency">monitoring delay ≈ %1$d ms</string>
+    <string name="amb_bt_warn">Bluetooth: high delay — wired headphones give less echo</string>
 </resources>

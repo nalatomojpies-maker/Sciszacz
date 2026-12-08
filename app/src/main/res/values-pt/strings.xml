@@ -330,8 +330,8 @@
     <string name="h_amb_gain">Quanto mais alto você ouve o ambiente. Comece baixo.</string>
     <string name="s_amb_limit">Limitador de sons altos</string>
     <string name="h_amb_limit">Protege a audição: sons altos repentinos (estalo, grito) são limitados a este nível. Mais baixo = mais seguro.</string>
-    <string name="s_amb_gate">Redução de ruído</string>
-    <string name="h_amb_gate">Silencia o leve chiado de fundo entre os sons (ventilador, ruído do microfone). Mais alto = mais silêncio entre sons.</string>
+    <string name="s_amb_gate">Silêncio entre sons</string>
+    <string name="h_amb_gate">Abaixa totalmente a escuta quando está silencioso ao redor (entre sons) e abre com som. Mais alto = mais silêncio nas pausas.</string>
     <string name="s_amb_low">Corte de graves</string>
     <string name="h_amb_low">Remove sons graves: ronco, vento, passos. Mais alto = menos graves.</string>
     <string name="s_amb_high">Corte de agudos</string>
@@ -415,4 +415,10 @@
     <string name="test_hits">detecções: %1$d</string>
     <string name="exact_thresh_title">Limiar de disparo (dB)</string>
     <string name="exact_thresh_hint">Digite um valor de 3,0 a 30,0 dB (passos de 0,1). Menos = mais sensível.</string>
+    <string name="s_amb_nr">Redução de ruído de fundo</string>
+    <string name="h_amb_nr">O app aprende o ruído constante (ventilador, geladeira, ruído da rua ou do escritório) separadamente em 6 faixas e o atenua nos fones. Vozes e sons repentinos se destacam do ruído e passam. Mais alto = corte mais forte (até −20 dB). Sem atraso extra. Com pontas de IEM bem ajustadas, parece um ANC com modo de transparência.</string>
+    <string name="s_amb_lowlat">Baixa latência (menos eco)</string>
+    <string name="h_amb_lowlat">O eco vem do atraso: você ouve o som diretamente e um instante depois pelo microfone. Neste modo o microfone e a reprodução rodam a 48 kHz em blocos de 5 ms, e o atraso acumulado é descartado. Gasta um pouco mais de bateria. Melhor com fones com fio — o Bluetooth sozinho adiciona 150–300 ms.</string>
+    <string name="amb_latency">atraso da escuta ≈ %1$d ms</string>
+    <string name="amb_bt_warn">Bluetooth: atraso alto — fones com fio dão menos eco</string>
 </resources>

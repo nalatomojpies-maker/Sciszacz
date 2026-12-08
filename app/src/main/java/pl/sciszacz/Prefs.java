@@ -51,11 +51,13 @@ final class Prefs {
     static final String AMB_HIGH = "amb_high";           // 2000..8000 Hz
     static final String AMB_LIMIT = "amb_limit";         // -30..-1 dBFS
     static final String AMB_GATE = "amb_gate";           // 0..10
+    static final String AMB_NR = "amb_nr";               // 0..10 redukcja szumu tła (uczy się)
+    static final String AMB_LOWLAT = "amb_lowlat";       // wspólne: niskie opóźnienie odsłuchu
     static final String AMB_ALARM = "amb_alarm";         // alarm przy wykryciu dźwięku
 
     private static final String[] INT_KEYS = {THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED,
             LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB,
-            AMB_GAIN, AMB_LOW, AMB_HIGH, AMB_LIMIT, AMB_GATE};
+            AMB_GAIN, AMB_LOW, AMB_HIGH, AMB_LIMIT, AMB_GATE, AMB_NR};
     private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE, ALARM_MODE, ALARM_FLASH, AMB_ALARM,
             ALARM_VIBRATE, ALARM_BEEP, ALARM_RING, ALARM_FULLSCREEN};
 
@@ -200,6 +202,7 @@ final class Prefs {
             case AMB_HIGH:        return 6000;
             case AMB_LIMIT:       return -6;
             case AMB_GATE:        return 3;
+            case AMB_NR:          return 5;
             case AUTO_OFF_DELAY_S: return 30;
             default:              return 0;
         }

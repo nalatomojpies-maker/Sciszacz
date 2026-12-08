@@ -330,8 +330,8 @@
     <string name="h_amb_gain">O ile głośniej słyszysz otoczenie. Zacznij od małej wartości.</string>
     <string name="s_amb_limit">Ogranicznik głośnych dźwięków</string>
     <string name="h_amb_limit">Chroni słuch: nagłe głośne dźwięki (trzaśnięcie, krzyk) są przycinane do tego poziomu. Niżej = bezpieczniej.</string>
-    <string name="s_amb_gate">Redukcja szumu</string>
-    <string name="h_amb_gate">Wycisza cichy szum tła między dźwiękami (wentylator, szum mikrofonu). Wyżej = ciszej między dźwiękami.</string>
+    <string name="s_amb_gate">Wyciszanie przerw</string>
+    <string name="h_amb_gate">Całkiem ścisza odsłuch, gdy wokół jest cicho (między dźwiękami), i otwiera go przy dźwięku. Wyżej = ciszej w przerwach.</string>
     <string name="s_amb_low">Dolna granica pasma</string>
     <string name="h_amb_low">Wycina niskie dźwięki: dudnienie, wiatr, kroki. Wyżej = mniej basu.</string>
     <string name="s_amb_high">Górna granica pasma</string>
@@ -415,4 +415,10 @@
     <string name="test_hits">trafień: %1$d</string>
     <string name="exact_thresh_title">Próg reakcji (dB)</string>
     <string name="exact_thresh_hint">Wpisz wartość od 3,0 do 30,0 dB (co 0,1). Mniej = czulej.</string>
+    <string name="s_amb_nr">Redukcja szumu tła</string>
+    <string name="h_amb_nr">Aplikacja uczy się stałego szumu (wentylator, lodówka, szum ulicy lub biura) osobno w 6 pasmach i wycisza go w słuchawkach. Głosy i nagłe dźwięki wystają ponad szum, więc przechodzą. Wyżej = mocniej wycina (do −20 dB). Działa bez opóźnienia. Razem z dobrze dopasowanymi końcówkami IEM daje efekt podobny do ANC z trybem przejrzystości.</string>
+    <string name="s_amb_lowlat">Niskie opóźnienie (mniej echa)</string>
+    <string name="h_amb_lowlat">Echo bierze się z opóźnienia: słyszysz dźwięk bezpośrednio i chwilę później z mikrofonu. W tym trybie mikrofon i odsłuch pracują w 48 kHz, w porcjach po 5 ms, a zaległy bufor jest pomijany. Zużywa trochę więcej baterii. Najlepiej z przewodowymi słuchawkami — Bluetooth sam dodaje 150–300 ms.</string>
+    <string name="amb_latency">opóźnienie odsłuchu ≈ %1$d ms</string>
+    <string name="amb_bt_warn">Bluetooth: duże opóźnienie — przewodowe słuchawki dadzą mniej echa</string>
 </resources>

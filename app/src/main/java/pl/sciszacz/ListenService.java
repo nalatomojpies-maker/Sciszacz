@@ -82,7 +82,13 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile boolean alarmMode, alarmFlash;
     // tryb OTOCZENIE
     private volatile boolean ambientMode, ambAlarm;
-    private volatile int ambGainDb = 12, ambLow = 150, ambHigh = 6000, ambLimitDb = -6, ambGate = 3;
+    private volatile int ambGainDb = 12, ambLow = 150, ambHigh = 6000, ambLimitDb = -6, ambGate = 3, ambNr = 5;
+    /** Niskie opóźnienie: mikrofon i odsłuch w 48 kHz, porcje po 5 ms (mniej echa). */
+    private volatile boolean lowLatency = true;
+    /** Dla ekranu: zmierzone opóźnienie odsłuchu (ms) i czy dźwięk idzie przez Bluetooth. */
+    static volatile float passLatencyMs = 0f;
+    static volatile boolean passBluetooth;
+    private int ioRate = SAMPLE_RATE;
     private volatile int autoOffDelayS = 30;
     static volatile boolean ambientOn;                  // dla ekranu
     private long lastAlarmMs;
@@ -205,6 +211,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         ambHigh = Prefs.getInt(p, Prefs.AMB_HIGH);
         ambLimitDb = Prefs.getInt(p, Prefs.AMB_LIMIT);
         ambGate = Prefs.getInt(p, Prefs.AMB_GATE);
+        ambNr = Prefs.getInt(p, Prefs.AMB_NR);
+        lowLatency = p.getBoolean(Prefs.AMB_LOWLAT, true);
         autoOffDelayS = Prefs.getInt(p, Prefs.AUTO_OFF_DELAY_S);
         pauseHold = Prefs.getBool(p, Prefs.PAUSE_HOLD);
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
@@ -359,21 +367,33 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     // ================================================================ nasłuch
 
     private void listenLoop() {
-        int minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE,
+        // zmiana trybu opóźnienia = ponowne otwarcie mikrofonu z inną częstotliwością
+        while (!stopFlag && listenLoopOnce()) { }
+    }
+
+    /** @return true, gdy trzeba otworzyć mikrofon ponownie (zmiana trybu opóźnienia). */
+    private boolean listenLoopOnce() {
+        final boolean lowLat = lowLatency;
+        final int rate = lowLat ? 48000 : SAMPLE_RATE;
+        final int mul = rate / SAMPLE_RATE;
+        final int chunk = lowLat ? rate / 200 : FRAME;          // 5 ms albo 20 ms
+        ioRate = rate;
+        int minBuf = AudioRecord.getMinBufferSize(rate,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
         AudioRecord rec;
         try {
-            rec = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
+            rec = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate,
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                    Math.max(minBuf, FRAME * 2 * 8));
+                    Math.max(minBuf, FRAME * mul * 2 * 8));
         } catch (SecurityException e) {
             fail(R.string.err_no_mic_perm);
-            return;
+            return false;
         }
         if (rec.getState() != AudioRecord.STATE_INITIALIZED) {
             rec.release();
+            if (lowLat) { lowLatency = false; return true; }   // urządzenie nie umie 48 kHz — wróć do 16 kHz
             fail(R.string.err_mic_open);
-            return;
+            return false;
         }
 
         int currentMicId = selectMic(rec, Integer.MIN_VALUE);
@@ -383,6 +403,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         Biquad lp = Biquad.lowPass(SAMPLE_RATE, fHigh);
 
         short[] buf = new short[FRAME];
+        short[] rbuf = new short[Math.max(chunk, FRAME)];
+        Biquad dec1 = Biquad.lowPass(rate, 7000f), dec2 = Biquad.lowPass(rate, 7000f);   // przed decymacją 48→16 kHz
+        int decPh = 0;
+        long recRead = 0;
+        android.media.AudioTimestamp recTs = new android.media.AudioTimestamp();
+        boolean restart = false;
         double[] win = new double[FRAME * 2];     // 40 ms okno do wykrywania tonu
         float prevDb = -90f, prevDb2 = -90f;
         int impulseHold = 0;
@@ -403,12 +429,33 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         } catch (IllegalStateException e) {
             rec.release();
             fail(R.string.err_mic_busy);
-            return;
+            return false;
         }
         status = idleStatus();
 
         while (!stopFlag) {
-            int n = rec.read(buf, 0, FRAME);
+            if (lowLatency != lowLat) { restart = true; break; }
+            // odczyt w małych porcjach: odsłuch dostaje każdą porcję od razu, wykrywanie — pełną ramkę 20 ms (16 kHz)
+            int got = 0;
+            while (got < FRAME && !stopFlag) {
+                int r = rec.read(rbuf, 0, Math.min(chunk, (FRAME - got) * mul));
+                if (r <= 0) break;
+                recRead += r;
+                passthrough(rbuf, r);
+                if (mul == 1) {
+                    System.arraycopy(rbuf, 0, buf, got, r);
+                    got += r;
+                } else {
+                    for (int i = 0; i < r; i++) {
+                        double y = dec2.process(dec1.process(rbuf[i]));
+                        if (++decPh >= mul) {
+                            decPh = 0;
+                            if (got < FRAME) buf[got++] = (short) Math.max(-32767, Math.min(32767, y));
+                        }
+                    }
+                }
+            }
+            int n = got;
             if (n <= 0) {
                 SystemClock.sleep(20);
                 continue;
@@ -479,6 +526,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
             if ((frameCount++ % 50) == 0) {
                 headphones = headphonesConnected();
+                passBluetooth = bluetoothOutput();
+                measureLatency(rec, recRead, recTs);
                 // tryb snu i auto-wyłączenie — sprawdzane raz na sekundę w istniejącej pętli
                 if (sleepAtMs > 0 && now >= sleepAtMs) {
                     sleepAtMs = 0;
@@ -609,6 +658,39 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         releaseTrack();
         try { rec.stop(); } catch (IllegalStateException ignored) { }
         rec.release();
+        return restart && !stopFlag;
+    }
+
+    private boolean bluetoothOutput() {
+        boolean bt = false;
+        for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            int t = d.getType();
+            if (t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_WIRED_HEADSET
+                    || t == AudioDeviceInfo.TYPE_USB_HEADSET || t == AudioDeviceInfo.TYPE_USB_DEVICE) return false;
+            if (t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == AudioDeviceInfo.TYPE_BLE_HEADSET) bt = true;
+        }
+        return bt;
+    }
+
+    /** Opóźnienie odsłuchu = wejście (mikrofon → aplikacja) + wyjście (aplikacja → słuchawki). */
+    private void measureLatency(AudioRecord rec, long recRead, android.media.AudioTimestamp ts) {
+        android.media.AudioTrack t = track;
+        if (t == null || passGain < 0.01f) { passLatencyMs = 0f; return; }
+        try {
+            long now = System.nanoTime();
+            float in = 0f, out;
+            if (rec.getTimestamp(ts, android.media.AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS) {
+                in = (now - ts.nanoTime) / 1e6f - (recRead - ts.framePosition) * 1000f / ioRate;
+            }
+            if (t.getTimestamp(ts)) {
+                out = (trkWritten - ts.framePosition) * 1000f / ioRate - (now - ts.nanoTime) / 1e6f;
+            } else {
+                long head = t.getPlaybackHeadPosition() & 0xFFFFFFFFL;
+                out = (trkWritten - head) * 1000f / ioRate;
+            }
+            float tot = Math.max(0f, in) + Math.max(0f, out);
+            if (tot > 0f && tot < 2000f) passLatencyMs = passLatencyMs <= 0f ? tot : passLatencyMs * 0.7f + tot * 0.3f;
+        } catch (Exception ignored) { }
     }
 
     /**
@@ -780,8 +862,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile float passComp = 1f;
     private android.media.AudioTrack track;
     private float passGain = 0f;
-    private final short[] passOut = new short[FRAME];
-    private final Biquad passHp = Biquad.highPass(SAMPLE_RATE, 120f);
+    private final short[] passOut = new short[FRAME * 3];
+    private Biquad passHp;
+    private int passRate = -1, ambRate = -1, beepSub;
+    private double beepPh;
+    private long trkWritten;
+    private final NoiseReducer nr = new NoiseReducer();
 
     /**
      * Gdy wykryto mowę (i opcja jest włączona), podaje dźwięk z mikrofonu do słuchawek.
@@ -808,22 +894,31 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         if (beepSamples > 0 && phonesOk) target = Math.max(target, 1f);
         if (target == 0f && passGain < 0.002f) {
             passGain = 0f;
-            if (track != null && track.getPlayState() == android.media.AudioTrack.PLAYSTATE_PLAYING) {
-                track.pause();
-                track.flush();
-            }
+            if (track != null) releaseTrack();      // nowa ścieżka przy kolejnym użyciu — bez zalegającego bufora
             return;
         }
-        if (track == null) track = createTrack();
+        int rate = ioRate;
+        if (track != null && track.getSampleRate() != rate) releaseTrack();
+        if (track == null) {
+            track = createTrack(rate);
+            trkWritten = 0;
+        }
         if (track == null) return;
         if (track.getPlayState() != android.media.AudioTrack.PLAYSTATE_PLAYING) track.play();
+        if (passRate != rate) {
+            passRate = rate;
+            passHp = Biquad.highPass(rate, 120f);
+        }
 
-        if (ambientMode && (ambHpF != ambLow || ambLpF != ambHigh || ambHp == null)) {
+        if (ambientMode && (ambHpF != ambLow || ambLpF != ambHigh || ambHp == null || ambRate != rate)) {
             ambHpF = ambLow;
             ambLpF = ambHigh;
-            ambHp = Biquad.highPass(SAMPLE_RATE, ambLow);
-            ambLp = Biquad.lowPass(SAMPLE_RATE, Math.min(ambHigh, SAMPLE_RATE / 2 - 200));
+            ambRate = rate;
+            ambHp = Biquad.highPass(rate, ambLow);
+            ambLp = Biquad.lowPass(rate, Math.min(ambHigh, rate / 2 - 200));
         }
+        if (ambientMode) nr.configure(rate, ambNr);
+        float k = SAMPLE_RATE / (float) rate;          // stałe czasowe pisane dla 16 kHz
         // próg bramki: tło + 4 dB; tłumienie do 15 dB przy sile 10
         float gateThr = (float) (Math.pow(10, (Math.max(floorDb, -80f) + 4f) / 20.0) * 32768.0);
         float gateMin = (float) Math.pow(10, -ambGate * 1.5f / 20.0);
@@ -831,18 +926,19 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
         float g = passGain;
         for (int i = 0; i < n; i++) {
-            g += (target - g) * 0.0015f;               // ~40 ms narastania / wygaszania
+            g += (target - g) * 0.0015f * k;           // ~40 ms narastania / wygaszania
             double x;
             if (ambientMode) {
                 x = ambLp.process(ambHp.process(in[i]));
+                x = nr.process(x);
                 float ax = (float) Math.abs(x);
-                gateEnv += (ax - gateEnv) * (ax > gateEnv ? 0.02f : 0.0008f);
+                gateEnv += (ax - gateEnv) * (ax > gateEnv ? 0.02f : 0.0008f) * k;
                 float gTarget = gateEnv > gateThr ? 1f : gateMin;
-                gateGain += (gTarget - gateGain) * (gTarget > gateGain ? 0.01f : 0.0005f);
+                gateGain += (gTarget - gateGain) * (gTarget > gateGain ? 0.01f : 0.0005f) * k;
                 x *= g * gateGain;
                 double ay = Math.abs(x) * limGain;
                 if (ay > limit) limGain = (float) (limit / Math.abs(x));   // natychmiastowe ograniczenie szczytu
-                else limGain += (1f - limGain) * 0.0003f;                    // powolny powrót
+                else limGain += (1f - limGain) * 0.0003f * k;                // powolny powrót
                 x *= limGain;
             } else {
                 x = passHp.process(in[i]) * g;
@@ -850,22 +946,29 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 if (x < -24000) x = -24000 + (x + 24000) * 0.2;
             }
             if (beepSamples > 0) {             // sygnał alarmowy: 1 kHz, 150 ms dźwięku / 100 ms przerwy
-                beepSamples--;
+                if (++beepSub >= rate / SAMPLE_RATE) { beepSub = 0; beepSamples--; }
                 int pos = beepSamples % 4000;
                 if (pos > 1600) {
-                    beepPhase = (beepPhase + 1) % 16;
-                    x += Math.sin(2 * Math.PI * beepPhase / 16.0) * 14000;
+                    beepPh += 2 * Math.PI * 1000.0 / rate;
+                    if (beepPh > 2 * Math.PI) beepPh -= 2 * Math.PI;
+                    x += Math.sin(beepPh) * 14000;
                 }
             }
             passOut[i] = (short) Math.max(-32767, Math.min(32767, x));
         }
         passGain = g;
-        track.write(passOut, 0, n, android.media.AudioTrack.WRITE_NON_BLOCKING);
+        // pilnowanie kolejki: gdy w buforze zalega za dużo, porcja jest pomijana (opóźnienie nie narasta)
+        long head = track.getPlaybackHeadPosition() & 0xFFFFFFFFL;
+        long queued = trkWritten - head;
+        long maxQ = (long) rate * (lowLatency ? 15 : 50) / 1000;
+        if (queued > maxQ + n) return;
+        int w = track.write(passOut, 0, n, android.media.AudioTrack.WRITE_NON_BLOCKING);
+        if (w > 0) trkWritten += w;
     }
 
-    private android.media.AudioTrack createTrack() {
+    private android.media.AudioTrack createTrack(int rate) {
         try {
-            int min = android.media.AudioTrack.getMinBufferSize(SAMPLE_RATE,
+            int min = android.media.AudioTrack.getMinBufferSize(rate,
                     AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
             return new android.media.AudioTrack.Builder()
                     .setAudioAttributes(new android.media.AudioAttributes.Builder()
@@ -874,10 +977,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                             .build())
                     .setAudioFormat(new AudioFormat.Builder()
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(SAMPLE_RATE)
+                            .setSampleRate(rate)
                             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                             .build())
-                    .setBufferSizeInBytes(Math.max(min, FRAME * 2 * 4))
+                    .setBufferSizeInBytes(Math.max(min, rate / 50 * 2 * 4))
                     .setTransferMode(android.media.AudioTrack.MODE_STREAM)
                     .setPerformanceMode(android.media.AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
                     .build();
@@ -1173,6 +1276,57 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         return null;
     }
 
+    /**
+     * Redukcja szumu tła bez opóźnienia: 6 pasm, w każdym aplikacja uczy się stałego szumu
+     * (powoli rosnące minimum) i ścisza pasmo, gdy jest w nim tylko ten szum. Głos i nagłe dźwięki
+     * wyraźnie wystają ponad szum, więc przechodzą bez zmian. Przy sile 0 sygnał jest nietknięty.
+     */
+    static final class NoiseReducer {
+        private static final float[] CENTERS = {180f, 360f, 720f, 1400f, 2800f, 5500f};
+        private final Biquad[] bp = new Biquad[CENTERS.length];
+        private final float[] env = new float[CENTERS.length], noise = new float[CENTERS.length],
+                gain = new float[CENTERS.length];
+        private int rate = -1, strength = -1;
+        private float minG, aAtk, aRel, aUp, aDown, gOpen, gClose;
+
+        void configure(int fs, int str) {
+            if (fs == rate && str == strength) return;
+            boolean newRate = fs != rate;
+            rate = fs;
+            strength = str;
+            minG = (float) Math.pow(10, -str * 2.0 / 20.0);        // siła 10 → do −20 dB
+            aAtk = coef(0.004f); aRel = coef(0.06f);
+            aUp = coef(6f); aDown = coef(0.25f);                    // szum: powoli w górę, szybko w dół
+            gOpen = coef(0.005f); gClose = coef(0.12f);
+            if (newRate) {
+                for (int i = 0; i < CENTERS.length; i++) {
+                    bp[i] = Biquad.bandPass(fs, Math.min(CENTERS[i], fs * 0.42f), 1.1f);
+                    env[i] = 0f; noise[i] = 1e-3f; gain[i] = 1f;
+                }
+            }
+        }
+
+        private float coef(float sec) {
+            return (float) (1.0 - Math.exp(-1.0 / (sec * rate)));
+        }
+
+        double process(double x) {
+            if (strength <= 0) return x;
+            double out = x;
+            for (int i = 0; i < bp.length; i++) {
+                double b = bp[i].process(x);
+                float a = (float) Math.abs(b);
+                env[i] += (a - env[i]) * (a > env[i] ? aAtk : aRel);
+                noise[i] += (env[i] - noise[i]) * (env[i] < noise[i] ? aDown : aUp);
+                float ratio = env[i] / (noise[i] + 1f);
+                float gt = ratio >= 3f ? 1f : ratio <= 1.4f ? minG : minG + (1f - minG) * (ratio - 1.4f) / 1.6f;
+                gain[i] += (gt - gain[i]) * (gt > gain[i] ? gOpen : gClose);
+                out -= b * (1f - gain[i]);                   // odejmij stłumioną część pasma
+            }
+            return out;
+        }
+    }
+
     /** Filtr bikwadratowy (RBJ). */
     static final class Biquad {
         private final double b0, b1, b2, a1, a2;
@@ -1191,6 +1345,11 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         static Biquad highPass(int fs, float f0) {
             double w = 2 * Math.PI * f0 / fs, c = Math.cos(w), al = Math.sin(w) / (2 * 0.7071);
             return new Biquad((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + al, -2 * c, 1 - al);
+        }
+
+        static Biquad bandPass(int fs, float f0, float q) {     // szczyt 0 dB
+            double w = 2 * Math.PI * f0 / fs, c = Math.cos(w), al = Math.sin(w) / (2 * q);
+            return new Biquad(al, 0, -al, 1 + al, -2 * c, 1 - al);
         }
 
         double process(double x) {

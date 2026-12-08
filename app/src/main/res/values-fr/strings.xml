@@ -330,8 +330,8 @@
     <string name="h_amb_gain">De combien vous entendez l\'environnement plus fort. Commencez bas.</string>
     <string name="s_amb_limit">Limiteur de sons forts</string>
     <string name="h_amb_limit">Protège l\'audition : les sons forts soudains (claquement, cri) sont plafonnés à ce niveau. Plus bas = plus sûr.</string>
-    <string name="s_amb_gate">Réduction du bruit</string>
-    <string name="h_amb_gate">Atténue le léger bruit de fond entre les sons (ventilateur, souffle du micro). Plus haut = plus silencieux entre les sons.</string>
+    <string name="s_amb_gate">Silence entre les sons</string>
+    <string name="h_amb_gate">Coupe l\'écoute quand tout est calme (entre les sons) et la rouvre au son. Plus haut = plus silencieux dans les pauses.</string>
     <string name="s_amb_low">Coupure basse</string>
     <string name="h_amb_low">Coupe les sons graves : grondement, vent, pas. Plus haut = moins de basses.</string>
     <string name="s_amb_high">Coupure haute</string>
@@ -415,4 +415,10 @@
     <string name="test_hits">détections : %1$d</string>
     <string name="exact_thresh_title">Seuil de déclenchement (dB)</string>
     <string name="exact_thresh_hint">Saisissez une valeur de 3,0 à 30,0 dB (pas de 0,1). Moins = plus sensible.</string>
+    <string name="s_amb_nr">Réduction du bruit de fond</string>
+    <string name="h_amb_nr">L\'appli apprend le bruit constant (ventilateur, frigo, rumeur de la rue ou du bureau) séparément dans 6 bandes et l\'atténue dans les écouteurs. Les voix et les sons soudains dépassent le bruit et passent. Plus haut = coupe plus forte (jusqu\'à −20 dB). Sans délai ajouté. Avec des embouts IEM bien ajustés, l\'effet ressemble à un ANC avec mode transparence.</string>
+    <string name="s_amb_lowlat">Faible latence (moins d\'écho)</string>
+    <string name="h_amb_lowlat">L\'écho vient du délai : vous entendez un son directement puis un instant après via le micro. Dans ce mode, micro et lecture tournent à 48 kHz par blocs de 5 ms, et le retard accumulé est sauté. Consomme un peu plus de batterie. Idéal avec des écouteurs filaires — le Bluetooth ajoute à lui seul 150–300 ms.</string>
+    <string name="amb_latency">délai d\'écoute ≈ %1$d ms</string>
+    <string name="amb_bt_warn">Bluetooth : délai élevé — des écouteurs filaires donnent moins d\'écho</string>
 </resources>
