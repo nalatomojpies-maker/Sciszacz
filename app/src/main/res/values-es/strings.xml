@@ -235,4 +235,8 @@
     <string name="btn_later">Más tarde</string>
     <string name="cd_collapse">Contraer / expandir</string>
     <string name="h_collapse">Contraer el monitor o los ajustes agranda INICIAR/PARAR y los botones de reproducción.</string>
+    <string name="s_passthrough">Oír el entorno</string>
+    <string name="h_passthrough">Al detectar voz, además de bajar la reproducción, la app envía el sonido del micrófono a tus auriculares: oyes mejor a la otra persona (como el modo transparencia de los auriculares con ANC). Se desvanece suavemente tras la conversación.\nNota: con mucha ganancia y auriculares cerca del micrófono puede aparecer un pitido (acoplamiento); baja entonces la ganancia. Por Bluetooth el sonido ambiente tiene un ligero retraso. Gasta algo más de batería.</string>
+    <string name="s_pass_gain">Ganancia del entorno</string>
+    <string name="h_pass_gain">Volumen del entorno en los auriculares durante una conversación.</string>
 </resources>

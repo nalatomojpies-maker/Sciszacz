@@ -733,6 +733,9 @@ public class MainActivity extends Activity {
                 Prefs.DUCK_FADE_MS, 0, 3000, 100, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
         addProfileSwitch(re, R.string.s_vibrate, R.string.h_vibrate, Prefs.VIBRATE);
+        addProfileSwitch(re, R.string.s_passthrough, R.string.h_passthrough, Prefs.PASSTHROUGH);
+        addSlider(re, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
+                v -> "+" + v + " dB");
 
         // ---- mikrofon
         LinearLayout mic = card(page, t(R.string.card_mic), null);

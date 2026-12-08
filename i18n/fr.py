@@ -143,4 +143,8 @@ S = {
 "btn_later": "Plus tard",
 "cd_collapse": "Replier / déplier",
 "h_collapse": "Replier le moniteur ou les réglages agrandit DÉMARRER/ARRÊTER et les boutons de lecture.",
+"s_passthrough": "Entendre l'environnement",
+"h_passthrough": "Quand une voix est détectée, en plus de baisser la lecture, l'app envoie le son du micro dans vos écouteurs — vous entendez mieux votre interlocuteur (comme le mode transparence des casques à réduction de bruit). Il disparaît en douceur après la conversation.\nAttention : avec un gain élevé et des écouteurs proches du micro, un sifflement (larsen) peut apparaître — baissez alors le gain. En Bluetooth, le son ambiant a un léger retard. Consomme un peu plus de batterie.",
+"s_pass_gain": "Gain ambiant",
+"h_pass_gain": "Volume de l'environnement dans les écouteurs pendant une conversation.",
 }

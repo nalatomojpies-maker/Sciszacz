@@ -36,10 +36,12 @@ final class Prefs {
     static final String VIBRATE = "vibrate";
     static final String IMPULSE_FILTER = "impulse_filter";
     static final String FILTER_STRENGTH = "filter_strength";
+    static final String PASSTHROUGH = "passthrough";      // słyszenie otoczenia
+    static final String PASS_GAIN_DB = "pass_gain_db";    // 0..18 dB
 
     private static final String[] INT_KEYS = {THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED,
-            LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH};
-    private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER};
+            LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB};
+    private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH};
 
     // ---- wspólne
     static final String MIC_SOURCE = "mic_source";
@@ -163,6 +165,7 @@ final class Prefs {
             case FADE_MS:         return 3000;
             case DUCK_FADE_MS:    return calm ? 800 : 0;
             case FILTER_STRENGTH: return home ? 4 : calm ? 8 : 6;
+            case PASS_GAIN_DB:    return 6;
             default:              return 0;
         }
     }

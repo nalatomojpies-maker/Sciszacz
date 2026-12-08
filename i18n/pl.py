@@ -159,4 +159,8 @@ S = {
 "btn_later": "Później",
 "cd_collapse": "Zwiń / rozwiń",
 "h_collapse": "Zwinięcie monitora lub ustawień powiększa przyciski START/STOP i sterowanie dźwiękiem.",
+"s_passthrough": "Słyszenie otoczenia",
+"h_passthrough": "Gdy aplikacja wykryje mowę, oprócz ściszenia odtwarzania podaje do słuchawek dźwięk z mikrofonu — słyszysz rozmówcę wyraźniej (jak tryb przezroczystości w słuchawkach z ANC). Po rozmowie wycisza go płynnie.\nUwaga: przy dużym wzmocnieniu i słuchawkach blisko mikrofonu może pojawić się piszczenie (sprzężenie) — wtedy zmniejsz wzmocnienie. Przez Bluetooth dźwięk otoczenia ma małe opóźnienie. Nieco zwiększa zużycie baterii.",
+"s_pass_gain": "Wzmocnienie otoczenia",
+"h_pass_gain": "Jak głośno słychać otoczenie w słuchawkach podczas rozmowy.",
 }

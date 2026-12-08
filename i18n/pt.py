@@ -143,4 +143,8 @@ S = {
 "btn_later": "Depois",
 "cd_collapse": "Recolher / expandir",
 "h_collapse": "Recolher o monitor ou os ajustes aumenta INICIAR/PARAR e os botões de reprodução.",
+"s_passthrough": "Ouvir o ambiente",
+"h_passthrough": "Ao detectar fala, além de abaixar a reprodução, o app envia o som do microfone aos fones — você ouve a pessoa com mais clareza (como o modo transparência dos fones com ANC). Some suavemente após a conversa.\nAtenção: com ganho alto e fones perto do microfone pode surgir um apito (microfonia) — diminua o ganho. Via Bluetooth o som ambiente tem um pequeno atraso. Gasta um pouco mais de bateria.",
+"s_pass_gain": "Ganho do ambiente",
+"h_pass_gain": "Volume do ambiente nos fones durante uma conversa.",
 }

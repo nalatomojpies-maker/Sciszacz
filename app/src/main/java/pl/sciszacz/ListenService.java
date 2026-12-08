@@ -76,6 +76,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile boolean pauseMode, pauseHold, vibrate, headphonesOnly;
     private volatile int micSource;
     private volatile boolean wakeScreen;
+    private volatile boolean passEnabled;
+    private volatile int passGainDb;
     private volatile boolean impulseFilter;
     private volatile float voicingMin;   // próg dźwięczności
     private volatile int impulseHoldFrames;
@@ -119,6 +121,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
         micSource = p.getInt(Prefs.MIC_SOURCE, Prefs.MIC_PHONE);
         wakeScreen = p.getBoolean(Prefs.WAKE_SCREEN, false);
+        passEnabled = Prefs.getBool(p, Prefs.PASSTHROUGH);
+        passGainDb = Prefs.getInt(p, Prefs.PASS_GAIN_DB);
         impulseFilter = Prefs.getBool(p, Prefs.IMPULSE_FILTER);
         int fs = Prefs.getInt(p, Prefs.FILTER_STRENGTH);
         voicingMin = 0.25f + 0.05f * fs;          // 1 -> 0.30, 10 -> 0.75
@@ -309,6 +313,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 lp = Biquad.lowPass(SAMPLE_RATE, fHigh);
             }
 
+            passthrough(buf, n);
+
             double sum = 0;
             System.arraycopy(win, FRAME, win, 0, FRAME);
             for (int i = 0; i < n; i++) {
@@ -441,8 +447,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 main.post(this::restore);
             }
             restoreAtMs = voiceActive ? lastVoice + holdMs : 0;
+            passWanted = voiceActive;
         }
 
+        releaseTrack();
         try { rec.stop(); } catch (IllegalStateException ignored) { }
         rec.release();
     }
@@ -473,6 +481,77 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     }
 
     private float calPeak = -200f;
+
+    // ================================================================ słyszenie otoczenia
+
+    private volatile boolean passWanted;
+    private volatile float passComp = 1f;
+    private android.media.AudioTrack track;
+    private float passGain = 0f;
+    private final short[] passOut = new short[FRAME];
+    private final Biquad passHp = Biquad.highPass(SAMPLE_RATE, 120f);
+
+    /**
+     * Gdy wykryto mowę (i opcja jest włączona), podaje dźwięk z mikrofonu do słuchawek.
+     * Osobny strumień „dostępności”, więc ściszenie muzyki go nie dotyczy. Płynne narastanie/wygaszanie.
+     */
+    private void passthrough(short[] in, int n) {
+        boolean phonesOk = !headphonesOnly || headphonesOn;
+        float target = (passEnabled && passWanted && !listenPaused && phonesOk)
+                ? (float) Math.pow(10, passGainDb / 20.0) * (ducked && !pauseMode ? passComp : 1f) : 0f;
+        if (target == 0f && passGain < 0.002f) {
+            passGain = 0f;
+            if (track != null && track.getPlayState() == android.media.AudioTrack.PLAYSTATE_PLAYING) {
+                track.pause();
+                track.flush();
+            }
+            return;
+        }
+        if (track == null) track = createTrack();
+        if (track == null) return;
+        if (track.getPlayState() != android.media.AudioTrack.PLAYSTATE_PLAYING) track.play();
+        float g = passGain;
+        for (int i = 0; i < n; i++) {
+            g += (target - g) * 0.0015f;               // ~40 ms narastania / wygaszania
+            double x = passHp.process(in[i]) * g;
+            if (x > 24000) x = 24000 + (x - 24000) * 0.2;  // miękki ogranicznik
+            if (x < -24000) x = -24000 + (x + 24000) * 0.2;
+            passOut[i] = (short) Math.max(-32767, Math.min(32767, x));
+        }
+        passGain = g;
+        track.write(passOut, 0, n, android.media.AudioTrack.WRITE_NON_BLOCKING);
+    }
+
+    private android.media.AudioTrack createTrack() {
+        try {
+            int min = android.media.AudioTrack.getMinBufferSize(SAMPLE_RATE,
+                    AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            return new android.media.AudioTrack.Builder()
+                    .setAudioAttributes(new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build())
+                    .setAudioFormat(new AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(SAMPLE_RATE)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build())
+                    .setBufferSizeInBytes(Math.max(min, FRAME * 2 * 4))
+                    .setTransferMode(android.media.AudioTrack.MODE_STREAM)
+                    .setPerformanceMode(android.media.AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                    .build();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void releaseTrack() {
+        if (track != null) {
+            try { track.stop(); } catch (IllegalStateException ignored) { }
+            track.release();
+            track = null;
+        }
+    }
 
     /**
      * Wynik ręcznej kalibracji zapisuje do aktywnego profilu:
@@ -572,6 +651,14 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             fadeTarget = -1; // przerwij ewentualne narastanie
             savedVolume = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             duckedVolume = Math.round(savedVolume * duckPercent / 100f);
+            if (passEnabled && savedVolume > 0) {
+                // otoczenie gra w strumieniu, który zwykle podąża za głośnością multimediów —
+                // nie schodź do zera i wzmocnij otoczenie o tyle, o ile ściszono
+                duckedVolume = Math.max(1, duckedVolume);
+                passComp = Math.min(8f, savedVolume / (float) duckedVolume);
+            } else {
+                passComp = 1f;
+            }
             if (duckedVolume < savedVolume) {
                 int steps = savedVolume - duckedVolume;
                 if (duckFadeMs <= 0 || steps <= 1) {

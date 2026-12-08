@@ -143,4 +143,8 @@ S = {
 "btn_later": "Später",
 "cd_collapse": "Ein-/ausklappen",
 "h_collapse": "Einklappen von Monitor oder Einstellungen vergrößert START/STOPP und die Wiedergabetasten.",
+"s_passthrough": "Umgebung hören",
+"h_passthrough": "Wird Sprache erkannt, macht die App nicht nur die Wiedergabe leiser, sondern leitet auch den Mikrofonton in die Kopfhörer — du hörst dein Gegenüber deutlicher (wie der Transparenzmodus bei ANC-Kopfhörern). Nach dem Gespräch wird er sanft ausgeblendet.\nHinweis: Bei hoher Verstärkung und Kopfhörern nahe am Mikrofon kann es pfeifen (Rückkopplung) — dann Verstärkung senken. Über Bluetooth ist der Umgebungston leicht verzögert. Braucht etwas mehr Akku.",
+"s_pass_gain": "Umgebungsverstärkung",
+"h_pass_gain": "Wie laut die Umgebung während eines Gesprächs in den Kopfhörern ist.",
 }

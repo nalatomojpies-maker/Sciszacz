@@ -143,4 +143,8 @@ S = {
 "btn_later": "Later",
 "cd_collapse": "Collapse / expand",
 "h_collapse": "Collapsing the monitor or settings makes the START/STOP and playback buttons bigger.",
+"s_passthrough": "Hear surroundings",
+"h_passthrough": "When speech is detected, besides lowering playback the app feeds the microphone sound into your headphones — you hear the person more clearly (like transparency mode on ANC headphones). It fades out smoothly after the conversation.\nNote: with high gain and headphones close to the microphone, squealing (feedback) may occur — lower the gain then. Over Bluetooth the ambient sound has a slight delay. Uses a bit more battery.",
+"s_pass_gain": "Ambient gain",
+"h_pass_gain": "How loud your surroundings are in the headphones during a conversation.",
 }
