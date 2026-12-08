@@ -25,10 +25,19 @@ swipe_up; shot 10_advanced_4
 swipe_up; shot 11_advanced_5
 python3 ci/tap.py "^INFO$" ; shot 12_info
 python3 ci/tap.py "^MAIN$" ; shot 13_main_top
-adb shell input tap 540 755 ; shot 14_listening 5
+python3 ci/tap.py "Turn listening" ; shot 14_listening 5
 adb shell dumpsys activity services pl.sciszacz > out/services.txt
 adb shell dumpsys notification --noredact | grep -A3 "pl.sciszacz" > out/notification.txt || true
-python3 ci/tap.py "^Sensitivity$" && python3 ci/tap.py "^\?$" ; shot 15_help 2
+python3 ci/tap.py "PROFILES" ; shot 15_help 2
+adb shell input keyevent 4; sleep 1
+python3 ci/tap.py "^ADVANCED$"; sleep 1
+for i in 1 2 3 4 5 6; do swipe_up; done
+python3 ci/tap.py "^GREY$" ; shot 15b_grey 4
+python3 ci/tap.py "^MAIN$" ; shot 15c_grey_main 2
+python3 ci/tap.py "^ADVANCED$"; sleep 1
+for i in 1 2 3 4 5 6; do swipe_up; done
+python3 ci/tap.py "^DARK$" ; sleep 3; python3 ci/tap.py "^MAIN$" ; shot 15d_dark_main 2
+python3 ci/tap.py "^INFO$" ; shot 15e_dark_info 2
 
 # ---- 2. restart aplikacji (wznowienie nasłuchu, ponowne otwarcie)
 adb shell am force-stop pl.sciszacz

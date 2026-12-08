@@ -34,7 +34,7 @@
     <string name="chip_music_on">MUSIK LÄUFT</string>
     <string name="chip_silence">STILLE</string>
     <string name="card_monitor">MONITOR</string>
-    <string name="h_monitor">Der Balken zeigt live, was das Mikrofon hört. Die graue Linie ist der Hintergrundpegel (Stille, Rauschen), die rote die Auslöseschwelle. Sprache sollte die rote Linie überschreiten, Stille und Rauschen nicht.</string>
+    <string name="h_monitor">Der Balken zeigt live, was das Mikrofon hört. Die graue Linie ist der Hintergrundpegel (Stille, Rauschen), die rote die Auslöseschwelle. Sprache sollte die rote Linie überschreiten, Stille und Rauschen nicht.\nTippe auf den Balken, um die Schwelle dort zu setzen — der Empfindlichkeitsregler bewegt sich mit.</string>
     <string name="meter_legend">graue Linie = Hintergrund, rot = Schwelle</string>
     <string name="readout">Pegel %1$.1f  Hgr. %2$.1f  Schw. %3$.1f dB  Stimme %4$.2f</string>
     <string name="noise_rejected">✕ Geräusch herausgefiltert</string>
@@ -202,4 +202,12 @@
     <string name="err_mic_open">Mikrofon kann nicht geöffnet werden</string>
     <string name="err_mic_busy">Das Mikrofon wird von einer anderen App genutzt</string>
     <string name="err_fgs">Zuhören konnte nicht gestartet werden. Öffne die App und schalte es wieder ein.</string>
+    <string name="card_responsibility">⚠ SEI VERANTWORTUNGSVOLL</string>
+    <string name="responsibility">Breakdown ist nur ein Helfer — es ersetzt nicht deine Aufmerksamkeit und kann eine Stimme verpassen (leise Sprache, Lärm, leerer Akku, das System beendet die App).\n• Lass Kinder, ältere Menschen oder Tiere nie unbeaufsichtigt, weil du dich auf die App verlässt.\n• Lass dich von Musik nicht von deinen Pflichten abhalten — bei der Arbeit, zu Hause und bei der Betreuung anderer.\n• Lass dich nicht ablenken: im Straßenverkehr, am Steuer, auf dem Rad oder an Maschinen die Kopfhörer abnehmen oder so hören, dass du die Umgebung wahrnimmst.\n• Schütze dein Gehör — nicht zu laut hören.\nDu nutzt die App auf eigene Verantwortung.</string>
+    <string name="theme_soft">GRAU</string>
+    <string name="btn_music_pause">PAUSE</string>
+    <string name="btn_music_play">PLAY</string>
+    <string name="h_buttons">PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\nPAUSE / PLAY — stoppt und startet die Musik im Player, unabhängig vom Zuhören.\nMUSIK ZURÜCK — erscheint, wenn die Musik leiser ist: holt sie sofort zurück und senkt sie einige Sekunden lang nicht erneut.</string>
+    <string name="toast_threshold">Schwelle gesetzt: %1$s dB über Hintergrund</string>
+    <string name="s_language_pick">Sprache</string>
 </resources>

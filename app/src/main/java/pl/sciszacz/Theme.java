@@ -5,9 +5,11 @@ import android.content.res.Configuration;
 
 /** Paleta kolorów: ciemna, średnia (grafit), jasna albo automatyczna wg motywu telefonu. */
 final class Theme {
-    static final int MODE_AUTO = 0, MODE_DARK = 1, MODE_MEDIUM = 2, MODE_LIGHT = 3;
+    static final int MODE_AUTO = 0, MODE_DARK = 1, MODE_MEDIUM = 2, MODE_LIGHT = 3, MODE_SOFT = 4;
+    /** Kolejność na ekranie: od najciemniejszego do najjaśniejszego. */
+    static final int[] DISPLAY_ORDER = {MODE_AUTO, MODE_DARK, MODE_MEDIUM, MODE_SOFT, MODE_LIGHT};
     static final int[] MODE_NAMES = {R.string.theme_auto, R.string.theme_dark,
-            R.string.theme_medium, R.string.theme_light};
+            R.string.theme_medium, R.string.theme_light, R.string.theme_soft};
 
     static boolean light;
     static int BG, GRAD_TOP, CARD, CARD_TOP, CARD_STROKE;
@@ -44,6 +46,18 @@ final class Theme {
                 METER_TRACK = 0xFFE9E5E5; METER_FILL_START = 0xFFC9C4C4; METER_FILL_MID = 0xFFE88A8A;
                 TICK = 0xFFC9C4C4;
                 DISC_OFF = 0xFFFFFFFF; DISC_ON = 0xFFFFE6E6; DISC_EDGE = 0xFFEDE8E8; CHIP_BG = 0xFFFFFFFF;
+                break;
+            case MODE_SOFT: // jasnoszary, stalowy — pośredni między średnim a jasnym
+                light = true;
+                BG = 0xFFDFE1E6; GRAD_TOP = 0xFFE9D3D5;
+                CARD = 0xFFECEEF1; CARD_TOP = 0xFFF1EAEC; CARD_STROKE = 0xFFC9CCD3;
+                TEXT = 0xFF1C1D22; TEXT_DIM = 0xFF4A4F58; TEXT_FAINT = 0xFF737882;
+                ACCENT = 0xFFC62828; ACCENT_HOT = 0xFFE53935; OK = 0xFF2E7D4F; OK_STROKE = 0xFF96C4A8;
+                CTRL = 0xFFE4E6EA; CTRL_STROKE = 0xFFBFC3CA; SEL_BG = 0xFFF4D5D6; SEL_TEXT = 0xFFA31515;
+                TRACK = 0xFFBABEC6;
+                METER_TRACK = 0xFFD2D5DB; METER_FILL_START = 0xFFB3B7BF; METER_FILL_MID = 0xFFD98585;
+                TICK = 0xFFB0B4BC;
+                DISC_OFF = 0xFFF0F1F4; DISC_ON = 0xFFF8D9DA; DISC_EDGE = 0xFFD0D3D9; CHIP_BG = 0xFFEEEFF2;
                 break;
             case MODE_MEDIUM:
                 light = false;

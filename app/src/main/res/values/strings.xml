@@ -35,7 +35,7 @@
     <string name="chip_music_on">MUSIC PLAYING</string>
     <string name="chip_silence">SILENCE</string>
     <string name="card_monitor">MONITOR</string>
-    <string name="h_monitor">The bar shows live what the microphone hears. The grey line is the background level (silence, noise), the red one is the trigger threshold. Speech should cross the red line; silence and noise should not.</string>
+    <string name="h_monitor">The bar shows live what the microphone hears. The grey line is the background level (silence, noise), the red one is the trigger threshold. Speech should cross the red line; silence and noise should not.\nTap the bar to set the threshold there — the sensitivity slider moves by itself.</string>
     <string name="meter_legend">grey line = background, red = trigger threshold</string>
     <string name="readout">level %1$.1f  bg %2$.1f  thr %3$.1f dB  voice %4$.2f</string>
     <string name="noise_rejected">✕ noise filtered out</string>
@@ -203,4 +203,12 @@
     <string name="err_mic_open">Can\'t open the microphone</string>
     <string name="err_mic_busy">The microphone is used by another app</string>
     <string name="err_fgs">Couldn\'t start listening. Open the app and turn it on again.</string>
+    <string name="card_responsibility">⚠ BE RESPONSIBLE</string>
+    <string name="responsibility">Breakdown is only a helper — it does not replace your attention and may miss a voice (quiet speech, noise, empty battery, the system closing the app).\n• Never leave children, elderly people or pets unattended relying on the app.\n• Don\'t let music keep you from your duties — at work, at home and when caring for others.\n• Don\'t get distracted: in traffic, driving, cycling or operating machinery, take your headphones off or listen so you can hear your surroundings.\n• Protect your hearing — don\'t listen too loud.\nYou use the app at your own responsibility.</string>
+    <string name="theme_soft">GREY</string>
+    <string name="btn_music_pause">PAUSE</string>
+    <string name="btn_music_play">PLAY</string>
+    <string name="h_buttons">PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\nPAUSE / PLAY — stops and resumes the music in your player, independently of listening.\nRESTORE MUSIC — appears when music is lowered: brings it back at once and doesn\'t lower it again for a few seconds.</string>
+    <string name="toast_threshold">Threshold set: %1$s dB above background</string>
+    <string name="s_language_pick">Language</string>
 </resources>

@@ -8,8 +8,13 @@ def dump():
 pat = re.compile(sys.argv[1], re.I)
 for attempt in range(3):
     xml = dump()
-    for m in re.finditer(r'<node [^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-        text, x1, y1, x2, y2 = m.group(1), *map(int, m.groups()[1:])
+    for node in re.finditer(r'<node [^>]*>', xml):
+        n = node.group(0)
+        t = re.search(r' text="([^"]*)"', n); cd = re.search(r'content-desc="([^"]*)"', n)
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+        if not b: continue
+        text = (t.group(1) if t else "") or (cd.group(1) if cd else "")
+        x1, y1, x2, y2 = map(int, b.groups())
         if pat.search(text):
             x, y = (x1 + x2) // 2, (y1 + y2) // 2
             print(f"tap '{text}' at {x},{y}")

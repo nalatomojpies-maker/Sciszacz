@@ -34,7 +34,7 @@
     <string name="chip_music_on">SUENA MÚSICA</string>
     <string name="chip_silence">SILENCIO</string>
     <string name="card_monitor">MONITOR</string>
-    <string name="h_monitor">La barra muestra en directo lo que oye el micrófono. La línea gris es el nivel de fondo (silencio, ruido) y la roja, el umbral de reacción. La voz debe superar la línea roja; el silencio y el ruido, no.</string>
+    <string name="h_monitor">La barra muestra en directo lo que oye el micrófono. La línea gris es el nivel de fondo (silencio, ruido) y la roja, el umbral de reacción. La voz debe superar la línea roja; el silencio y el ruido, no.\nToca la barra para fijar ahí el umbral: el control de sensibilidad se moverá solo.</string>
     <string name="meter_legend">línea gris = fondo, roja = umbral</string>
     <string name="readout">nivel %1$.1f  fondo %2$.1f  umbral %3$.1f dB  voz %4$.2f</string>
     <string name="noise_rejected">✕ ruido filtrado</string>
@@ -202,4 +202,12 @@
     <string name="err_mic_open">No se puede abrir el micrófono</string>
     <string name="err_mic_busy">Otra app está usando el micrófono</string>
     <string name="err_fgs">No se pudo iniciar la escucha. Abre la app y actívala de nuevo.</string>
+    <string name="card_responsibility">⚠ SÉ RESPONSABLE</string>
+    <string name="responsibility">Breakdown es solo una ayuda: no sustituye tu atención y puede no captar alguna voz (voz baja, ruido, batería agotada, el sistema cierra la app).\n• Nunca dejes a niños, personas mayores o mascotas sin vigilancia confiando en la app.\n• No dejes que la música te aparte de tus obligaciones, en el trabajo, en casa y al cuidar de otros.\n• No te distraigas: en el tráfico, al volante, en bicicleta o manejando máquinas, quítate los auriculares o escucha de forma que oigas tu entorno.\n• Cuida tu oído: no escuches demasiado alto.\nUsas la app bajo tu propia responsabilidad.</string>
+    <string name="theme_soft">GRIS</string>
+    <string name="btn_music_pause">PAUSA</string>
+    <string name="btn_music_play">REPRODUCIR</string>
+    <string name="h_buttons">PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\nPAUSA / REPRODUCIR — detiene y reanuda la música del reproductor, independientemente de la escucha.\nRESTAURAR MÚSICA — aparece cuando la música está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.</string>
+    <string name="toast_threshold">Umbral fijado: %1$s dB sobre el fondo</string>
+    <string name="s_language_pick">Idioma</string>
 </resources>

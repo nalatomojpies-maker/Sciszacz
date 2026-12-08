@@ -17,7 +17,7 @@ S = {
 "chip_music": "MUZYKA", "chip_music_on": "MUZYKA GRA", "chip_silence": "CISZA",
 # --- monitor
 "card_monitor": "MONITOR",
-"h_monitor": "Pasek pokazuje na żywo, co słyszy mikrofon. Szara kreska to poziom tła (cisza, szum), czerwona to próg reakcji. Mowa powinna przekraczać czerwoną kreskę, a cisza i szum — nie.",
+"h_monitor": "Pasek pokazuje na żywo, co słyszy mikrofon. Szara kreska to poziom tła (cisza, szum), czerwona to próg reakcji. Mowa powinna przekraczać czerwoną kreskę, a cisza i szum — nie.\nStuknij w pasek, by ustawić próg w tym miejscu — suwak czułości przesunie się sam.",
 "meter_legend": "szara kreska = tło, czerwona = próg reakcji",
 "readout": "poziom %1$.1f  tło %2$.1f  próg %3$.1f dB  głos %4$.2f",
 "noise_rejected": "✕ odfiltrowano hałas",
@@ -126,4 +126,12 @@ S = {
 "err_no_mic_perm": "Brak zgody na mikrofon", "err_mic_open": "Nie można otworzyć mikrofonu",
 "err_mic_busy": "Mikrofon jest zajęty przez inną aplikację",
 "err_fgs": "Nie udało się uruchomić nasłuchu. Otwórz aplikację i włącz go ponownie.",
+"card_responsibility": "⚠ BĄDŹ ODPOWIEDZIALNY",
+"responsibility": "Breakdown to tylko pomocnik — nie zastępuje Twojej uwagi i może nie wychwycić każdego głosu (cichy głos, hałas, rozładowana bateria, system wyłączy aplikację).\n• Nigdy nie zostawiaj dzieci, osób starszych ani zwierząt bez opieki, licząc na aplikację.\n• Nie pozwól, by muzyka odciągała Cię od obowiązków — w pracy, w domu i przy opiece nad innymi.\n• Nie rozpraszaj się: w ruchu ulicznym, za kierownicą, na rowerze czy przy pracy z maszynami zdejmij słuchawki albo słuchaj tak, by słyszeć otoczenie.\n• Dbaj o słuch — nie słuchaj za głośno.\nKorzystasz z aplikacji na własną odpowiedzialność.",
+"theme_soft": "SZARY",
+"btn_music_pause": "PAUZA",
+"btn_music_play": "GRAJ",
+"h_buttons": "PROFILE — zestawy ustawień; stuknij, by przełączyć, przytrzymaj, by zmienić nazwę lub usunąć, „+” dodaje nowy.\nSTART / STOP — włącza i całkowicie wyłącza nasłuch.\nPAUZA / GRAJ — zatrzymuje i wznawia muzykę w odtwarzaczu, niezależnie od nasłuchu.\nPRZYWRÓĆ MUZYKĘ — pojawia się, gdy muzyka jest ściszona: od razu ją przywraca i przez kilka sekund nie ścisza ponownie.",
+"toast_threshold": "Próg ustawiony: %1$s dB nad tłem",
+"s_language_pick": "Język",
 }

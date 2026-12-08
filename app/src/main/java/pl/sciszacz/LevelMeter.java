@@ -40,6 +40,12 @@ public class LevelMeter extends View {
         label.setTypeface(Typeface.MONOSPACE);
     }
 
+    /** Wartość dB w miejscu stuknięcia (do ustawiania progu z monitora). */
+    float dbAt(float px) {
+        float f = Math.max(0f, Math.min(1f, px / Math.max(1, getWidth())));
+        return MIN + f * (MAX - MIN);
+    }
+
     void set(boolean active, float level, float floor, float trigger, boolean voice) {
         this.active = active;
         this.level = this.level + (level - this.level) * 0.6f;

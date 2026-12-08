@@ -34,7 +34,7 @@
     <string name="chip_music_on">MUSIQUE EN COURS</string>
     <string name="chip_silence">SILENCE</string>
     <string name="card_monitor">MONITEUR</string>
-    <string name="h_monitor">La barre montre en direct ce qu\'entend le micro. La ligne grise est le niveau de fond (silence, bruit), la rouge le seuil de réaction. La voix doit dépasser la ligne rouge ; le silence et le bruit, non.</string>
+    <string name="h_monitor">La barre montre en direct ce qu\'entend le micro. La ligne grise est le niveau de fond (silence, bruit), la rouge le seuil de réaction. La voix doit dépasser la ligne rouge ; le silence et le bruit, non.\nTouchez la barre pour placer le seuil à cet endroit — le curseur de sensibilité suit.</string>
     <string name="meter_legend">ligne grise = fond, rouge = seuil</string>
     <string name="readout">niveau %1$.1f  fond %2$.1f  seuil %3$.1f dB  voix %4$.2f</string>
     <string name="noise_rejected">✕ bruit filtré</string>
@@ -202,4 +202,12 @@
     <string name="err_mic_open">Impossible d\'ouvrir le micro</string>
     <string name="err_mic_busy">Le micro est utilisé par une autre app</string>
     <string name="err_fgs">Impossible de démarrer l\'écoute. Ouvrez l\'app et réactivez-la.</string>
+    <string name="card_responsibility">⚠ SOYEZ RESPONSABLE</string>
+    <string name="responsibility">Breakdown n\'est qu\'une aide — il ne remplace pas votre attention et peut manquer une voix (voix faible, bruit, batterie vide, système qui ferme l\'app).\n• Ne laissez jamais des enfants, des personnes âgées ou des animaux sans surveillance en comptant sur l\'app.\n• Ne laissez pas la musique vous détourner de vos obligations — au travail, à la maison et lorsque vous vous occupez d\'autres personnes.\n• Ne vous laissez pas distraire : dans la circulation, au volant, à vélo ou en utilisant des machines, retirez vos écouteurs ou écoutez de façon à entendre ce qui vous entoure.\n• Protégez votre audition — n\'écoutez pas trop fort.\nVous utilisez l\'app sous votre propre responsabilité.</string>
+    <string name="theme_soft">GRIS</string>
+    <string name="btn_music_pause">PAUSE</string>
+    <string name="btn_music_play">LECTURE</string>
+    <string name="h_buttons">PROFILS — ensembles de réglages ; touchez pour changer, appui long pour renommer ou supprimer, « + » en ajoute un.\nDÉMARRER / ARRÊTER — active et désactive complètement l\'écoute.\nPAUSE / LECTURE — arrête et relance la musique du lecteur, indépendamment de l\'écoute.\nRÉTABLIR LA MUSIQUE — apparaît quand la musique est baissée : la rétablit aussitôt et ne la baisse plus pendant quelques secondes.</string>
+    <string name="toast_threshold">Seuil réglé : %1$s dB au-dessus du fond</string>
+    <string name="s_language_pick">Langue</string>
 </resources>

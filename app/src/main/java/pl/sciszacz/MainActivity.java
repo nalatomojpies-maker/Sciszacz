@@ -187,8 +187,11 @@ public class MainActivity extends Activity {
         TextView by = label(t(R.string.by_author, AUTHOR), 10, Theme.TEXT_FAINT);
         by.setTypeface(condensed);
         by.setLetterSpacing(0.2f);
-        tt.addView(by);
-        h.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams byLp = new LinearLayout.LayoutParams(-2, -2);
+        byLp.gravity = Gravity.END;
+        tt.addView(by, byLp);
+        h.addView(tt, new LinearLayout.LayoutParams(-2, -2));
+        h.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
 
         updateBanner = label("", 10, Theme.SEL_TEXT);
         updateBanner.setTypeface(condensed);
@@ -259,8 +262,8 @@ public class MainActivity extends Activity {
         page.addView(statusText);
 
         quickRow = hbox();
-        pauseBtn = button(t(R.string.btn_pause), R.drawable.ic_pause, false);
-        pauseBtn.setOnClickListener(v -> ListenService.requestToggle(this));
+        pauseBtn = button(t(R.string.btn_music_pause), R.drawable.ic_pause, false);
+        pauseBtn.setOnClickListener(v -> toggleMusic());
         restoreBtn = button(t(R.string.btn_restore), R.drawable.ic_restore, true);
         restoreBtn.setOnClickListener(v -> startService(new Intent(this, ListenService.class)
                 .setAction(ListenService.ACTION_RESTORE)));
@@ -282,6 +285,11 @@ public class MainActivity extends Activity {
 
         LinearLayout mon = card(page, t(R.string.card_monitor), t(R.string.h_monitor));
         meter = new LevelMeter(this);
+        meter.setClickable(true);
+        meter.setOnTouchListener((v, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_UP) setThresholdFromMeter(e.getX());
+            return true;
+        });
         mon.addView(meter, lp(-1, -2, 0, 6, 0, 0));
         readout = label("", 10, Theme.TEXT_DIM);
         readout.setTypeface(Typeface.MONOSPACE);
@@ -306,9 +314,33 @@ public class MainActivity extends Activity {
         set.addView(more, lp(-1, -2, 0, 14, 0, 0));
     }
 
+    /** Stuknięcie w monitor: próg reakcji = poziom w miejscu stuknięcia. */
+    private void setThresholdFromMeter(float x) {
+        float db = meter.dbAt(x);
+        float base = ListenService.running
+                ? Math.max(ListenService.floorDb, Prefs.getInt(prefs, Prefs.GATE_DB))
+                : Prefs.getInt(prefs, Prefs.GATE_DB);
+        int th = Math.round((db - base) * 10f / 5f) * 5; // krok 0,5 dB
+        th = Math.max(30, Math.min(300, th));
+        Prefs.putInt(prefs, Prefs.THRESH_X10, th);
+        List<Runnable> g = sliderSync.get(Prefs.THRESH_X10);
+        if (g != null) for (Runnable r : new ArrayList<>(g)) r.run();
+        toast(t(R.string.toast_threshold, String.format(Locale.US, "%.1f", th / 10f)));
+    }
+
+    /** PAUZA / GRAJ — steruje odtwarzaczem muzyki. */
+    private void toggleMusic() {
+        android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+        if (am == null) return;
+        int code = am.isMusicActive() ? android.view.KeyEvent.KEYCODE_MEDIA_PAUSE
+                : android.view.KeyEvent.KEYCODE_MEDIA_PLAY;
+        am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
+        am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
+    }
+
     /** Rząd profili + „+”. Przytrzymaj profil, by go edytować. */
     private View buildProfileRow() {
-        HorizontalScrollView hs = new HorizontalScrollView(this);
+        final HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout row = hbox();
         int active = Prefs.profile(prefs);
@@ -340,7 +372,11 @@ public class MainActivity extends Activity {
         add.setOnClickListener(v -> askNewProfile());
         row.addView(add);
         hs.addView(row);
-        return hs;
+        LinearLayout wrapRow = hbox();
+        wrapRow.setGravity(Gravity.CENTER_VERTICAL);
+        wrapRow.addView(hs, new LinearLayout.LayoutParams(0, -2, 1));
+        wrapRow.addView(helpIcon(t(R.string.h_buttons)), helpLp());
+        return wrapRow;
     }
 
     private void switchProfile(int id) {
@@ -563,10 +599,10 @@ public class MainActivity extends Activity {
         seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
         seg.setPadding(dp(3), dp(3), dp(3), dp(3));
         int cm = prefs.getInt(Prefs.COLOR_MODE, Theme.MODE_AUTO);
-        for (int i = 0; i < 4; i++) {
-            final int m = i;
-            boolean sel = i == cm;
-            TextView c = label(t(Theme.MODE_NAMES[i]), 12, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+        for (int i = 0; i < Theme.DISPLAY_ORDER.length; i++) {
+            final int m = Theme.DISPLAY_ORDER[i];
+            boolean sel = m == cm;
+            TextView c = label(t(Theme.MODE_NAMES[m]), 12, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
             c.setTypeface(condensed);
             c.setLetterSpacing(0.1f);
             c.setGravity(Gravity.CENTER);
@@ -583,9 +619,7 @@ public class MainActivity extends Activity {
         look.addView(seg);
 
         look.addView(labelRow(t(R.string.s_language), t(R.string.h_language), null), lp(-1, -2, 0, 18, 0, 6));
-        TextView langBtn = button(currentLanguageName(), R.drawable.ic_tab_info, false);
-        langBtn.setOnClickListener(v -> chooseLanguage());
-        look.addView(langBtn);
+        look.addView(languageRow());
 
         // ---- aktualizacje
         LinearLayout upd = card(page, t(R.string.card_updates), t(R.string.h_updates));
@@ -606,6 +640,43 @@ public class MainActivity extends Activity {
             if (Lang.CODES[i].equals(code)) return Lang.NAMES[i];
         }
         return t(R.string.lang_system);
+    }
+
+    /** Płytki z kodami języków: AUTO PL EN DE FR ES PT + pełna nazwa wybranego. */
+    private View languageRow() {
+        LinearLayout box = vbox();
+        LinearLayout seg = hbox();
+        seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        seg.setPadding(dp(3), dp(3), dp(3), dp(3));
+        String cur = Lang.code(this);
+        for (int i = 0; i < Lang.CODES.length; i++) {
+            final String code = Lang.CODES[i];
+            boolean sel = code.equals(cur) || (i == 0 && !java.util.Arrays.asList(Lang.CODES).contains(cur));
+            TextView c = label(code.isEmpty() ? "AUTO" : code.toUpperCase(Locale.ROOT), 12,
+                    sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            c.setTypeface(condensed);
+            c.setLetterSpacing(0.1f);
+            c.setGravity(Gravity.CENTER);
+            c.setSingleLine(true);
+            fitText(c, 8, 12);
+            if (sel) c.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            c.setOnClickListener(v -> setLanguage(code));
+            seg.addView(c, new LinearLayout.LayoutParams(0, dp(38), 1));
+        }
+        box.addView(seg);
+        TextView name = label(currentLanguageName(), 11, Theme.TEXT_FAINT);
+        name.setGravity(Gravity.CENTER);
+        box.addView(name, lp(-1, -2, 0, 4, 0, 0));
+        return box;
+    }
+
+    private void setLanguage(String code) {
+        if (code.equals(Lang.code(this))) return;
+        Lang.set(this, code);
+        if (code.isEmpty()) java.util.Locale.setDefault(
+                getApplicationContext().getResources().getConfiguration().getLocales().get(0));
+        if (ListenService.running) startService(new Intent(this, ListenService.class));
+        recreate();
     }
 
     private void chooseLanguage() {
@@ -653,6 +724,8 @@ public class MainActivity extends Activity {
         top.addView(tt);
         a.addView(top, lp(-1, -2, 0, 10, 0, 6));
         a.addView(body(t(R.string.purpose)));
+
+        addResponsibility(page);
 
         LinearLayout how = card(page, t(R.string.card_howto), null);
         how.addView(body(t(R.string.howto)));
@@ -719,14 +792,12 @@ public class MainActivity extends Activity {
         by.setTypeface(condensed);
         by.setLetterSpacing(0.25f);
         head.addView(by);
-        TextView lang = label("🌐  " + currentLanguageName(), 12, Theme.TEXT_DIM);
-        lang.setPadding(dp(12), dp(8), dp(12), dp(8));
-        lang.setOnClickListener(v -> chooseLanguage());
-        head.addView(lang, lp(-2, -2, 0, 8, 0, 0));
+        head.addView(languageRow(), lp(-1, -2, 0, 14, 0, 0));
         c.addView(head, lp(-1, -2, 0, 0, 0, 4));
 
         LinearLayout what = card(c, t(R.string.ob_what), null);
         what.addView(body(t(R.string.purpose)));
+        addResponsibility(c);
 
         LinearLayout perms = card(c, t(R.string.ob_perms), null);
         perms.addView(hint(t(R.string.ob_perms_hint)));
@@ -762,6 +833,16 @@ public class MainActivity extends Activity {
         onboarding = sv;
         frame.addView(sv, new FrameLayout.LayoutParams(-1, -1));
         for (Runnable r : onboardingRefresh) r.run();
+    }
+
+    /** Wyraźna karta o odpowiedzialności — czerwona obwódka, mocniejszy tekst. */
+    private void addResponsibility(LinearLayout parent) {
+        LinearLayout r = card(parent, t(R.string.card_responsibility), null);
+        r.setBackground(new Plate(density, Theme.SEL_BG, Theme.CARD, Theme.ACCENT, Theme.ACCENT_HOT, 14));
+        TextView tv = label(t(R.string.responsibility), 12, Theme.TEXT);
+        tv.setLineSpacing(0, 1.2f);
+        tv.setPadding(0, dp(8), 0, 0);
+        r.addView(tv);
     }
 
     private interface Check { boolean ok(); }
@@ -1373,12 +1454,13 @@ public class MainActivity extends Activity {
         statusText.setTextColor(on && ListenService.ducked ? Theme.ACCENT_HOT
                 : (!on && err != 0 ? Theme.ACCENT : Theme.TEXT_DIM));
 
-        quickRow.setVisibility(on ? View.VISIBLE : View.GONE);
-        if (paused != lastPaused || pauseBtn.getTag() == null) {
-            lastPaused = paused;
+        android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+        boolean playing = am != null && am.isMusicActive();
+        if (playing != lastPaused || pauseBtn.getTag() == null) {
+            lastPaused = playing;
             pauseBtn.setTag(Boolean.TRUE);
-            pauseBtn.setText(t(paused ? R.string.btn_resume : R.string.btn_pause));
-            setIcon(pauseBtn, paused ? R.drawable.ic_play : R.drawable.ic_pause, Theme.ACCENT, 18);
+            pauseBtn.setText(t(playing ? R.string.btn_music_pause : R.string.btn_music_play));
+            setIcon(pauseBtn, playing ? R.drawable.ic_pause : R.drawable.ic_play, Theme.ACCENT, 18);
         }
         restoreBtn.setVisibility(on && ListenService.ducked && !paused ? View.VISIBLE : View.INVISIBLE);
 
