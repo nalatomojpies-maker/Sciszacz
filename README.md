@@ -1,6 +1,6 @@
 # Breakdown
 
-Aplikacja na Androida, która ścisza albo pauzuje muzykę w słuchawkach, gdy ktoś do Ciebie mówi.
+Aplikacja na Androida, która wycisza albo pauzuje muzykę w słuchawkach, gdy ktoś do Ciebie mówi.
 Mikrofon telefonu (lub słuchawek przewodowych) nasłuchuje otoczenia; gdy wykryje głos, muzyka
 cichnie, a po chwili ciszy płynnie wraca. Działa w tle, także przy zgaszonym ekranie.
 
@@ -8,8 +8,8 @@ cichnie, a po chwili ciszy płynnie wraca. Działa w tle, także przy zgaszonym 
 
 ## Funkcje
 - Profile (Praca, Dom, Spokój i własne), każdy z osobnymi ustawieniami
-- Tryby: Ścisz / Pauza / Stop (pauza bez automatycznego wznowienia)
-- Płynne ściszanie i płynny powrót głośności
+- Tryby: Wycisz / Pauza / Stop (pauza bez automatycznego wznowienia)
+- Płynne wyciszanie i płynny powrót głośności
 - Filtr nagłych hałasów (uderzenia, kaszel, kichnięcia)
 - Przyciski w powiadomieniu, także na ekranie blokady
 - Motywy: auto, ciemny, średni, jasny

@@ -161,7 +161,7 @@
     <string name="card_howto">COMO COMEÇAR</string>
     <string name="howto">1. Conecte os fones e coloque umo som.\n2. Toque em INICIAR na aba PRINCIPAL.\n3. Peça a alguém para falar — o MONITOR mostra o nível e o som abaixa.\n4. Reage a tudo? Diminua a sensibilidade. Não ouve a fala? Aumente.\n5. Salve os ajustes como perfil (ex. TRABALHO, CASA, CALMA) e troque com um toque.\nO ? ao lado de uma opção explica para que serve.</string>
     <string name="card_privacy">O QUE USA · PRIVACIDADE</string>
-    <string name="privacy">• MICROFONE (obrigatório) — para detectar vozes. O som é analisado ao vivo, só no celular: nada é gravado, salvo ou enviado.\n• NOTIFICAÇÕES — uma notificação fixa com Pausar / Restaurar música / Desligar, também na tela de bloqueio. O Android exige isso para usar o microfone em segundo plano.\n• SEGUNDO PLANO SEM RESTRIÇÕES (recomendado) — para o sistema não suspender a escuta.\n• CONTROLE DE VOLUME E REPRODUÇÃO — abaixar, pausar e retomar o som.\n• VIBRAÇÃO e ACENDER A TELA — só se você ativar.\n• INTERNET — só para verificar atualizações no GitHub. Sem anúncios, análises ou contas.\n• INSTALAR APPS — só atualizações do Breakdown; o sistema pede permissão na primeira.\nO ponto verde no canto da tela indica que o microfone está em uso — é normal.</string>
+    <string name="privacy">• MICROFONE (obrigatório) — para detectar vozes e, no modo AMBIENTE, enviar os sons ao redor para os fones. O áudio é processado ao vivo só no celular: nada é gravado, salvo ou enviado.\n• NOTIFICAÇÕES — notificação fixa com Pausar / Restaurar música / Desligar, também na tela de bloqueio; notificação prioritária no alarme. O Android exige isso para o microfone em segundo plano.\n• SEGUNDO PLANO SEM RESTRIÇÕES (recomendado) — para o sistema não adormecer a escuta.\n• CONTROLE DE VOLUME E REPRODUÇÃO — silenciar, pausar e retomar a reprodução.\n• DISPOSITIVOS PRÓXIMOS (opcional) — só para lembrar da escuta ao conectar fones Bluetooth.\n• LANTERNA, VIBRAÇÃO e ACENDER A TELA — só se você ativar (a lanterna não precisa de acesso à câmera).\n• INTERNET — só para verificar atualizações no GitHub. Sem anúncios, análises ou contas.\n• INSTALAR APPS — só atualizações do Breakdown; o sistema pede permissão na primeira.\n• ARQUIVOS — backup só onde você escolher; sem acesso a outros arquivos.\nO ponto verde no canto da tela indica que o microfone está em uso — é normal.</string>
     <string name="btn_onboarding">TELA DE BOAS-VINDAS E PERMISSÕES</string>
     <string name="card_battery">BATERIA</string>
     <string name="battery_info">A escuta usa o microfone e o processador o tempo todo, então a bateria descarrega mais rápido que o normal. \"Manter a tela ligada\" e \"Acender a tela\" são as opções que mais gastam. Quando não precisar, pause ou desligue a escuta (também pela notificação).</string>
@@ -172,7 +172,7 @@
     <string name="ob_perms">PERMISSÕES — VAMOS CONFIGURAR UMA VEZ</string>
     <string name="ob_perms_hint">O microfone é analisado só no celular — nada é gravado nem enviado. Detalhes na aba INFO.</string>
     <string name="perm_mic">Microfone</string>
-    <string name="perm_mic_desc">Obrigatório — sem ele o app não ouve vozes.</string>
+    <string name="perm_mic_desc">Obrigatório — sem ele o app não ouve vozes nem amplifica o ambiente.</string>
     <string name="perm_notif">Notificações</string>
     <string name="perm_notif_desc">Recomendado — botões Pausar / Desligar, também na tela de bloqueio.</string>
     <string name="perm_battery">Segundo plano sem restrições</string>
