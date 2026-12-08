@@ -13,7 +13,7 @@
     <string name="status_voice">Alguien habla</string>
     <string name="status_voice_ducked">Alguien habla — bajado</string>
     <string name="status_voice_paused">Alguien habla — pausa</string>
-    <string name="status_hold">Pausa — reanuda la música a mano</string>
+    <string name="status_hold">Pausa — reanuda la reproducción a mano</string>
     <string name="power_start">INICIAR</string>
     <string name="power_stop">PARAR</string>
     <string name="power_sub_off">APAGADO</string>
@@ -30,8 +30,8 @@
     <string name="chip_phones">AURICULARES</string>
     <string name="chip_phones_ok">AURICULARES ✓</string>
     <string name="chip_no_phones">SIN AURICULARES</string>
-    <string name="chip_music">MÚSICA</string>
-    <string name="chip_music_on">SUENA MÚSICA</string>
+    <string name="chip_music">SONIDO</string>
+    <string name="chip_music_on">SONIDO ✓</string>
     <string name="chip_silence">SILENCIO</string>
     <string name="card_monitor">MONITOR</string>
     <string name="h_monitor">La barra muestra en directo lo que oye el micrófono. La línea gris es el nivel de fondo (silencio, ruido) y la roja, el umbral de reacción. La voz debe superar la línea roja; el silencio y el ruido, no.\nToca la barra para fijar ahí el umbral: el control de sensibilidad se moverá solo.</string>
@@ -47,13 +47,13 @@
     <string name="mode_duck">BAJAR</string>
     <string name="mode_pause">PAUSA</string>
     <string name="mode_stop">PARAR</string>
-    <string name="h_mode">BAJAR — la música baja y vuelve suavemente tras la conversación.\nPAUSA — la canción se detiene y continúa sola tras el silencio.\nPARAR — la canción se detiene; tú pulsas reproducir.</string>
+    <string name="h_mode">BAJAR — el sonido baja y vuelve suavemente tras la conversación.\nPAUSA — la canción se detiene y continúa sola tras el silencio.\nPARAR — la canción se detiene; tú pulsas reproducir.</string>
     <string name="s_duck_to">Bajar al</string>
-    <string name="h_duck_to" formatted="false">A qué porcentaje del volumen actual bajar la música. 0% = silencio total.</string>
+    <string name="h_duck_to" formatted="false">A qué porcentaje del volumen actual bajar el sonido. 0% = silencio total.</string>
     <string name="val_silence">silencio</string>
     <string name="val_instant">al instante</string>
     <string name="s_hold">Volver tras silencio</string>
-    <string name="h_hold">Cuántos segundos de silencio tras las últimas palabras antes de que vuelva la música.</string>
+    <string name="h_hold">Cuántos segundos de silencio tras las últimas palabras antes de que vuelva el sonido.</string>
     <string name="s_fade">Retorno suave del volumen</string>
     <string name="h_fade">Cuánto tarda el volumen en volver a su nivel anterior para que no suene de golpe. También funciona tras una pausa.</string>
     <string name="more_settings">Más ajustes (filtro de ruido, vibración, pantalla, micrófono) — pestaña AVANZADO.</string>
@@ -107,7 +107,7 @@
     <string name="toast_calibrating">Guarda silencio 2 segundos…</string>
     <string name="card_reaction">REACCIÓN · %1$s</string>
     <string name="s_duck_fade">Bajada suave</string>
-    <string name="h_duck_fade">Lo rápido que baja la música al detectar una voz (modo BAJAR). 0 = al instante.</string>
+    <string name="h_duck_fade">Lo rápido que baja el sonido al detectar una voz (modo BAJAR). 0 = al instante.</string>
     <string name="s_vibrate">Vibrar cuando alguien llama</string>
     <string name="h_vibrate">El teléfono vibra brevemente al detectar una voz, aunque no suene nada.</string>
     <string name="card_mic">MICRÓFONO</string>
@@ -116,7 +116,7 @@
     <string name="mic_headset">Micrófono de los auriculares (cable / USB-C)</string>
     <string name="h_mic">El micrófono de unos auriculares con cable o USB-C está más cerca de tu boca y te oye mejor. Los micrófonos Bluetooth no son compatibles: ponen los auriculares en modo llamada y estropean el sonido. Si los auriculares no tienen micrófono, se usa el del teléfono.</string>
     <string name="s_phones_only">Solo con auriculares conectados</string>
-    <string name="h_phones_only">Sin auriculares, la música del altavoz se bajaría a sí misma, así que la app no reacciona sin ellos.</string>
+    <string name="h_phones_only">Sin auriculares, el sonido del altavoz se bajaría a sí misma, así que la app no reacciona sin ellos.</string>
     <string name="card_system">PANTALLA Y SISTEMA</string>
     <string name="s_wake">Encender la pantalla al oír voz</string>
     <string name="h_wake">La pantalla se enciende unos segundos para que veas la notificación con los botones Pausar / Restaurar / Apagar. Aumenta el consumo de batería.</string>
@@ -134,7 +134,7 @@
     <string name="theme_dark">OSCURO</string>
     <string name="theme_medium">MEDIO</string>
     <string name="theme_light">CLARO</string>
-    <string name="h_colors">AUTO sigue el tema del teléfono (claro/oscuro). También puedes fijar un esquema.</string>
+    <string name="h_colors">AUTO sigue el tema del teléfono (claro/oscuro). Desliza las muestras: de la más oscura a la más clara.</string>
     <string name="s_language">Idioma</string>
     <string name="lang_system">Sistema</string>
     <string name="h_language">Por defecto, el idioma del teléfono. Puedes cambiarlo a mano.</string>
@@ -157,11 +157,11 @@
     <string name="card_about">ACERCA DE</string>
     <string name="version_fmt">Versión %1$s</string>
     <string name="author_fmt">Autor: %1$s</string>
-    <string name="purpose">Breakdown baja o pausa la música de tus auriculares cuando alguien te habla — en el trabajo, en casa (p. ej. cuando te llama tu hijo), en la calle. El micrófono escucha el entorno; al detectar una voz, la música baja y tras un momento de silencio vuelve suavemente. Funciona en segundo plano, incluso con la pantalla apagada.</string>
+    <string name="purpose">Breakdown baja o pausa el sonido de tus auriculares cuando alguien te habla — en el trabajo, en casa (p. ej. cuando te llama tu hijo), en la calle. El micrófono escucha el entorno; al detectar una voz, el sonido baja y tras un momento de silencio vuelve suavemente. Funciona en segundo plano, incluso con la pantalla apagada.</string>
     <string name="card_howto">CÓMO EMPEZAR</string>
-    <string name="howto">1. Conecta los auriculares y pon música.\n2. Pulsa INICIAR en la pestaña PRINCIPAL.\n3. Pide a alguien que diga algo — MONITOR muestra el nivel y la música baja.\n4. ¿Reacciona a todo? Baja la sensibilidad. ¿No oye la voz? Súbela.\n5. Guarda los ajustes como perfil (p. ej. TRABAJO, CASA, CALMA) y cambia con un toque.\nEl ? junto a una opción explica para qué sirve.</string>
+    <string name="howto">1. Conecta los auriculares y pon música, un pódcast o un vídeo.\n2. Pulsa INICIAR en la pestaña PRINCIPAL.\n3. Pide a alguien que diga algo — MONITOR muestra el nivel y el sonido baja.\n4. ¿Reacciona a todo? Baja la sensibilidad. ¿No oye la voz? Súbela.\n5. Guarda los ajustes como perfil (p. ej. TRABAJO, CASA, CALMA) y cambia con un toque.\nEl ? junto a una opción explica para qué sirve.</string>
     <string name="card_privacy">QUÉ USA · PRIVACIDAD</string>
-    <string name="privacy">• MICRÓFONO (obligatorio) — para detectar voces. El sonido se analiza en directo solo en el teléfono: no se graba, guarda ni envía nada.\n• NOTIFICACIONES — una notificación fija con los botones Pausar / Restaurar música / Apagar, también en la pantalla de bloqueo. Android la exige para usar el micrófono en segundo plano.\n• USO EN SEGUNDO PLANO SIN LÍMITES (recomendado) — para que el sistema no duerma la escucha.\n• CONTROL DE VOLUMEN Y REPRODUCCIÓN — bajar, pausar y reanudar la música.\n• VIBRACIÓN y ENCENDIDO DE PANTALLA — solo si los activas.\n• INTERNET — solo para buscar actualizaciones en GitHub. Sin anuncios, analíticas ni cuentas.\n• INSTALAR APPS — solo actualizaciones de Breakdown; el sistema pedirá permiso en la primera.\nEl punto verde en la esquina indica que el micrófono está en uso — es normal.</string>
+    <string name="privacy">• MICRÓFONO (obligatorio) — para detectar voces. El sonido se analiza en directo solo en el teléfono: no se graba, guarda ni envía nada.\n• NOTIFICACIONES — una notificación fija con los botones Pausar / Restaurar música / Apagar, también en la pantalla de bloqueo. Android la exige para usar el micrófono en segundo plano.\n• USO EN SEGUNDO PLANO SIN LÍMITES (recomendado) — para que el sistema no duerma la escucha.\n• CONTROL DE VOLUMEN Y REPRODUCCIÓN — bajar, pausar y reanudar el sonido.\n• VIBRACIÓN y ENCENDIDO DE PANTALLA — solo si los activas.\n• INTERNET — solo para buscar actualizaciones en GitHub. Sin anuncios, analíticas ni cuentas.\n• INSTALAR APPS — solo actualizaciones de Breakdown; el sistema pedirá permiso en la primera.\nEl punto verde en la esquina indica que el micrófono está en uso — es normal.</string>
     <string name="btn_onboarding">PANTALLA DE BIENVENIDA Y PERMISOS</string>
     <string name="card_battery">BATERÍA</string>
     <string name="battery_info">La escucha usa el micrófono y el procesador todo el tiempo, así que la batería se gasta más rápido de lo normal. «Mantener la pantalla encendida» y «Encender la pantalla» son lo que más consume. Cuando no necesites la escucha, páusala o apágala (también desde la notificación).</string>
@@ -190,10 +190,10 @@
     <string name="notif_title_listen">Breakdown escucha · %1$s</string>
     <string name="notif_title_paused">Breakdown en pausa · %1$s</string>
     <string name="notif_title_voice">Alguien habla · %1$s</string>
-    <string name="notif_text_listen">Bajará la música cuando alguien te hable</string>
+    <string name="notif_text_listen">Bajará el sonido cuando alguien te hable</string>
     <string name="notif_text_paused">No reacciona a voces. Toca Reanudar para volver a escuchar.</string>
-    <string name="notif_text_ducked">Música bajada</string>
-    <string name="notif_text_pausedmusic">Música en pausa</string>
+    <string name="notif_text_ducked">Sonido bajado</string>
+    <string name="notif_text_pausedmusic">Reproducción en pausa</string>
     <string name="act_restore">Restaurar música</string>
     <string name="act_pause">Pausar</string>
     <string name="act_resume">Reanudar</string>
@@ -203,13 +203,21 @@
     <string name="err_mic_busy">Otra app está usando el micrófono</string>
     <string name="err_fgs">No se pudo iniciar la escucha. Abre la app y actívala de nuevo.</string>
     <string name="card_responsibility">⚠ SÉ RESPONSABLE</string>
-    <string name="responsibility">Breakdown es solo una ayuda: no sustituye tu atención y puede no captar alguna voz (voz baja, ruido, batería agotada, el sistema cierra la app).\n• Nunca dejes a niños, personas mayores o mascotas sin vigilancia confiando en la app.\n• No dejes que la música te aparte de tus obligaciones, en el trabajo, en casa y al cuidar de otros.\n• No te distraigas: en el tráfico, al volante, en bicicleta o manejando máquinas, quítate los auriculares o escucha de forma que oigas tu entorno.\n• Cuida tu oído: no escuches demasiado alto.\nUsas la app bajo tu propia responsabilidad.</string>
-    <string name="theme_soft">GRIS</string>
+    <string name="responsibility">Breakdown es solo una ayuda: no sustituye tu atención y puede no captar alguna voz (voz baja, ruido, batería agotada, el sistema cierra la app).\n• Nunca dejes a niños, personas mayores o mascotas sin vigilancia confiando en la app.\n• No dejes que el sonido te aparte de tus obligaciones, en el trabajo, en casa y al cuidar de otros.\n• No te distraigas: en el tráfico, al volante, en bicicleta o manejando máquinas, quítate los auriculares o escucha de forma que oigas tu entorno.\n• Cuida tu oído: no escuches demasiado alto.\nUsas la app bajo tu propia responsabilidad.</string>
+    <string name="theme_soft">NIEBLA</string>
     <string name="btn_music_pause">PAUSA</string>
     <string name="btn_music_play">REPRODUCIR</string>
-    <string name="h_buttons">PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\n⏮ ⏯ ⏭ — controlan el reproductor: canción anterior, pausa / reproducir, canción siguiente (con cualquier reproductor, independientemente de la escucha).\nRESTAURAR MÚSICA — aparece cuando la música está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.</string>
+    <string name="h_buttons">PERFILES — conjuntos de ajustes; toca para cambiar, mantén pulsado para renombrar o eliminar, «+» añade uno nuevo.\nINICIAR / PARAR — activa y desactiva por completo la escucha.\n⏮ ⏯ ⏭ — controlan el reproductor: canción anterior, pausa / reproducir, canción siguiente (con cualquier reproductor, independientemente de la escucha).\nRESTAURAR MÚSICA — aparece cuando el sonido está bajada: la devuelve al instante y no la vuelve a bajar durante unos segundos.</string>
     <string name="toast_threshold">Umbral fijado: %1$s dB sobre el fondo</string>
     <string name="s_language_pick">Idioma</string>
     <string name="cd_prev">Canción anterior</string>
     <string name="cd_next">Canción siguiente</string>
+    <string name="theme_graphite">GRAFITO</string>
+    <string name="theme_night">NOCHE</string>
+    <string name="theme_blood">SANGRE</string>
+    <string name="theme_toxic">TÓXICO</string>
+    <string name="theme_violet">VIOLETA</string>
+    <string name="theme_steel">ACERO</string>
+    <string name="theme_ash">CENIZA</string>
+    <string name="theme_rust">ÓXIDO</string>
 </resources>

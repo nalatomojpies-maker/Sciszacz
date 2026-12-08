@@ -226,7 +226,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         }
         Notification.Builder b = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setColor(0xFFE53935)
+                .setColor(0xFFE53935) // kolor marki w powiadomieniu
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(open)

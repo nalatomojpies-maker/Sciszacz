@@ -13,7 +13,7 @@
     <string name="status_voice">Jemand spricht</string>
     <string name="status_voice_ducked">Jemand spricht — leiser</string>
     <string name="status_voice_paused">Jemand spricht — Pause</string>
-    <string name="status_hold">Pause — Musik manuell fortsetzen</string>
+    <string name="status_hold">Pause — Wiedergabe manuell fortsetzen</string>
     <string name="power_start">START</string>
     <string name="power_stop">STOPP</string>
     <string name="power_sub_off">AUS</string>
@@ -30,8 +30,8 @@
     <string name="chip_phones">KOPFHÖRER</string>
     <string name="chip_phones_ok">KOPFHÖRER ✓</string>
     <string name="chip_no_phones">KEINE KOPFHÖRER</string>
-    <string name="chip_music">MUSIK</string>
-    <string name="chip_music_on">MUSIK LÄUFT</string>
+    <string name="chip_music">TON</string>
+    <string name="chip_music_on">TON ✓</string>
     <string name="chip_silence">STILLE</string>
     <string name="card_monitor">MONITOR</string>
     <string name="h_monitor">Der Balken zeigt live, was das Mikrofon hört. Die graue Linie ist der Hintergrundpegel (Stille, Rauschen), die rote die Auslöseschwelle. Sprache sollte die rote Linie überschreiten, Stille und Rauschen nicht.\nTippe auf den Balken, um die Schwelle dort zu setzen — der Empfindlichkeitsregler bewegt sich mit.</string>
@@ -47,13 +47,13 @@
     <string name="mode_duck">LEISER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOPP</string>
-    <string name="h_mode">LEISER — die Musik wird leiser und kommt nach dem Gespräch sanft zurück.\nPAUSE — der Titel stoppt und läuft nach der Stille von selbst weiter.\nSTOPP — der Titel stoppt; du drückst selbst auf Wiedergabe.</string>
+    <string name="h_mode">LEISER — die Wiedergabe wird leiser und kommt nach dem Gespräch sanft zurück.\nPAUSE — der Titel stoppt und läuft nach der Stille von selbst weiter.\nSTOPP — der Titel stoppt; du drückst selbst auf Wiedergabe.</string>
     <string name="s_duck_to">Leiser auf</string>
-    <string name="h_duck_to" formatted="false">Auf wie viel Prozent der aktuellen Lautstärke die Musik abgesenkt wird. 0% = völlige Stille.</string>
+    <string name="h_duck_to" formatted="false">Auf wie viel Prozent der aktuellen Lautstärke die Wiedergabe abgesenkt wird. 0% = völlige Stille.</string>
     <string name="val_silence">Stille</string>
     <string name="val_instant">sofort</string>
     <string name="s_hold">Zurück nach Stille</string>
-    <string name="h_hold">Wie viele Sekunden Stille nach den letzten Worten vergehen müssen, bevor die Musik zurückkommt.</string>
+    <string name="h_hold">Wie viele Sekunden Stille nach den letzten Worten vergehen müssen, bevor die Wiedergabe zurückkommt.</string>
     <string name="s_fade">Sanfte Lautstärke-Rückkehr</string>
     <string name="h_fade">Wie lange die Lautstärke braucht, um wieder auf den vorherigen Pegel zu steigen, damit es nicht schlagartig laut wird. Wirkt auch nach einer Pause.</string>
     <string name="more_settings">Weitere Einstellungen (Geräuschfilter, Vibration, Bildschirm, Mikrofon) — Reiter ERWEITERT.</string>
@@ -107,7 +107,7 @@
     <string name="toast_calibrating">2 Sekunden still sein…</string>
     <string name="card_reaction">REAKTION · %1$s</string>
     <string name="s_duck_fade">Sanftes Absenken</string>
-    <string name="h_duck_fade">Wie schnell die Musik nach erkannter Stimme leiser wird (Modus LEISER). 0 = sofort.</string>
+    <string name="h_duck_fade">Wie schnell die Wiedergabe nach erkannter Stimme leiser wird (Modus LEISER). 0 = sofort.</string>
     <string name="s_vibrate">Vibrieren, wenn jemand ruft</string>
     <string name="h_vibrate">Das Handy vibriert kurz, wenn eine Stimme erkannt wird — auch wenn nichts läuft.</string>
     <string name="card_mic">MIKROFON</string>
@@ -116,7 +116,7 @@
     <string name="mic_headset">Headset-Mikrofon (Kabel / USB-C)</string>
     <string name="h_mic">Das Mikrofon eines Kabel- oder USB-C-Headsets ist näher am Mund und hört dich besser. Bluetooth-Headset-Mikrofone werden nicht unterstützt — sie schalten die Kopfhörer in den Anrufmodus und verschlechtern den Klang. Ohne Mikrofon im Kopfhörer wird das Handy-Mikrofon genutzt.</string>
     <string name="s_phones_only">Nur mit angeschlossenen Kopfhörern</string>
-    <string name="h_phones_only">Ohne Kopfhörer würde Musik aus dem Lautsprecher sich selbst leiser machen, daher reagiert die App ohne sie nicht.</string>
+    <string name="h_phones_only">Ohne Kopfhörer würde Ton aus dem Lautsprecher sich selbst leiser machen, daher reagiert die App ohne sie nicht.</string>
     <string name="card_system">BILDSCHIRM &amp; SYSTEM</string>
     <string name="s_wake">Bildschirm wecken, wenn jemand spricht</string>
     <string name="h_wake">Der Bildschirm leuchtet einige Sekunden auf, damit du die Benachrichtigung mit Pause / Zurück / Aus siehst. Erhöht den Akkuverbrauch.</string>
@@ -134,7 +134,7 @@
     <string name="theme_dark">DUNKEL</string>
     <string name="theme_medium">MITTEL</string>
     <string name="theme_light">HELL</string>
-    <string name="h_colors">AUTO folgt dem Handy-Design (hell/dunkel). Du kannst auch ein festes Schema wählen.</string>
+    <string name="h_colors">AUTO folgt dem Handy-Design (hell/dunkel). Wische durch die Farbmuster — von dunkel nach hell.</string>
     <string name="s_language">Sprache</string>
     <string name="lang_system">System</string>
     <string name="h_language">Standardmäßig die Sprache des Handys. Du kannst sie manuell ändern.</string>
@@ -157,11 +157,11 @@
     <string name="card_about">ÜBER DIE APP</string>
     <string name="version_fmt">Version %1$s</string>
     <string name="author_fmt">Autor: %1$s</string>
-    <string name="purpose">Breakdown macht die Musik in deinen Kopfhörern leiser oder pausiert sie, wenn jemand mit dir spricht — bei der Arbeit, zu Hause (z. B. wenn dein Kind ruft), unterwegs. Das Mikrofon hört die Umgebung; erkennt es eine Stimme, wird die Musik leiser und kommt nach kurzer Stille sanft zurück. Funktioniert im Hintergrund, auch bei ausgeschaltetem Bildschirm.</string>
+    <string name="purpose">Breakdown macht die Wiedergabe in deinen Kopfhörern leiser oder pausiert sie, wenn jemand mit dir spricht — bei der Arbeit, zu Hause (z. B. wenn dein Kind ruft), unterwegs. Das Mikrofon hört die Umgebung; erkennt es eine Stimme, wird die Wiedergabe leiser und kommt nach kurzer Stille sanft zurück. Funktioniert im Hintergrund, auch bei ausgeschaltetem Bildschirm.</string>
     <string name="card_howto">SO GEHT\'S LOS</string>
-    <string name="howto">1. Kopfhörer anschließen und Musik abspielen.\n2. Im Reiter START auf START tippen.\n3. Jemanden bitten, etwas zu sagen — der MONITOR zeigt den Pegel und die Musik wird leiser.\n4. Reagiert auf alles? Empfindlichkeit senken. Hört keine Sprache? Erhöhen.\n5. Einstellungen als Profil speichern (z. B. ARBEIT, ZUHAUSE, RUHE) und mit einem Tipp wechseln.\nDas ? neben einer Option erklärt, wofür sie ist.</string>
+    <string name="howto">1. Kopfhörer anschließen und Musik, Podcast oder Video abspielen.\n2. Im Reiter START auf START tippen.\n3. Jemanden bitten, etwas zu sagen — der MONITOR zeigt den Pegel und die Wiedergabe wird leiser.\n4. Reagiert auf alles? Empfindlichkeit senken. Hört keine Sprache? Erhöhen.\n5. Einstellungen als Profil speichern (z. B. ARBEIT, ZUHAUSE, RUHE) und mit einem Tipp wechseln.\nDas ? neben einer Option erklärt, wofür sie ist.</string>
     <string name="card_privacy">WAS SIE NUTZT · DATENSCHUTZ</string>
-    <string name="privacy">• MIKROFON (erforderlich) — zum Erkennen von Stimmen. Der Ton wird live und nur auf dem Handy analysiert: nichts wird aufgenommen, gespeichert oder gesendet.\n• BENACHRICHTIGUNGEN — eine dauerhafte Benachrichtigung mit Pause / Musik zurück / Aus, auch auf dem Sperrbildschirm. Android verlangt sie für die Mikrofonnutzung im Hintergrund.\n• UNEINGESCHRÄNKT IM HINTERGRUND (empfohlen) — damit das System das Zuhören nicht einschläfert.\n• LAUTSTÄRKE- UND WIEDERGABESTEUERUNG — Musik leiser machen, pausieren und fortsetzen.\n• VIBRATION und BILDSCHIRM WECKEN — nur wenn du sie einschaltest.\n• INTERNET — nur zur Update-Prüfung auf GitHub. Keine Werbung, keine Analyse, keine Konten.\n• APPS INSTALLIEREN — nur Breakdown-Updates; das System fragt beim ersten Update um Erlaubnis.\nDer grüne Punkt in der Bildschirmecke zeigt, dass das Mikrofon genutzt wird — das ist normal.</string>
+    <string name="privacy">• MIKROFON (erforderlich) — zum Erkennen von Stimmen. Der Ton wird live und nur auf dem Handy analysiert: nichts wird aufgenommen, gespeichert oder gesendet.\n• BENACHRICHTIGUNGEN — eine dauerhafte Benachrichtigung mit Pause / Musik zurück / Aus, auch auf dem Sperrbildschirm. Android verlangt sie für die Mikrofonnutzung im Hintergrund.\n• UNEINGESCHRÄNKT IM HINTERGRUND (empfohlen) — damit das System das Zuhören nicht einschläfert.\n• LAUTSTÄRKE- UND WIEDERGABESTEUERUNG — Ton leiser machen, pausieren und fortsetzen.\n• VIBRATION und BILDSCHIRM WECKEN — nur wenn du sie einschaltest.\n• INTERNET — nur zur Update-Prüfung auf GitHub. Keine Werbung, keine Analyse, keine Konten.\n• APPS INSTALLIEREN — nur Breakdown-Updates; das System fragt beim ersten Update um Erlaubnis.\nDer grüne Punkt in der Bildschirmecke zeigt, dass das Mikrofon genutzt wird — das ist normal.</string>
     <string name="btn_onboarding">WILLKOMMENSBILDSCHIRM &amp; BERECHTIGUNGEN</string>
     <string name="card_battery">AKKU</string>
     <string name="battery_info">Das Zuhören nutzt ständig Mikrofon und Prozessor, daher entlädt sich der Akku schneller als sonst. Am meisten verbrauchen „Bildschirm anlassen“ und „Bildschirm wecken“. Wenn du das Zuhören nicht brauchst — pausiere oder beende es (auch über die Benachrichtigung).</string>
@@ -190,10 +190,10 @@
     <string name="notif_title_listen">Breakdown hört zu · %1$s</string>
     <string name="notif_title_paused">Breakdown pausiert · %1$s</string>
     <string name="notif_title_voice">Jemand spricht · %1$s</string>
-    <string name="notif_text_listen">Macht die Musik leiser, wenn jemand mit dir spricht</string>
+    <string name="notif_text_listen">Macht die Wiedergabe leiser, wenn jemand mit dir spricht</string>
     <string name="notif_text_paused">Reagiert nicht auf Stimmen. Tippe auf Fortsetzen, um wieder zuzuhören.</string>
-    <string name="notif_text_ducked">Musik leiser</string>
-    <string name="notif_text_pausedmusic">Musik pausiert</string>
+    <string name="notif_text_ducked">Ton leiser</string>
+    <string name="notif_text_pausedmusic">Wiedergabe pausiert</string>
     <string name="act_restore">Musik zurück</string>
     <string name="act_pause">Pause</string>
     <string name="act_resume">Fortsetzen</string>
@@ -203,13 +203,21 @@
     <string name="err_mic_busy">Das Mikrofon wird von einer anderen App genutzt</string>
     <string name="err_fgs">Zuhören konnte nicht gestartet werden. Öffne die App und schalte es wieder ein.</string>
     <string name="card_responsibility">⚠ SEI VERANTWORTUNGSVOLL</string>
-    <string name="responsibility">Breakdown ist nur ein Helfer — es ersetzt nicht deine Aufmerksamkeit und kann eine Stimme verpassen (leise Sprache, Lärm, leerer Akku, das System beendet die App).\n• Lass Kinder, ältere Menschen oder Tiere nie unbeaufsichtigt, weil du dich auf die App verlässt.\n• Lass dich von Musik nicht von deinen Pflichten abhalten — bei der Arbeit, zu Hause und bei der Betreuung anderer.\n• Lass dich nicht ablenken: im Straßenverkehr, am Steuer, auf dem Rad oder an Maschinen die Kopfhörer abnehmen oder so hören, dass du die Umgebung wahrnimmst.\n• Schütze dein Gehör — nicht zu laut hören.\nDu nutzt die App auf eigene Verantwortung.</string>
-    <string name="theme_soft">GRAU</string>
+    <string name="responsibility">Breakdown ist nur ein Helfer — es ersetzt nicht deine Aufmerksamkeit und kann eine Stimme verpassen (leise Sprache, Lärm, leerer Akku, das System beendet die App).\n• Lass Kinder, ältere Menschen oder Tiere nie unbeaufsichtigt, weil du dich auf die App verlässt.\n• Lass dich von der Wiedergabe nicht von deinen Pflichten abhalten — bei der Arbeit, zu Hause und bei der Betreuung anderer.\n• Lass dich nicht ablenken: im Straßenverkehr, am Steuer, auf dem Rad oder an Maschinen die Kopfhörer abnehmen oder so hören, dass du die Umgebung wahrnimmst.\n• Schütze dein Gehör — nicht zu laut hören.\nDu nutzt die App auf eigene Verantwortung.</string>
+    <string name="theme_soft">NEBEL</string>
     <string name="btn_music_pause">PAUSE</string>
     <string name="btn_music_play">PLAY</string>
-    <string name="h_buttons">PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\n⏮ ⏯ ⏭ — steuern den Musikplayer: vorheriger Titel, Pause / Play, nächster Titel (funktioniert mit jedem Player, unabhängig vom Zuhören).\nMUSIK ZURÜCK — erscheint, wenn die Musik leiser ist: holt sie sofort zurück und senkt sie einige Sekunden lang nicht erneut.</string>
+    <string name="h_buttons">PROFILE — Einstellungssätze; tippen zum Wechseln, gedrückt halten zum Umbenennen oder Löschen, „+“ fügt ein neues hinzu.\nSTART / STOPP — schaltet das Zuhören ein und ganz aus.\n⏮ ⏯ ⏭ — steuern den Player: vorheriger Titel, Pause / Play, nächster Titel (funktioniert mit jedem Player, unabhängig vom Zuhören).\nMUSIK ZURÜCK — erscheint, wenn die Wiedergabe leiser ist: holt sie sofort zurück und senkt sie einige Sekunden lang nicht erneut.</string>
     <string name="toast_threshold">Schwelle gesetzt: %1$s dB über Hintergrund</string>
     <string name="s_language_pick">Sprache</string>
     <string name="cd_prev">Vorheriger Titel</string>
     <string name="cd_next">Nächster Titel</string>
+    <string name="theme_graphite">GRAPHIT</string>
+    <string name="theme_night">NACHT</string>
+    <string name="theme_blood">BLUT</string>
+    <string name="theme_toxic">TOXISCH</string>
+    <string name="theme_violet">VIOLETT</string>
+    <string name="theme_steel">STAHL</string>
+    <string name="theme_ash">ASCHE</string>
+    <string name="theme_rust">ROST</string>
 </resources>

@@ -13,7 +13,7 @@
     <string name="status_voice">Ktoś mówi</string>
     <string name="status_voice_ducked">Ktoś mówi — ściszono</string>
     <string name="status_voice_paused">Ktoś mówi — pauza</string>
-    <string name="status_hold">Pauza — włącz muzykę ręcznie</string>
+    <string name="status_hold">Pauza — wznów odtwarzanie ręcznie</string>
     <string name="power_start">START</string>
     <string name="power_stop">STOP</string>
     <string name="power_sub_off">WYŁĄCZONY</string>
@@ -30,8 +30,8 @@
     <string name="chip_phones">SŁUCHAWKI</string>
     <string name="chip_phones_ok">SŁUCHAWKI ✓</string>
     <string name="chip_no_phones">BRAK SŁUCHAWEK</string>
-    <string name="chip_music">MUZYKA</string>
-    <string name="chip_music_on">MUZYKA GRA</string>
+    <string name="chip_music">DŹWIĘK</string>
+    <string name="chip_music_on">DŹWIĘK ✓</string>
     <string name="chip_silence">CISZA</string>
     <string name="card_monitor">MONITOR</string>
     <string name="h_monitor">Pasek pokazuje na żywo, co słyszy mikrofon. Szara kreska to poziom tła (cisza, szum), czerwona to próg reakcji. Mowa powinna przekraczać czerwoną kreskę, a cisza i szum — nie.\nStuknij w pasek, by ustawić próg w tym miejscu — suwak czułości przesunie się sam.</string>
@@ -47,13 +47,13 @@
     <string name="mode_duck">ŚCISZ</string>
     <string name="mode_pause">PAUZA</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">ŚCISZ — muzyka cichnie i płynnie wraca po rozmowie.\nPAUZA — utwór się zatrzymuje i sam rusza po ciszy.\nSTOP — utwór się zatrzymuje; play włączasz ręcznie.</string>
+    <string name="h_mode">ŚCISZ — odtwarzany dźwięk cichnie i płynnie wraca po rozmowie.\nPAUZA — odtwarzanie zatrzymuje się i samo rusza po ciszy.\nSTOP — odtwarzanie zatrzymuje się; play włączasz ręcznie.</string>
     <string name="s_duck_to">Ścisz do</string>
-    <string name="h_duck_to" formatted="false">Do ilu procent obecnej głośności ściszyć muzykę. 0% = całkowita cisza.</string>
+    <string name="h_duck_to" formatted="false">Do ilu procent obecnej głośności ściszyć odtwarzany dźwięk. 0% = całkowita cisza.</string>
     <string name="val_silence">cisza</string>
     <string name="val_instant">od razu</string>
     <string name="s_hold">Powrót po ciszy</string>
-    <string name="h_hold">Ile sekund ciszy musi minąć od ostatnich słów, zanim muzyka wróci.</string>
+    <string name="h_hold">Ile sekund ciszy musi minąć od ostatnich słów, zanim dźwięk wróci.</string>
     <string name="s_fade">Płynny powrót głośności</string>
     <string name="h_fade">W jakim czasie głośność narasta z powrotem do poprzedniego poziomu, żeby nie uderzyła od razu pełną mocą. Działa też po pauzie.</string>
     <string name="more_settings">Więcej ustawień (filtr hałasów, wibracja, ekran, mikrofon) — zakładka ZAAWANS.</string>
@@ -107,16 +107,16 @@
     <string name="toast_calibrating">Bądź cicho przez 2 sekundy…</string>
     <string name="card_reaction">REAKCJA · %1$s</string>
     <string name="s_duck_fade">Płynne ściszanie</string>
-    <string name="h_duck_fade">Jak szybko muzyka cichnie po wykryciu głosu (tryb ŚCISZ). 0 = od razu.</string>
+    <string name="h_duck_fade">Jak szybko odtwarzany dźwięk cichnie po wykryciu głosu (tryb ŚCISZ). 0 = od razu.</string>
     <string name="s_vibrate">Wibracja, gdy ktoś woła</string>
     <string name="h_vibrate">Telefon krótko zawibruje po wykryciu głosu — nawet gdy nic nie gra.</string>
     <string name="card_mic">MIKROFON</string>
     <string name="s_mic_which">Który mikrofon słucha</string>
     <string name="mic_phone">Mikrofon telefonu</string>
     <string name="mic_headset">Mikrofon słuchawek (przewodowe / USB-C)</string>
-    <string name="h_mic">Mikrofon słuchawek przewodowych lub USB-C jest bliżej ust i lepiej słyszy Ciebie. Mikrofon słuchawek Bluetooth nie jest obsługiwany — przełącza je w tryb rozmowy i psuje dźwięk muzyki. Gdy słuchawki nie mają mikrofonu, używany jest mikrofon telefonu.</string>
+    <string name="h_mic">Mikrofon słuchawek przewodowych lub USB-C jest bliżej ust i lepiej słyszy Ciebie. Mikrofon słuchawek Bluetooth nie jest obsługiwany — przełącza je w tryb rozmowy i psuje jakość dźwięku. Gdy słuchawki nie mają mikrofonu, używany jest mikrofon telefonu.</string>
     <string name="s_phones_only">Tylko z podłączonymi słuchawkami</string>
-    <string name="h_phones_only">Bez słuchawek muzyka z głośnika ściszałaby samą siebie, dlatego bez nich aplikacja nie reaguje.</string>
+    <string name="h_phones_only">Bez słuchawek dźwięk z głośnika ściszałby sam siebie, dlatego bez nich aplikacja nie reaguje.</string>
     <string name="card_system">EKRAN I SYSTEM</string>
     <string name="s_wake">Wybudzaj ekran, gdy ktoś mówi</string>
     <string name="h_wake">Ekran zaświeci się na kilka sekund — zobaczysz powiadomienie z przyciskami Wstrzymaj / Przywróć / Wyłącz. Zwiększa zużycie baterii.</string>
@@ -134,7 +134,7 @@
     <string name="theme_dark">CIEMNY</string>
     <string name="theme_medium">ŚREDNI</string>
     <string name="theme_light">JASNY</string>
-    <string name="h_colors">AUTO dopasowuje się do motywu telefonu (jasny/ciemny). Możesz też wybrać schemat na stałe.</string>
+    <string name="h_colors">AUTO dopasowuje się do motywu telefonu (jasny/ciemny). Przewiń próbki w bok — od najciemniejszych do najjaśniejszych.</string>
     <string name="s_language">Język</string>
     <string name="lang_system">Systemowy</string>
     <string name="h_language">Domyślnie język telefonu. Możesz go zmienić ręcznie.</string>
@@ -157,11 +157,11 @@
     <string name="card_about">O APLIKACJI</string>
     <string name="version_fmt">Wersja %1$s</string>
     <string name="author_fmt">Autor: %1$s</string>
-    <string name="purpose">Breakdown ścisza albo pauzuje muzykę w słuchawkach, gdy ktoś do Ciebie mówi — w pracy, w domu (np. gdy woła dziecko), w drodze. Mikrofon nasłuchuje otoczenia; gdy wykryje głos, muzyka cichnie, a po chwili ciszy płynnie wraca. Działa w tle, także przy zgaszonym ekranie.</string>
+    <string name="purpose">Breakdown ścisza albo wstrzymuje odtwarzanie dźwięku w słuchawkach (muzyka, podcasty, filmy), gdy ktoś do Ciebie mówi — w pracy, w domu (np. gdy woła dziecko), w drodze. Mikrofon nasłuchuje otoczenia; gdy wykryje głos, dźwięk cichnie, a po chwili ciszy płynnie wraca. Działa w tle, także przy zgaszonym ekranie.</string>
     <string name="card_howto">JAK ZACZĄĆ</string>
-    <string name="howto">1. Podłącz słuchawki i włącz muzykę.\n2. Stuknij START na zakładce GŁÓWNE.\n3. Poproś kogoś, by coś powiedział — MONITOR pokaże poziom, a muzyka ucichnie.\n4. Reaguje na byle co? Zmniejsz czułość. Nie słyszy mowy? Zwiększ.\n5. Zapisz ustawienia jako profil (np. PRACA, DOM, SPOKÓJ) i przełączaj jednym stuknięciem.\nZnak ? przy opcji wyjaśnia, do czego służy.</string>
+    <string name="howto">1. Podłącz słuchawki i włącz odtwarzanie (muzykę, podcast, film).\n2. Stuknij START na zakładce GŁÓWNE.\n3. Poproś kogoś, by coś powiedział — MONITOR pokaże poziom, a dźwięk ucichnie.\n4. Reaguje na byle co? Zmniejsz czułość. Nie słyszy mowy? Zwiększ.\n5. Zapisz ustawienia jako profil (np. PRACA, DOM, SPOKÓJ) i przełączaj jednym stuknięciem.\nZnak ? przy opcji wyjaśnia, do czego służy.</string>
     <string name="card_privacy">Z CZEGO KORZYSTA · PRYWATNOŚĆ</string>
-    <string name="privacy">• MIKROFON (wymagany) — do wykrywania głosu. Dźwięk jest analizowany na bieżąco wyłącznie na telefonie: nic nie jest nagrywane, zapisywane ani wysyłane.\n• POWIADOMIENIA — stałe powiadomienie z przyciskami Wstrzymaj / Przywróć muzykę / Wyłącz, także na ekranie blokady. Android wymaga go do pracy w tle z mikrofonem.\n• PRACA W TLE BEZ OGRANICZEŃ (zalecane) — żeby system nie usypiał nasłuchu.\n• STEROWANIE GŁOŚNOŚCIĄ I ODTWARZANIEM — ściszanie, pauza i wznawianie muzyki.\n• WIBRACJA i WYBUDZANIE EKRANU — tylko jeśli je włączysz.\n• INTERNET — wyłącznie do sprawdzania aktualizacji na GitHubie. Żadnych reklam, analityki ani kont.\n• INSTALOWANIE APLIKACJI — tylko aktualizacje Breakdown; system zapyta o zgodę przy pierwszej aktualizacji.\nZielona kropka w rogu ekranu oznacza, że mikrofon jest używany — to normalne.</string>
+    <string name="privacy">• MIKROFON (wymagany) — do wykrywania głosu. Dźwięk jest analizowany na bieżąco wyłącznie na telefonie: nic nie jest nagrywane, zapisywane ani wysyłane.\n• POWIADOMIENIA — stałe powiadomienie z przyciskami Wstrzymaj / Przywróć muzykę / Wyłącz, także na ekranie blokady. Android wymaga go do pracy w tle z mikrofonem.\n• PRACA W TLE BEZ OGRANICZEŃ (zalecane) — żeby system nie usypiał nasłuchu.\n• STEROWANIE GŁOŚNOŚCIĄ I ODTWARZANIEM — ściszanie, wstrzymywanie i wznawianie odtwarzania dźwięku.\n• WIBRACJA i WYBUDZANIE EKRANU — tylko jeśli je włączysz.\n• INTERNET — wyłącznie do sprawdzania aktualizacji na GitHubie. Żadnych reklam, analityki ani kont.\n• INSTALOWANIE APLIKACJI — tylko aktualizacje Breakdown; system zapyta o zgodę przy pierwszej aktualizacji.\nZielona kropka w rogu ekranu oznacza, że mikrofon jest używany — to normalne.</string>
     <string name="btn_onboarding">EKRAN POWITALNY I ZGODY</string>
     <string name="card_battery">BATERIA</string>
     <string name="battery_info">Nasłuch przez cały czas używa mikrofonu i procesora, więc bateria telefonu rozładowuje się szybciej niż zwykle. Najwięcej energii zużywają opcje „Nie wygaszaj ekranu” i „Wybudzaj ekran”. Gdy nie potrzebujesz nasłuchu — wstrzymaj go albo wyłącz (także z powiadomienia).</string>
@@ -190,10 +190,10 @@
     <string name="notif_title_listen">Breakdown nasłuchuje · %1$s</string>
     <string name="notif_title_paused">Breakdown wstrzymany · %1$s</string>
     <string name="notif_title_voice">Ktoś mówi · %1$s</string>
-    <string name="notif_text_listen">Ściszy muzykę, gdy ktoś do Ciebie mówi</string>
+    <string name="notif_text_listen">Ściszy odtwarzanie, gdy ktoś do Ciebie mówi</string>
     <string name="notif_text_paused">Nie reaguje na głos. Stuknij Wznów, by znów nasłuchiwać.</string>
-    <string name="notif_text_ducked">Muzyka ściszona</string>
-    <string name="notif_text_pausedmusic">Muzyka wstrzymana</string>
+    <string name="notif_text_ducked">Dźwięk ściszony</string>
+    <string name="notif_text_pausedmusic">Odtwarzanie wstrzymane</string>
     <string name="act_restore">Przywróć muzykę</string>
     <string name="act_pause">Wstrzymaj</string>
     <string name="act_resume">Wznów</string>
@@ -203,13 +203,21 @@
     <string name="err_mic_busy">Mikrofon jest zajęty przez inną aplikację</string>
     <string name="err_fgs">Nie udało się uruchomić nasłuchu. Otwórz aplikację i włącz go ponownie.</string>
     <string name="card_responsibility">⚠ BĄDŹ ODPOWIEDZIALNY</string>
-    <string name="responsibility">Breakdown to tylko pomocnik — nie zastępuje Twojej uwagi i może nie wychwycić każdego głosu (cichy głos, hałas, rozładowana bateria, system wyłączy aplikację).\n• Nigdy nie zostawiaj dzieci, osób starszych ani zwierząt bez opieki, licząc na aplikację.\n• Nie pozwól, by muzyka odciągała Cię od obowiązków — w pracy, w domu i przy opiece nad innymi.\n• Nie rozpraszaj się: w ruchu ulicznym, za kierownicą, na rowerze czy przy pracy z maszynami zdejmij słuchawki albo słuchaj tak, by słyszeć otoczenie.\n• Dbaj o słuch — nie słuchaj za głośno.\nKorzystasz z aplikacji na własną odpowiedzialność.</string>
-    <string name="theme_soft">SZARY</string>
+    <string name="responsibility">Breakdown to tylko pomocnik — nie zastępuje Twojej uwagi i może nie wychwycić każdego głosu (cichy głos, hałas, rozładowana bateria, system wyłączy aplikację).\n• Nigdy nie zostawiaj dzieci, osób starszych ani zwierząt bez opieki, licząc na aplikację.\n• Nie pozwól, by odtwarzany dźwięk odciągał Cię od obowiązków — w pracy, w domu i przy opiece nad innymi.\n• Nie rozpraszaj się: w ruchu ulicznym, za kierownicą, na rowerze czy przy pracy z maszynami zdejmij słuchawki albo słuchaj tak, by słyszeć otoczenie.\n• Dbaj o słuch — nie słuchaj za głośno.\nKorzystasz z aplikacji na własną odpowiedzialność.</string>
+    <string name="theme_soft">MGŁA</string>
     <string name="btn_music_pause">PAUZA</string>
     <string name="btn_music_play">GRAJ</string>
-    <string name="h_buttons">PROFILE — zestawy ustawień; stuknij, by przełączyć, przytrzymaj, by zmienić nazwę lub usunąć, „+” dodaje nowy.\nSTART / STOP — włącza i całkowicie wyłącza nasłuch.\n⏮ ⏯ ⏭ — sterują odtwarzaczem muzyki: poprzedni utwór, pauza / graj, następny utwór (działa z każdym odtwarzaczem, niezależnie od nasłuchu).\nPRZYWRÓĆ MUZYKĘ — pojawia się, gdy muzyka jest ściszona: od razu ją przywraca i przez kilka sekund nie ścisza ponownie.</string>
+    <string name="h_buttons">PROFILE — zestawy ustawień; stuknij, by przełączyć, przytrzymaj, by zmienić nazwę lub usunąć, „+” dodaje nowy.\nSTART / STOP — włącza i całkowicie wyłącza nasłuch.\n⏮ ⏯ ⏭ — sterują odtwarzaczem: poprzedni utwór, pauza / graj, następny utwór (działa z każdym odtwarzaczem, niezależnie od nasłuchu).\nPRZYWRÓĆ MUZYKĘ — pojawia się, gdy dźwięk jest ściszony: od razu go przywraca i przez kilka sekund nie ścisza ponownie.</string>
     <string name="toast_threshold">Próg ustawiony: %1$s dB nad tłem</string>
     <string name="s_language_pick">Język</string>
     <string name="cd_prev">Poprzedni utwór</string>
     <string name="cd_next">Następny utwór</string>
+    <string name="theme_graphite">GRAFIT</string>
+    <string name="theme_night">NOC</string>
+    <string name="theme_blood">KREW</string>
+    <string name="theme_toxic">TOKSYK</string>
+    <string name="theme_violet">FIOLET</string>
+    <string name="theme_steel">STAL</string>
+    <string name="theme_ash">POPIÓŁ</string>
+    <string name="theme_rust">RDZA</string>
 </resources>

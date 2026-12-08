@@ -177,22 +177,22 @@ public class MainActivity extends Activity {
     private View buildTabBar() {
         LinearLayout bar = hbox();
         bar.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 10));
-        bar.setPadding(dp(4), dp(4), dp(4), dp(4));
+        bar.setPadding(dp(3), dp(3), dp(3), dp(3));
         int[] names = {R.string.tab_main, R.string.tab_adv, R.string.tab_info};
         int[] icons = {R.drawable.ic_tab_main, R.drawable.ic_tab_adv, R.drawable.ic_tab_info};
         for (int i = 0; i < 3; i++) {
             final int idx = i;
-            TextView tb = label(t(names[i]), 12, Theme.TEXT_DIM);
+            TextView tb = label(t(names[i]), 11, Theme.TEXT_DIM);
             tb.setTypeface(condensed);
             tb.setLetterSpacing(0.14f);
             tb.setGravity(Gravity.CENTER);
             tb.setSingleLine(true);
-            fitText(tb, 9, 12);
+            fitText(tb, 8, 11);
             tb.setCompoundDrawablePadding(dp(6));
-            setIcon(tb, icons[i], Theme.TEXT_DIM, 16);
+            setIcon(tb, icons[i], Theme.TEXT_DIM, 14);
             tb.setOnClickListener(v -> selectTab(idx));
             tabButtons[i] = tb;
-            bar.addView(tb, new LinearLayout.LayoutParams(0, dp(42), 1));
+            bar.addView(tb, new LinearLayout.LayoutParams(0, dp(34), 1));
         }
         return bar;
     }
@@ -207,7 +207,7 @@ public class MainActivity extends Activity {
             tabButtons[i].setTextColor(sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
             tabButtons[i].setBackground(sel
                     ? new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 8) : null);
-            setIcon(tabButtons[i], icons[i], sel ? Theme.ACCENT_HOT : Theme.TEXT_DIM, 16);
+            setIcon(tabButtons[i], icons[i], sel ? Theme.ACCENT_HOT : Theme.TEXT_DIM, 14);
         }
         if (scroll != null) scroll.scrollTo(0, 0);
     }
@@ -271,8 +271,11 @@ public class MainActivity extends Activity {
             return true;
         });
         mon.addView(meter, lp(-1, -2, 0, 6, 0, 0));
-        readout = label("", 10, Theme.TEXT_DIM);
+        readout = label("", 9, Theme.TEXT_FAINT);
         readout.setTypeface(Typeface.MONOSPACE);
+        readout.setLines(2);           // stała wysokość — komunikaty nie zmieniają rozmiaru monitora
+        readout.setMaxLines(2);
+        readout.setSingleLine(false);
         mon.addView(readout);
 
         LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), null);
@@ -354,10 +357,10 @@ public class MainActivity extends Activity {
             p.setTypeface(condensed);
             p.setLetterSpacing(0.16f);
             p.setGravity(Gravity.CENTER);
-            p.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-            p.setMinHeight(dp(34));
-            p.setMinWidth(dp(68));
-            p.setPadding(dp(12), 0, dp(12), 0);
+            p.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            p.setMinHeight(dp(30));
+            p.setMinWidth(dp(56));
+            p.setPadding(dp(10), 0, dp(10), 0);
             p.setBackground(sel ? new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, Theme.ACCENT, 8)
                     : plate(false, 8));
             p.setOnClickListener(v -> switchProfile(id));
@@ -368,11 +371,11 @@ public class MainActivity extends Activity {
         }
         TextView add = label("", 13, Theme.TEXT);
         add.setGravity(Gravity.CENTER);
-        add.setMinHeight(dp(34));
-        add.setMinWidth(dp(40));
+        add.setMinHeight(dp(30));
+        add.setMinWidth(dp(36));
         add.setPadding(dp(12), 0, dp(12), 0);
         add.setBackground(plate(false, 8));
-        setIcon(add, R.drawable.ic_plus, Theme.ACCENT_HOT, 18);
+        setIcon(add, R.drawable.ic_plus, Theme.ACCENT_HOT, 15);
         add.setContentDescription(t(R.string.cd_add_profile));
         add.setOnClickListener(v -> askNewProfile());
         row.addView(add);
@@ -477,7 +480,7 @@ public class MainActivity extends Activity {
 
     /** Tryb reakcji: ŚCISZ / PAUZA / STOP. */
     private void addModeSelector(LinearLayout parent, View duckBox) {
-        parent.addView(labelRow(t(R.string.s_mode), t(R.string.h_mode), null), lp(-1, -2, 0, 18, 0, 6));
+        parent.addView(labelRow(t(R.string.s_mode), t(R.string.h_mode), null), lp(-1, -2, 0, 12, 0, 4));
         int[] names = {R.string.mode_duck, R.string.mode_pause, R.string.mode_stop};
         LinearLayout seg = hbox();
         seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
@@ -495,19 +498,19 @@ public class MainActivity extends Activity {
         };
         for (int i = 0; i < 3; i++) {
             final int idx = i;
-            TextView m = label(t(names[i]), 13, Theme.TEXT_DIM);
+            TextView m = label(t(names[i]), 11, Theme.TEXT_DIM);
             m.setTypeface(condensed);
             m.setLetterSpacing(0.16f);
             m.setGravity(Gravity.CENTER);
             m.setSingleLine(true);
-            fitText(m, 9, 13);
+            fitText(m, 8, 11);
             m.setOnClickListener(v -> {
                 Prefs.putBool(prefs, Prefs.PAUSE_MODE, idx > 0);
                 Prefs.putBool(prefs, Prefs.PAUSE_HOLD, idx == 2);
                 paint.run();
             });
             items[i] = m;
-            seg.addView(m, new LinearLayout.LayoutParams(0, dp(40), 1));
+            seg.addView(m, new LinearLayout.LayoutParams(0, dp(30), 1));
         }
         parent.addView(seg);
         paint.run();
@@ -585,6 +588,14 @@ public class MainActivity extends Activity {
         addMicChooser(mic);
         addCommonSwitch(mic, R.string.s_phones_only, R.string.h_phones_only, Prefs.HEADPHONES_ONLY, true);
 
+        // ---- wygląd i język
+        LinearLayout look = card(page, t(R.string.card_look), null);
+        look.addView(labelRow(t(R.string.s_colors), t(R.string.h_colors), null), lp(-1, -2, 0, 10, 0, 6));
+        look.addView(themeRow());
+
+        look.addView(labelRow(t(R.string.s_language), t(R.string.h_language), null), lp(-1, -2, 0, 18, 0, 6));
+        look.addView(languageRow());
+
         // ---- ekran i system
         LinearLayout sys = card(page, t(R.string.card_system), null);
         addCommonSwitch(sys, R.string.s_wake, R.string.h_wake, Prefs.WAKE_SCREEN, false);
@@ -596,35 +607,6 @@ public class MainActivity extends Activity {
         View batRow = withHelp(batteryBtn, t(R.string.h_battery));
         sys.addView(batRow, lp(-1, -2, 0, 16, 0, 0));
         batRow.setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
-
-        // ---- wygląd i język
-        LinearLayout look = card(page, t(R.string.card_look), null);
-        look.addView(labelRow(t(R.string.s_colors), t(R.string.h_colors), null), lp(-1, -2, 0, 10, 0, 6));
-        LinearLayout seg = hbox();
-        seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
-        seg.setPadding(dp(3), dp(3), dp(3), dp(3));
-        int cm = prefs.getInt(Prefs.COLOR_MODE, Theme.MODE_AUTO);
-        for (int i = 0; i < Theme.DISPLAY_ORDER.length; i++) {
-            final int m = Theme.DISPLAY_ORDER[i];
-            boolean sel = m == cm;
-            TextView c = label(t(Theme.MODE_NAMES[m]), 12, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
-            c.setTypeface(condensed);
-            c.setLetterSpacing(0.1f);
-            c.setGravity(Gravity.CENTER);
-            c.setSingleLine(true);
-            fitText(c, 8, 12);
-            if (sel) c.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
-            c.setOnClickListener(v -> {
-                if (prefs.getInt(Prefs.COLOR_MODE, Theme.MODE_AUTO) == m) return;
-                prefs.edit().putInt(Prefs.COLOR_MODE, m).apply();
-                recreate();
-            });
-            seg.addView(c, new LinearLayout.LayoutParams(0, dp(40), 1));
-        }
-        look.addView(seg);
-
-        look.addView(labelRow(t(R.string.s_language), t(R.string.h_language), null), lp(-1, -2, 0, 18, 0, 6));
-        look.addView(languageRow());
 
         // ---- aktualizacje
         LinearLayout upd = card(page, t(R.string.card_updates), t(R.string.h_updates));
@@ -645,6 +627,69 @@ public class MainActivity extends Activity {
             if (Lang.CODES[i].equals(code)) return Lang.NAMES[i];
         }
         return t(R.string.lang_system);
+    }
+
+    /** Przewijany rząd próbek motywów: kolor tła, karty i akcentu + nazwa. */
+    private View themeRow() {
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = hbox();
+        int cm = prefs.getInt(Prefs.COLOR_MODE, Theme.MODE_AUTO);
+        for (int m : Theme.DISPLAY_ORDER) {
+            final int mode = m;
+            boolean sel = m == cm;
+            int[] pv = Theme.preview(m);
+            LinearLayout tile = vbox();
+            tile.setGravity(Gravity.CENTER_HORIZONTAL);
+            tile.setPadding(dp(5), dp(5), dp(5), dp(4));
+            tile.setBackground(new Plate(density, sel ? Theme.SEL_BG : Theme.CTRL, sel ? Theme.SEL_BG : Theme.CTRL,
+                    sel ? Theme.ACCENT : Theme.CTRL_STROKE, 0, 6));
+            View sw = new View(this) {
+                final android.graphics.Paint pp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                @Override protected void onDraw(android.graphics.Canvas c) {
+                    float w = getWidth(), h = getHeight(), r = dp(5);
+                    pp.setColor(pv[0]);
+                    c.drawRoundRect(0, 0, w, h, r, r, pp);
+                    if (mode == Theme.MODE_AUTO) { // połowa jasna
+                        int[] lt = Theme.preview(Theme.MODE_LIGHT);
+                        pp.setColor(lt[0]);
+                        c.drawRoundRect(w / 2, 0, w, h, r, r, pp);
+                        c.drawRect(w / 2, 0, w / 2 + r, h, pp);
+                    }
+                    pp.setColor(pv[1]);
+                    c.drawRoundRect(w * 0.18f, h * 0.22f, w * 0.82f, h * 0.62f, dp(3), dp(3), pp);
+                    pp.setColor(pv[2]);
+                    c.drawRect(w * 0.18f, h * 0.72f, w * 0.82f, h * 0.84f, pp);
+                }
+            };
+            tile.addView(sw, new LinearLayout.LayoutParams(dp(46), dp(32)));
+            TextView name = label(t(Theme.MODE_NAMES[m]), 9, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            name.setTypeface(condensed);
+            name.setLetterSpacing(0.08f);
+            name.setSingleLine(true);
+            name.setGravity(Gravity.CENTER);
+            tile.addView(name, new LinearLayout.LayoutParams(dp(50), -2));
+            tile.setClickable(true);
+            tile.setOnClickListener(v -> {
+                if (prefs.getInt(Prefs.COLOR_MODE, Theme.MODE_AUTO) == mode) return;
+                prefs.edit().putInt(Prefs.COLOR_MODE, mode).apply();
+                recreate();
+            });
+            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, -2);
+            l.setMarginEnd(dp(6));
+            row.addView(tile, l);
+        }
+        hs.addView(row);
+        // przewiń do wybranego motywu
+        hs.post(() -> {
+            for (int i = 0; i < Theme.DISPLAY_ORDER.length; i++) {
+                if (Theme.DISPLAY_ORDER[i] == cm) {
+                    View v = row.getChildAt(i);
+                    hs.scrollTo(Math.max(0, v.getLeft() - dp(40)), 0);
+                }
+            }
+        });
+        return hs;
     }
 
     /** Płytki z kodami języków: AUTO PL EN DE FR ES PT + pełna nazwa wybranego. */
@@ -791,7 +836,7 @@ public class MainActivity extends Activity {
         TextView title = label("BREAKDOWN", 28, Theme.TEXT);
         title.setTypeface(condensed);
         title.setLetterSpacing(0.3f);
-        if (!Theme.light) title.setShadowLayer(dp(12), 0, 0, 0xAAE53935);
+        if (!Theme.light) title.setShadowLayer(dp(12), 0, 0, Theme.accentAlpha(0xAA));
         head.addView(title, lp(-2, -2, 0, 10, 0, 0));
         TextView by = label(t(R.string.by_author, AUTHOR), 11, Theme.ACCENT_HOT);
         by.setTypeface(condensed);
@@ -898,12 +943,12 @@ public class MainActivity extends Activity {
 
     /** Okrągły znak „?” — po stuknięciu pokazuje dymek z opisem. */
     private TextView helpIcon(String text) {
-        TextView q = label("?", 12, Theme.ACCENT_HOT);
+        TextView q = label("?", 11, Theme.ACCENT_HOT);
         q.setTypeface(Typeface.DEFAULT_BOLD);
         q.setGravity(Gravity.CENTER);
         GradientDrawable ring = new GradientDrawable();
         ring.setShape(GradientDrawable.OVAL);
-        ring.setColor(Theme.light ? 0xFFFFFFFF : 0x22E53935);
+        ring.setColor(Theme.light ? 0xFFFFFFFF : Theme.accentAlpha(0x22));
         ring.setStroke(Math.max(1, dp(1.5f)), Theme.ACCENT);
         q.setBackground(ring);
         q.setContentDescription(text);
@@ -912,8 +957,8 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout.LayoutParams helpLp() {
-        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(22), dp(22));
-        l.setMarginStart(dp(8));
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(19), dp(19));
+        l.setMarginStart(dp(7));
         l.gravity = Gravity.CENTER_VERTICAL;
         return l;
     }
@@ -938,7 +983,7 @@ public class MainActivity extends Activity {
     private LinearLayout labelRow(String name, String help, TextView value) {
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView n = label(name, 13, Theme.TEXT);
+        TextView n = label(name, 12, Theme.TEXT);
         n.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels * 0.58f));
         row.addView(n, new LinearLayout.LayoutParams(-2, -2));
         if (help != null) row.addView(helpIcon(help), helpLp());
@@ -964,9 +1009,9 @@ public class MainActivity extends Activity {
     /** Suwak z „?” i przyciskami −/+; invert = w prawo maleje zapisana wartość (czułość). */
     private void addSlider(LinearLayout parent, int nameRes, int helpRes, String key,
                            int min, int max, int step, boolean invert, Fmt fmt) {
-        TextView val = label("", 13, Theme.ACCENT_HOT);
+        TextView val = label("", 12, Theme.ACCENT_HOT);
         val.setTypeface(mono);
-        parent.addView(labelRow(t(nameRes), t(helpRes), val), lp(-1, -2, 0, 16, 0, 0));
+        parent.addView(labelRow(t(nameRes), t(helpRes), val), lp(-1, -2, 0, 12, 0, 0));
 
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -979,9 +1024,9 @@ public class MainActivity extends Activity {
         s.setSplitTrack(false);
         TextView plus = stepBtn("+");
         row.addView(minus);
-        row.addView(s, new LinearLayout.LayoutParams(0, dp(40), 1));
+        row.addView(s, new LinearLayout.LayoutParams(0, dp(30), 1));
         row.addView(plus);
-        parent.addView(row, lp(-1, -2, 0, 4, 0, 0));
+        parent.addView(row, lp(-1, -2, 0, 2, 0, 0));
 
         int v0 = Math.max(min, Math.min(max, Prefs.getInt(prefs, key)));
         s.setProgress(invert ? (max - v0) / step : (v0 - min) / step);
@@ -1019,8 +1064,8 @@ public class MainActivity extends Activity {
         th.setShape(GradientDrawable.RECTANGLE);
         th.setCornerRadius(dp(3));
         th.setColor(Theme.ACCENT_HOT);
-        th.setStroke(dp(2), Theme.light ? 0xFFFFFFFF : 0xFF1A0607);
-        th.setSize(dp(14), dp(24));
+        th.setStroke(dp(2), Theme.light ? 0xFFFFFFFF : Theme.BG);
+        th.setSize(dp(11), dp(18));
         return th;
     }
 
@@ -1044,9 +1089,9 @@ public class MainActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         Switch sw = new Switch(this);
         sw.setText(t(nameRes));
-        sw.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        sw.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         sw.setTextColor(Theme.TEXT);
-        sw.setMinHeight(dp(44));
+        sw.setMinHeight(dp(38));
         int[][] st = {{android.R.attr.state_checked}, {}};
         sw.setThumbTintList(new ColorStateList(st, new int[]{Theme.ACCENT_HOT, Theme.TEXT_DIM}));
         sw.setTrackTintList(new ColorStateList(st, new int[]{Theme.METER_FILL_MID, Theme.TRACK}));
@@ -1057,7 +1102,7 @@ public class MainActivity extends Activity {
         ql.setMarginEnd(dp(10));
         row.addView(q, ql);
         row.addView(sw, new LinearLayout.LayoutParams(0, -2, 1));
-        parent.addView(row, lp(-1, -2, 0, 10, 0, 0));
+        parent.addView(row, lp(-1, -2, 0, 6, 0, 0));
         return sw;
     }
 
@@ -1108,7 +1153,7 @@ public class MainActivity extends Activity {
     private LinearLayout card(LinearLayout parent, String title, String help) {
         LinearLayout c = vbox();
         c.setBackground(new Plate(density, Theme.CARD_TOP, Theme.CARD, Theme.CARD_STROKE,
-                Theme.light ? 0 : 0x66E53935, 14));
+                Theme.light ? 0 : Theme.accentAlpha(0x66), 14));
         c.setPadding(dp(16), dp(14), dp(16), dp(18));
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -1165,7 +1210,7 @@ public class MainActivity extends Activity {
 
     private Plate plate(boolean accent, int cutDp) {
         return accent
-                ? new Plate(density, Theme.SEL_BG, Theme.light ? Theme.SEL_BG : 0xFF240A0C,
+                ? new Plate(density, Theme.SEL_BG, Theme.light ? Theme.SEL_BG : Theme.blend(Theme.SEL_BG, Theme.BG, 0.5f),
                         Theme.ACCENT, Theme.ACCENT_HOT, cutDp)
                 : new Plate(density, Theme.CTRL, Theme.light ? Theme.CTRL : Theme.BG,
                         Theme.CTRL_STROKE, 0, cutDp);
@@ -1201,10 +1246,10 @@ public class MainActivity extends Activity {
     }
 
     private TextView stepBtn(String s) {
-        TextView b = label(s, 18, Theme.TEXT);
+        TextView b = label(s, 15, Theme.TEXT);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(plate(false, 6));
-        b.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(38)));
+        b.setBackground(plate(false, 5));
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(32), dp(28)));
         b.setClickable(true);
         return b;
     }

@@ -14,7 +14,7 @@
     <string name="status_voice">Someone is talking</string>
     <string name="status_voice_ducked">Someone is talking — lowered</string>
     <string name="status_voice_paused">Someone is talking — paused</string>
-    <string name="status_hold">Paused — press play manually</string>
+    <string name="status_hold">Paused — resume playback manually</string>
     <string name="power_start">START</string>
     <string name="power_stop">STOP</string>
     <string name="power_sub_off">OFF</string>
@@ -31,8 +31,8 @@
     <string name="chip_phones">HEADPHONES</string>
     <string name="chip_phones_ok">HEADPHONES ✓</string>
     <string name="chip_no_phones">NO HEADPHONES</string>
-    <string name="chip_music">MUSIC</string>
-    <string name="chip_music_on">MUSIC PLAYING</string>
+    <string name="chip_music">SOUND</string>
+    <string name="chip_music_on">SOUND ✓</string>
     <string name="chip_silence">SILENCE</string>
     <string name="card_monitor">MONITOR</string>
     <string name="h_monitor">The bar shows live what the microphone hears. The grey line is the background level (silence, noise), the red one is the trigger threshold. Speech should cross the red line; silence and noise should not.\nTap the bar to set the threshold there — the sensitivity slider moves by itself.</string>
@@ -48,13 +48,13 @@
     <string name="mode_duck">LOWER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">LOWER — music gets quieter and smoothly comes back after the conversation.\nPAUSE — the track stops and resumes by itself after silence.\nSTOP — the track stops; you press play yourself.</string>
+    <string name="h_mode">LOWER — audio gets quieter and smoothly comes back after the conversation.\nPAUSE — the track stops and resumes by itself after silence.\nSTOP — the track stops; you press play yourself.</string>
     <string name="s_duck_to">Lower to</string>
-    <string name="h_duck_to" formatted="false">What percentage of the current volume to lower the music to. 0% = complete silence.</string>
+    <string name="h_duck_to" formatted="false">What percentage of the current volume to lower the audio to. 0% = complete silence.</string>
     <string name="val_silence">silence</string>
     <string name="val_instant">instantly</string>
     <string name="s_hold">Return after silence</string>
-    <string name="h_hold">How many seconds of silence after the last words before the music comes back.</string>
+    <string name="h_hold">How many seconds of silence after the last words before the audio comes back.</string>
     <string name="s_fade">Smooth volume return</string>
     <string name="h_fade">How long the volume takes to rise back to its previous level, so it doesn\'t hit you at full blast. Also works after a pause.</string>
     <string name="more_settings">More settings (noise filter, vibration, screen, microphone) — ADVANCED tab.</string>
@@ -108,16 +108,16 @@
     <string name="toast_calibrating">Stay quiet for 2 seconds…</string>
     <string name="card_reaction">REACTION · %1$s</string>
     <string name="s_duck_fade">Smooth lowering</string>
-    <string name="h_duck_fade">How quickly the music fades after a voice is detected (LOWER mode). 0 = instantly.</string>
+    <string name="h_duck_fade">How quickly the audio fades after a voice is detected (LOWER mode). 0 = instantly.</string>
     <string name="s_vibrate">Vibrate when someone calls</string>
     <string name="h_vibrate">The phone briefly vibrates when a voice is detected — even if nothing is playing.</string>
     <string name="card_mic">MICROPHONE</string>
     <string name="s_mic_which">Which microphone listens</string>
     <string name="mic_phone">Phone microphone</string>
     <string name="mic_headset">Headset microphone (wired / USB-C)</string>
-    <string name="h_mic">A wired or USB-C headset microphone is closer to your mouth and hears you better. Bluetooth headset microphones are not supported — using them switches the headphones to call mode and ruins music quality. If the headphones have no microphone, the phone microphone is used.</string>
+    <string name="h_mic">A wired or USB-C headset microphone is closer to your mouth and hears you better. Bluetooth headset microphones are not supported — using them switches the headphones to call mode and ruins sound quality. If the headphones have no microphone, the phone microphone is used.</string>
     <string name="s_phones_only">Only with headphones connected</string>
-    <string name="h_phones_only">Without headphones, music from the speaker would lower itself, so the app doesn\'t react without them.</string>
+    <string name="h_phones_only">Without headphones, sound from the speaker would lower itself, so the app doesn\'t react without them.</string>
     <string name="card_system">SCREEN &amp; SYSTEM</string>
     <string name="s_wake">Wake the screen when someone talks</string>
     <string name="h_wake">The screen lights up for a few seconds so you can see the notification with Pause / Restore / Turn off buttons. Increases battery use.</string>
@@ -135,7 +135,7 @@
     <string name="theme_dark">DARK</string>
     <string name="theme_medium">MEDIUM</string>
     <string name="theme_light">LIGHT</string>
-    <string name="h_colors">AUTO follows the phone theme (light/dark). You can also pick a fixed scheme.</string>
+    <string name="h_colors">AUTO follows the phone theme (light/dark). Scroll the swatches sideways — from darkest to lightest.</string>
     <string name="s_language">Language</string>
     <string name="lang_system">System</string>
     <string name="h_language">By default the phone\'s language. You can change it manually.</string>
@@ -158,11 +158,11 @@
     <string name="card_about">ABOUT</string>
     <string name="version_fmt">Version %1$s</string>
     <string name="author_fmt">Author: %1$s</string>
-    <string name="purpose">Breakdown lowers or pauses the music in your headphones when someone talks to you — at work, at home (e.g. when your child calls), on the go. The microphone listens to your surroundings; when it detects a voice the music fades, and after a moment of silence it smoothly comes back. It works in the background, even with the screen off.</string>
+    <string name="purpose">Breakdown lowers or pauses the audio in your headphones when someone talks to you — at work, at home (e.g. when your child calls), on the go. The microphone listens to your surroundings; when it detects a voice the audio fades, and after a moment of silence it smoothly comes back. It works in the background, even with the screen off.</string>
     <string name="card_howto">GETTING STARTED</string>
-    <string name="howto">1. Connect headphones and play some music.\n2. Tap START on the MAIN tab.\n3. Ask someone to say something — MONITOR shows the level and the music fades.\n4. Reacts to everything? Lower the sensitivity. Doesn\'t hear speech? Raise it.\n5. Save your settings as a profile (e.g. WORK, HOME, CALM) and switch with one tap.\nThe ? next to an option explains what it does.</string>
+    <string name="howto">1. Connect headphones and play some audio.\n2. Tap START on the MAIN tab.\n3. Ask someone to say something — MONITOR shows the level and the audio fades.\n4. Reacts to everything? Lower the sensitivity. Doesn\'t hear speech? Raise it.\n5. Save your settings as a profile (e.g. WORK, HOME, CALM) and switch with one tap.\nThe ? next to an option explains what it does.</string>
     <string name="card_privacy">WHAT IT USES · PRIVACY</string>
-    <string name="privacy">• MICROPHONE (required) — to detect voices. Sound is analysed live, only on the phone: nothing is recorded, stored or sent.\n• NOTIFICATIONS — a persistent notification with Pause / Restore music / Turn off buttons, also on the lock screen. Android requires it for background microphone use.\n• UNRESTRICTED BACKGROUND USE (recommended) — so the system doesn\'t put listening to sleep.\n• VOLUME AND PLAYBACK CONTROL — lowering, pausing and resuming music.\n• VIBRATION and SCREEN WAKE — only if you turn them on.\n• INTERNET — only to check for updates on GitHub. No ads, analytics or accounts.\n• INSTALLING APPS — only Breakdown updates; the system asks for permission at the first update.\nThe green dot in the screen corner means the microphone is in use — that\'s normal.</string>
+    <string name="privacy">• MICROPHONE (required) — to detect voices. Sound is analysed live, only on the phone: nothing is recorded, stored or sent.\n• NOTIFICATIONS — a persistent notification with Pause / Restore audio / Turn off buttons, also on the lock screen. Android requires it for background microphone use.\n• UNRESTRICTED BACKGROUND USE (recommended) — so the system doesn\'t put listening to sleep.\n• VOLUME AND PLAYBACK CONTROL — lowering, pausing and resuming audio.\n• VIBRATION and SCREEN WAKE — only if you turn them on.\n• INTERNET — only to check for updates on GitHub. No ads, analytics or accounts.\n• INSTALLING APPS — only Breakdown updates; the system asks for permission at the first update.\nThe green dot in the screen corner means the microphone is in use — that\'s normal.</string>
     <string name="btn_onboarding">WELCOME SCREEN &amp; PERMISSIONS</string>
     <string name="card_battery">BATTERY</string>
     <string name="battery_info">Listening uses the microphone and processor all the time, so the phone battery drains faster than usual. \"Keep the screen on\" and \"Wake the screen\" use the most energy. When you don\'t need listening — pause or turn it off (also from the notification).</string>
@@ -191,10 +191,10 @@
     <string name="notif_title_listen">Breakdown is listening · %1$s</string>
     <string name="notif_title_paused">Breakdown paused · %1$s</string>
     <string name="notif_title_voice">Someone is talking · %1$s</string>
-    <string name="notif_text_listen">Lowers the music when someone talks to you</string>
+    <string name="notif_text_listen">Lowers the audio when someone talks to you</string>
     <string name="notif_text_paused">Not reacting to voices. Tap Resume to listen again.</string>
-    <string name="notif_text_ducked">Music lowered</string>
-    <string name="notif_text_pausedmusic">Music paused</string>
+    <string name="notif_text_ducked">Audio lowered</string>
+    <string name="notif_text_pausedmusic">Playback paused</string>
     <string name="act_restore">Restore music</string>
     <string name="act_pause">Pause</string>
     <string name="act_resume">Resume</string>
@@ -204,13 +204,21 @@
     <string name="err_mic_busy">The microphone is used by another app</string>
     <string name="err_fgs">Couldn\'t start listening. Open the app and turn it on again.</string>
     <string name="card_responsibility">⚠ BE RESPONSIBLE</string>
-    <string name="responsibility">Breakdown is only a helper — it does not replace your attention and may miss a voice (quiet speech, noise, empty battery, the system closing the app).\n• Never leave children, elderly people or pets unattended relying on the app.\n• Don\'t let music keep you from your duties — at work, at home and when caring for others.\n• Don\'t get distracted: in traffic, driving, cycling or operating machinery, take your headphones off or listen so you can hear your surroundings.\n• Protect your hearing — don\'t listen too loud.\nYou use the app at your own responsibility.</string>
-    <string name="theme_soft">GREY</string>
+    <string name="responsibility">Breakdown is only a helper — it does not replace your attention and may miss a voice (quiet speech, noise, empty battery, the system closing the app).\n• Never leave children, elderly people or pets unattended relying on the app.\n• Don\'t let audio keep you from your duties — at work, at home and when caring for others.\n• Don\'t get distracted: in traffic, driving, cycling or operating machinery, take your headphones off or listen so you can hear your surroundings.\n• Protect your hearing — don\'t listen too loud.\nYou use the app at your own responsibility.</string>
+    <string name="theme_soft">FOG</string>
     <string name="btn_music_pause">PAUSE</string>
     <string name="btn_music_play">PLAY</string>
-    <string name="h_buttons">PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\n⏮ ⏯ ⏭ — control your music player: previous track, pause / play, next track (works with any player, independently of listening).\nRESTORE MUSIC — appears when music is lowered: brings it back at once and doesn\'t lower it again for a few seconds.</string>
+    <string name="h_buttons">PROFILES — sets of settings; tap to switch, long-press to rename or delete, \"+\" adds a new one.\nSTART / STOP — turns listening on and fully off.\n⏮ ⏯ ⏭ — control your player: previous track, pause / play, next track (works with any player, independently of listening).\nRESTORE MUSIC — appears when audio is lowered: brings it back at once and doesn\'t lower it again for a few seconds.</string>
     <string name="toast_threshold">Threshold set: %1$s dB above background</string>
     <string name="s_language_pick">Language</string>
     <string name="cd_prev">Previous track</string>
     <string name="cd_next">Next track</string>
+    <string name="theme_graphite">GRAPHITE</string>
+    <string name="theme_night">NIGHT</string>
+    <string name="theme_blood">BLOOD</string>
+    <string name="theme_toxic">TOXIC</string>
+    <string name="theme_violet">VIOLET</string>
+    <string name="theme_steel">STEEL</string>
+    <string name="theme_ash">ASH</string>
+    <string name="theme_rust">RUST</string>
 </resources>

@@ -30,13 +30,15 @@ adb shell dumpsys activity services pl.sciszacz > out/services.txt
 adb shell dumpsys notification --noredact | grep -A3 "pl.sciszacz" > out/notification.txt || true
 python3 ci/tap.py "PROFILES" ; shot 15_help 2
 python3 ci/tap.py "PROFILES" ; sleep 1
-python3 ci/tap.py "^ADVANCED$"; sleep 1
-for i in 1 2 3 4 5 6; do swipe_up; done
-python3 ci/tap.py "^GREY$" ; shot 15b_grey 4
-python3 ci/tap.py "^MAIN$" ; shot 15c_grey_main 2
-python3 ci/tap.py "^ADVANCED$"; sleep 1
-for i in 1 2 3 4 5 6; do swipe_up; done
-python3 ci/tap.py "^DARK$" ; sleep 3; python3 ci/tap.py "^MAIN$" ; shot 15d_dark_main 2
+n=0
+for th in BLOOD TOXIC VIOLET NIGHT RUST GRAPHITE STEEL ASH FOG DARK; do
+  n=$((n+1))
+  python3 ci/tap.py "^ADVANCED$"; sleep 1
+  for i in 1 2 3; do swipe_up; done
+  [ $n -eq 1 ] && shot 15a_advanced_look 1
+  python3 ci/tap.py "^$th$" || { adb shell input swipe 900 1200 200 1200 300; sleep 1; python3 ci/tap.py "^$th$"; }
+  sleep 3; python3 ci/tap.py "^MAIN$"; shot "15t_$(printf %02d $n)_$th" 2
+done
 python3 ci/tap.py "^INFO$" ; shot 15e_dark_info 2
 
 # ---- 2. restart aplikacji (wznowienie nasłuchu, ponowne otwarcie)
