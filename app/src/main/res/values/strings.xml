@@ -266,4 +266,14 @@
     <string name="s_adaptive">Adaptive calibration</string>
     <string name="h_adaptive">The trigger threshold follows the background live. The app collects levels from the last 5 seconds without speech, computes the background median and the upper edge of its fluctuations (90th percentile) and sets the threshold above the loud part of the background — with a margin based on sensitivity. With steady noise (fan, street, office) the threshold adjusts smoothly, with changing noise it rises, in silence it drops. Speed is set by the \"Background adaptation\" slider. Measuring pauses during a conversation and for 1.5 s after it.</string>
     <string name="adaptive_flag">adaptive</string>
+    <string name="card_sleep">SLEEP TIMER</string>
+    <string name="h_sleep">After the chosen time listening turns itself off. If \"Sleep timer stops playback\" is on in Advanced, the sound first fades out smoothly and playback stops — good for falling asleep to music or a podcast.</string>
+    <string name="sleep_off">OFF</string>
+    <string name="sleep_left">Sleep timer: turns off in %1$s</string>
+    <string name="toast_sleep_set">Listening will turn off in %1$d min</string>
+    <string name="s_sleep_pause">Sleep timer stops playback</string>
+    <string name="h_sleep_pause">When the sleep timer ends, the sound fades out over about 8 s, playback stops (volume returns to its previous level), then listening turns off.</string>
+    <string name="s_auto_off">Turn off when headphones are unplugged</string>
+    <string name="h_auto_off">If the headphones are disconnected for more than 5 minutes, listening turns itself off — saves battery when you forget to turn it off.</string>
+    <string name="status_sleep_fading">Sleep timer — fading out</string>
 </resources>

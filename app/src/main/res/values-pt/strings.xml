@@ -265,4 +265,14 @@
     <string name="s_adaptive">Calibração adaptativa</string>
     <string name="h_adaptive">O limiar acompanha o fundo ao vivo. O app coleta níveis dos últimos 5 segundos sem fala, calcula a mediana do fundo e o limite superior das suas variações (percentil 90) e coloca o limiar acima — com uma margem conforme a sensibilidade. Com ruído estável (ventilador, rua, escritório) ajusta-se suavemente; com ruído variável sobe; no silêncio desce. A velocidade é definida pelo controle \"Adaptação ao fundo\". A medição pausa durante uma conversa e 1,5 s depois.</string>
     <string name="adaptive_flag">adaptativo</string>
+    <string name="card_sleep">TIMER DE SONO</string>
+    <string name="h_sleep">Após o tempo escolhido a escuta desliga sozinha. Se \"O timer para a reprodução\" estiver ativo em Avançado, o som abaixa suavemente e a reprodução para — bom para dormir ouvindo música ou podcast.</string>
+    <string name="sleep_off">NÃO</string>
+    <string name="sleep_left">Timer de sono: desliga em %1$s</string>
+    <string name="toast_sleep_set">A escuta desligará em %1$d min</string>
+    <string name="s_sleep_pause">O timer para a reprodução</string>
+    <string name="h_sleep_pause">Ao fim do timer, o som abaixa por cerca de 8 s, a reprodução para (o volume volta ao anterior) e então a escuta desliga.</string>
+    <string name="s_auto_off">Desligar ao desconectar os fones</string>
+    <string name="h_auto_off">Se os fones ficarem desconectados por mais de 5 minutos, a escuta desliga sozinha — economiza bateria se você esquecer.</string>
+    <string name="status_sleep_fading">Timer de sono — abaixando</string>
 </resources>

@@ -265,4 +265,14 @@
     <string name="s_adaptive">Kalibracja adaptacyjna</string>
     <string name="h_adaptive">Próg reakcji dopasowuje się na bieżąco do tła. Aplikacja zbiera poziomy z ostatnich 5 sekund bez mowy, liczy medianę tła i górną granicę jego wahań (90. percentyl) i ustawia próg nad tym, co głośne w tle — z zapasem zależnym od czułości. Przy stałym szumie (wentylator, ulica, biuro) próg płynnie się dopasowuje, przy zmiennym tle sam się podnosi, w ciszy obniża. Szybkość ustawia suwak „Adaptacja do tła”. Podczas rozmowy i 1,5 s po niej pomiar jest wstrzymany.</string>
     <string name="adaptive_flag">adaptacja</string>
+    <string name="card_sleep">TRYB SNU</string>
+    <string name="h_sleep">Wyłącznik czasowy: po wybranym czasie nasłuch wyłączy się sam. Jeśli w Zaawansowanych włączysz „Tryb snu zatrzymuje odtwarzanie”, dźwięk najpierw płynnie ucichnie i odtwarzanie się zatrzyma — dobre do zasypiania przy muzyce lub podcaście.</string>
+    <string name="sleep_off">WYŁ</string>
+    <string name="sleep_left">Tryb snu: wyłączy się za %1$s</string>
+    <string name="toast_sleep_set">Nasłuch wyłączy się za %1$d min</string>
+    <string name="s_sleep_pause">Tryb snu zatrzymuje odtwarzanie</string>
+    <string name="h_sleep_pause">Gdy minie czas trybu snu, dźwięk płynnie cichnie przez ok. 8 s, odtwarzanie się zatrzymuje (głośność wraca do poprzedniej), a potem wyłącza się nasłuch.</string>
+    <string name="s_auto_off">Wyłącz po odłączeniu słuchawek</string>
+    <string name="h_auto_off">Jeśli słuchawki są odłączone dłużej niż 5 minut, nasłuch wyłączy się sam — oszczędza baterię, gdy zapomnisz go wyłączyć.</string>
+    <string name="status_sleep_fading">Tryb snu — wyciszanie</string>
 </resources>

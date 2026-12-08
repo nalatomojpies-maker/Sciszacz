@@ -265,4 +265,14 @@
     <string name="s_adaptive">Adaptive Kalibrierung</string>
     <string name="h_adaptive">Die Auslöseschwelle folgt dem Hintergrund live. Die App sammelt Pegel der letzten 5 Sekunden ohne Sprache, berechnet den Median des Hintergrunds und die Obergrenze seiner Schwankungen (90. Perzentil) und setzt die Schwelle darüber — mit einem Abstand je nach Empfindlichkeit. Bei gleichmäßigem Rauschen (Lüfter, Straße, Büro) passt sie sich sanft an, bei wechselndem steigt sie, in Ruhe sinkt sie. Die Geschwindigkeit stellt der Regler „Anpassung an Hintergrund“ ein. Während eines Gesprächs und 1,5 s danach wird nicht gemessen.</string>
     <string name="adaptive_flag">adaptiv</string>
+    <string name="card_sleep">SCHLAF-TIMER</string>
+    <string name="h_sleep">Nach der gewählten Zeit schaltet sich das Zuhören selbst aus. Ist in Erweitert „Schlaf-Timer stoppt Wiedergabe“ an, wird der Ton erst sanft ausgeblendet und die Wiedergabe gestoppt — gut zum Einschlafen mit Musik oder Podcast.</string>
+    <string name="sleep_off">AUS</string>
+    <string name="sleep_left">Schlaf-Timer: aus in %1$s</string>
+    <string name="toast_sleep_set">Zuhören endet in %1$d min</string>
+    <string name="s_sleep_pause">Schlaf-Timer stoppt Wiedergabe</string>
+    <string name="h_sleep_pause">Am Ende des Schlaf-Timers wird der Ton etwa 8 s lang ausgeblendet, die Wiedergabe stoppt (Lautstärke kehrt zurück), dann endet das Zuhören.</string>
+    <string name="s_auto_off">Aus beim Trennen der Kopfhörer</string>
+    <string name="h_auto_off">Sind die Kopfhörer länger als 5 Minuten getrennt, schaltet sich das Zuhören selbst aus — spart Akku, wenn du es vergisst.</string>
+    <string name="status_sleep_fading">Schlaf-Timer — ausblenden</string>
 </resources>

@@ -77,11 +77,17 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile int micSource;
     private volatile boolean wakeScreen;
     private volatile boolean passEnabled;
+    private volatile boolean sleepPause, autoOffUnplugged;
+    private long unpluggedSince;
     private volatile int passGainDb;
     private volatile boolean adaptive;
     private volatile int adaptSpeed = 5;
     static volatile boolean adaptiveOn;
-    static volatile float adaptBase = Float.NaN;        // górna granica tła (p90) dla ekranu                 // dla ekranu (oznaczenie w monitorze)
+    static volatile float adaptBase = Float.NaN;
+    // tryb snu
+    static volatile int sleepMinutes = 0;               // wybrane minuty (0 = wył.)
+    static volatile long sleepAtMs = 0;                 // elapsedRealtime wyłączenia (0 = brak)
+    static volatile boolean sleepFading = false;        // górna granica tła (p90) dla ekranu                 // dla ekranu (oznaczenie w monitorze)
     private volatile boolean impulseFilter;
     private volatile float voicingMin;   // próg dźwięczności
     private volatile int impulseHoldFrames;
@@ -125,6 +131,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
         micSource = p.getInt(Prefs.MIC_SOURCE, Prefs.MIC_PHONE);
         wakeScreen = p.getBoolean(Prefs.WAKE_SCREEN, false);
+        sleepPause = p.getBoolean(Prefs.SLEEP_PAUSE, true);
+        autoOffUnplugged = p.getBoolean(Prefs.AUTO_OFF_UNPLUGGED, true);
         passEnabled = Prefs.getBool(p, Prefs.PASSTHROUGH);
         passGainDb = Prefs.getInt(p, Prefs.PASS_GAIN_DB);
         adaptive = Prefs.getBool(p, Prefs.ADAPTIVE);
@@ -178,6 +186,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         Prefs.get(this).edit().putBoolean(Prefs.WAS_RUNNING, true).apply();
         if (worker == null) {
             BatteryStats.sessionStart(this);   // jeden odczyt poziomu baterii, bez pracy w tle
+            sleepAtMs = sleepMinutes > 0 ? SystemClock.elapsedRealtime() + sleepMinutes * 60_000L : 0;
+            unpluggedSince = 0;
             stopFlag = false;
             running = true;
             worker = new Thread(this::listenLoop, "breakdown-mic");
@@ -379,6 +389,20 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
             if ((frameCount++ % 50) == 0) {
                 headphones = headphonesConnected();
+                // tryb snu i auto-wyłączenie — sprawdzane raz na sekundę w istniejącej pętli
+                if (sleepAtMs > 0 && now >= sleepAtMs) {
+                    sleepAtMs = 0;
+                    main.post(this::sleepNow);
+                }
+                if (!headphones) {
+                    if (unpluggedSince == 0) unpluggedSince = now;
+                    else if (autoOffUnplugged && now - unpluggedSince > 5 * 60_000L) {
+                        unpluggedSince = 0;
+                        main.post(this::stopFromBackground);
+                    }
+                } else {
+                    unpluggedSince = 0;
+                }
                 headphonesOn = headphones;
                 musicOn = am.isMusicActive();
                 int newMicId = selectMic(rec, currentMicId);
@@ -518,6 +542,42 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     }
 
     private float calPeak = -200f;
+
+    // ================================================================ tryb snu
+
+    private void stopFromBackground() {
+        sleepMinutes = 0;
+        sleepFading = false;
+        Prefs.get(this).edit().putBoolean(Prefs.WAS_RUNNING, false).apply();
+        stopSelf();
+    }
+
+    /** Koniec trybu snu: opcjonalnie płynne wyciszenie i pauza odtwarzania, potem wyłączenie. */
+    private void sleepNow() {
+        if (!sleepPause || !am.isMusicActive()) {
+            stopFromBackground();
+            return;
+        }
+        if (ducked) restore();
+        sleepFading = true;
+        final int start = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+        final int steps = Math.max(1, start);
+        final long stepMs = Math.max(150, 8000 / steps);
+        sleepFadeStep(start, start, stepMs);
+    }
+
+    private void sleepFadeStep(int original, int cur, long stepMs) {
+        if (cur <= 0) {
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
+            main.postDelayed(() -> {
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, original, 0); // głośność wraca na następny raz
+                stopFromBackground();
+            }, 600);
+            return;
+        }
+        am.setStreamVolume(AudioManager.STREAM_MUSIC, cur - 1, 0);
+        main.postDelayed(() -> sleepFadeStep(original, cur - 1, stepMs), stepMs);
+    }
 
     // kalibracja adaptacyjna
     private final float[] adaptBuf = new float[250];   // 5 s ramek po 20 ms
@@ -673,7 +733,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     }
 
     private void duck() {
-        if (ducked || listenPaused) return;
+        if (ducked || listenPaused || sleepFading) return;
         if (wakeScreen) wakeUp();
         if (vibrate && vibrator != null && vibrator.hasVibrator()) {
             vibrator.vibrate(VibrationEffect.createWaveform(new long[]{0, 120, 80, 120}, -1));
@@ -810,6 +870,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         ducked = false;
         running = false;
         listenPaused = false;
+        sleepAtMs = 0;
+        sleepFading = false;
         voiceNow = false;
         levelDb = -90f;
         status = 0;

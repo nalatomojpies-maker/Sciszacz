@@ -265,4 +265,14 @@
     <string name="s_adaptive">Calibración adaptativa</string>
     <string name="h_adaptive">El umbral sigue al fondo en directo. La app recoge niveles de los últimos 5 segundos sin voz, calcula la mediana del fondo y el borde superior de sus fluctuaciones (percentil 90) y coloca el umbral por encima, con un margen según la sensibilidad. Con ruido estable (ventilador, calle, oficina) se ajusta suavemente; con ruido cambiante sube; en silencio baja. La velocidad la fija el control «Adaptación al fondo». La medición se pausa durante una conversación y 1,5 s después.</string>
     <string name="adaptive_flag">adaptativo</string>
+    <string name="card_sleep">TEMPORIZADOR</string>
+    <string name="h_sleep">Tras el tiempo elegido la escucha se apaga sola. Si en Avanzado está activado «El temporizador detiene la reproducción», el sonido baja suavemente y la reproducción se detiene: ideal para dormirse con música o un pódcast.</string>
+    <string name="sleep_off">NO</string>
+    <string name="sleep_left">Temporizador: se apaga en %1$s</string>
+    <string name="toast_sleep_set">La escucha se apagará en %1$d min</string>
+    <string name="s_sleep_pause">El temporizador detiene la reproducción</string>
+    <string name="h_sleep_pause">Al terminar el temporizador, el sonido baja durante unos 8 s, la reproducción se detiene (el volumen vuelve al anterior) y después se apaga la escucha.</string>
+    <string name="s_auto_off">Apagar al desconectar los auriculares</string>
+    <string name="h_auto_off">Si los auriculares están desconectados más de 5 minutos, la escucha se apaga sola: ahorra batería si te olvidas.</string>
+    <string name="status_sleep_fading">Temporizador — bajando</string>
 </resources>

@@ -274,6 +274,18 @@ public class MainActivity extends Activity {
         modeCard.setPadding(dp(16), dp(12), dp(16), dp(12));
         addModeSelector(modeCard, duckBox);
 
+        LinearLayout sleepCard = card(page, t(R.string.card_sleep), t(R.string.h_sleep));
+        sleepCard.setPadding(dp(16), dp(12), dp(16), dp(12));
+        sleepSeg = hbox();
+        sleepSeg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        sleepSeg.setPadding(dp(2), dp(2), dp(2), dp(2));
+        sleepCard.addView(sleepSeg, lp(-1, -2, 0, 8, 0, 0));
+        sleepInfo = label("", 10, Theme.TEXT_FAINT);
+        sleepInfo.setGravity(Gravity.CENTER);
+        sleepInfo.setSingleLine(true);
+        sleepCard.addView(sleepInfo, new LinearLayout.LayoutParams(-1, dp(16)));
+        paintSleep();
+
         LinearLayout mon = card(page, t(R.string.card_monitor), t(R.string.h_monitor));
         LinearLayout monHead = (LinearLayout) mon.getChildAt(0);
         TextView cal = label("", 10, Theme.TEXT);
@@ -372,6 +384,31 @@ public class MainActivity extends Activity {
     }
 
     private TextView prevBtn, nextBtn;
+    private LinearLayout sleepSeg;
+    private TextView sleepInfo;
+    private static final int[] SLEEP_OPTIONS = {0, 15, 30, 60, 90, 120};
+
+    /** Wybór czasu trybu snu: WYŁ / 15 / 30 / 60 / 90 / 120 min. */
+    private void paintSleep() {
+        sleepSeg.removeAllViews();
+        for (int m : SLEEP_OPTIONS) {
+            boolean sel = ListenService.sleepMinutes == m;
+            TextView c = label(m == 0 ? t(R.string.sleep_off) : String.valueOf(m), 10,
+                    sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            c.setTypeface(condensed);
+            c.setGravity(Gravity.CENTER);
+            c.setSingleLine(true);
+            if (sel) c.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            c.setOnClickListener(v -> {
+                ListenService.sleepMinutes = m;
+                ListenService.sleepAtMs = (m > 0 && ListenService.running)
+                        ? android.os.SystemClock.elapsedRealtime() + m * 60_000L : 0;
+                if (m > 0) toast(t(R.string.toast_sleep_set, m));
+                paintSleep();
+            });
+            sleepSeg.addView(c, new LinearLayout.LayoutParams(0, dp(24), 1));
+        }
+    }
     private LinearLayout monCard, setCard, modeCard;
 
     /** Strzałka w nagłówku karty: zwija/rozwija treść (i opcjonalnie dodatkowy widok). */
@@ -794,6 +831,8 @@ public class MainActivity extends Activity {
         addCommonSwitch(sys, R.string.s_keep_on, R.string.h_keep_on, Prefs.KEEP_SCREEN_ON, false);
         addCommonSwitch(sys, R.string.s_lock, R.string.h_lock, Prefs.SHOW_ON_LOCK, false);
         addCommonSwitch(sys, R.string.s_remember, R.string.h_remember, Prefs.AUTO_RESUME, true);
+        addCommonSwitch(sys, R.string.s_sleep_pause, R.string.h_sleep_pause, Prefs.SLEEP_PAUSE, true);
+        addCommonSwitch(sys, R.string.s_auto_off, R.string.h_auto_off, Prefs.AUTO_OFF_UNPLUGGED, true);
         batteryBtn = button(t(R.string.btn_battery), R.drawable.ic_battery, false);
         batteryBtn.setOnClickListener(v -> askBatteryExemption());
         View batRow = withHelp(batteryBtn, t(R.string.h_battery));
@@ -1907,6 +1946,19 @@ public class MainActivity extends Activity {
         if (volBar != null && !volTouching && am != null) {
             int cur = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
             if (volBar.getProgress() != cur) volBar.setProgress(cur);
+        }
+
+        if (sleepInfo != null) {
+            String si = "";
+            if (ListenService.sleepFading) si = t(R.string.status_sleep_fading);
+            else if (on && ListenService.sleepAtMs > 0) {
+                long left = ListenService.sleepAtMs - android.os.SystemClock.elapsedRealtime();
+                si = t(R.string.sleep_left, duration(Math.max(0, left) + 59_999));
+            }
+            if (!si.contentEquals(sleepInfo.getText())) {
+                sleepInfo.setText(si);
+                if (si.isEmpty() && ListenService.sleepMinutes == 0 && sleepSeg.getChildCount() > 0) paintSleep();
+            }
         }
 
         boolean showText = monOpen && prefs.getBoolean(Prefs.MONITOR_TEXT, true);
