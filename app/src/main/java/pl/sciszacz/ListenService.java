@@ -64,6 +64,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile int duckPercent;
     private volatile long holdMs;
     private volatile int fadeMs;
+    private volatile int duckFadeMs;
     private volatile boolean pauseMode, pauseHold, vibrate, headphonesOnly;
     private volatile int micSource;
     private volatile boolean impulseFilter;
@@ -102,6 +103,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         duckPercent = Prefs.getInt(p, Prefs.DUCK_PERCENT);
         holdMs = Prefs.getInt(p, Prefs.HOLD_MS);
         fadeMs = Prefs.getInt(p, Prefs.FADE_MS);
+        duckFadeMs = Prefs.getInt(p, Prefs.DUCK_FADE_MS);
         pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
         pauseHold = Prefs.getBool(p, Prefs.PAUSE_HOLD);
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
@@ -451,10 +453,18 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
             pausedByUs = true;
         } else {
+            fadeTarget = -1; // przerwij ewentualne narastanie
             savedVolume = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             duckedVolume = Math.round(savedVolume * duckPercent / 100f);
             if (duckedVolume < savedVolume) {
-                am.setStreamVolume(AudioManager.STREAM_MUSIC, duckedVolume, 0);
+                int steps = savedVolume - duckedVolume;
+                if (duckFadeMs <= 0 || steps <= 1) {
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, duckedVolume, 0);
+                } else {
+                    // pierwszy krok od razu, reszta stopniowo
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, savedVolume - 1, 0);
+                    fadeDown(duckedVolume, savedVolume - 2, Math.max(20, duckFadeMs / steps));
+                }
             }
         }
         ducked = true;
@@ -489,11 +499,21 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         duckedVolume = -1;
         if (target < 0) return;
         int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-        if (cur != expected) return; // sam zmieniłeś głośność — zostawiamy
+        // Poza zakresem = sam zmieniłeś głośność, zostawiamy. W zakresie (np. w trakcie
+        // płynnego ściszania) wracamy od bieżącego poziomu.
+        if (cur < expected || cur > target) return;
         startFade(target);
     }
 
     private int fadeTarget = -1;
+
+    private void fadeDown(int target, int next, int stepMs) {
+        main.postDelayed(() -> {
+            if (!ducked || next < target) return;
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0);
+            if (next > target) fadeDown(target, next - 1, stepMs);
+        }, stepMs);
+    }
 
     /** Podnosi głośność krok po kroku tak, by dojść do celu w czasie fadeMs. */
     private void startFade(int target) {

@@ -26,6 +26,7 @@ final class Prefs {
     static final String DUCK_PERCENT = "duck_percent";
     static final String HOLD_MS = "hold_ms";
     static final String FADE_MS = "fade_ms";
+    static final String DUCK_FADE_MS = "duck_fade_ms";   // czas ściszania
     static final String PAUSE_MODE = "pause_mode";
     static final String VIBRATE = "vibrate";
     static final String PAUSE_HOLD = "pause_hold";       // po pauzie nie wznawiaj
@@ -43,7 +44,7 @@ final class Prefs {
 
     private static final String[] TUNING_KEYS = {
             THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED, LOW_CUT, HIGH_CUT,
-            DUCK_PERCENT, HOLD_MS, FADE_MS, PAUSE_MODE, PAUSE_HOLD, VIBRATE,
+            DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, PAUSE_MODE, PAUSE_HOLD, VIBRATE,
             IMPULSE_FILTER, FILTER_STRENGTH};
 
     private Prefs() {}

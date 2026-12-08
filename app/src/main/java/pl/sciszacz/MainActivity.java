@@ -215,11 +215,18 @@ public class MainActivity extends Activity {
         addSlider(b, "Czułość", null, Prefs.THRESH_X10, 30, 300, 5, true,
                 v -> Math.round((300 - v) * 100f / 270f) + "%");
 
+        addSlider(b, "Czas reakcji", "Ile głosu musi usłyszeć, zanim zareaguje. Mniej = szybciej, "
+                + "więcej = mniej fałszywych alarmów.",
+                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
+
         LinearLayout duckBox = vbox();
         addModeSelector(b, duckBox);
         b.addView(duckBox);
         addSlider(duckBox, "Ścisz do", null, Prefs.DUCK_PERCENT, 0, 80, 1, false,
                 v -> v == 0 ? "cisza" : v + "%");
+        addSlider(duckBox, "Płynne ściszanie", "Jak szybko muzyka cichnie.",
+                Prefs.DUCK_FADE_MS, 0, 3000, 100, false,
+                v -> v == 0 ? "od razu" : String.format(Locale.US, "%.1f s", v / 1000f));
         duckBox.setVisibility(Prefs.getBool(prefs, Prefs.PAUSE_MODE) ? View.GONE : View.VISIBLE);
 
         addSlider(b, "Powrót po ciszy", null, Prefs.HOLD_MS, 500, 15000, 250, false,
@@ -237,8 +244,6 @@ public class MainActivity extends Activity {
                 Prefs.THRESH_X10, 30, 300, 5, false, v -> String.format(Locale.US, "%.1f dB", v / 10f));
         addSlider(d, "Siła filtra hałasów", "Wyżej = mniej fałszywych alarmów, ale szept może umknąć.",
                 Prefs.FILTER_STRENGTH, 1, 10, 1, false, v -> v + "/10");
-        addSlider(d, "Minimalny czas głosu", "Krótsze dźwięki są ignorowane.",
-                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
         addSlider(d, "Bramka ciszy", "W cichym pokoju tło liczy się co najmniej od tej wartości.",
                 Prefs.GATE_DB, -80, -30, 1, false, v -> v + " dB");
         addSlider(d, "Adaptacja do tła", "Jak szybko przyzwyczaja się do stałego hałasu.",
