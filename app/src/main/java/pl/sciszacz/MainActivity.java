@@ -51,7 +51,7 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
 
-    private static final int REQ_START = 10, REQ_MIC = 11, REQ_NOTIF = 12;
+    private static final int REQ_START = 10, REQ_MIC = 11, REQ_NOTIF = 12, REQ_EXPORT = 20, REQ_IMPORT = 21;
     private static final String TAB = "ui_tab";
     static final String AUTHOR = "SP5EOE";
     static final String SOURCE = "github.com/" + Updater.REPO;
@@ -139,6 +139,8 @@ public class MainActivity extends Activity {
         applySystemBars(); // dopiero po setContentView — wcześniej okno nie istnieje (Android 11+)
         applyWindowFlags();
 
+        handleIntent(getIntent());
+
         if (!prefs.getBoolean(Prefs.WELCOME_SHOWN, false)) {
             showOnboarding();
         } else {
@@ -148,6 +150,34 @@ public class MainActivity extends Activity {
                     && !ListenService.running && hasMic()) {
                 startListening();
             }
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (prefs != null) handleIntent(intent);
+    }
+
+    /** Widżet (START/STOP) i przypomnienie po podłączeniu słuchawek. */
+    private void handleIntent(Intent intent) {
+        if (intent == null) return;
+        if (BreakdownWidget.ACTION_TOGGLE.equals(intent.getAction())) {
+            intent.setAction(null);
+            if (ListenService.running) {
+                startService(new Intent(this, ListenService.class).setAction(ListenService.ACTION_STOP));
+            } else if (hasMic()) {
+                startListening();
+            } else {
+                onToggle();
+                return;   // potrzebna zgoda — zostań w aplikacji
+            }
+            ui.postDelayed(() -> moveTaskToBack(true), 500);
+        } else if (intent.getBooleanExtra(PlugReceiver.EXTRA_AUTOSTART, false)) {
+            intent.removeExtra(PlugReceiver.EXTRA_AUTOSTART);
+            getSystemService(android.app.NotificationManager.class).cancel(PlugReceiver.NOTIF_ID);
+            if (!ListenService.running && hasMic()) startListening();
         }
     }
 
@@ -322,6 +352,12 @@ public class MainActivity extends Activity {
         readout.setLineSpacing(0, 1f);
         // sztywna wysokość w pikselach — znaki z innych krojów (np. ✕) nie zmienią rozmiaru monitora
         mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
+        Switch testSw = makeSwitch(mon, R.string.s_test_mode, R.string.h_test_mode);
+        testSw.setChecked(ListenService.testMode);
+        testSw.setOnCheckedChangeListener((b, c) -> {
+            ListenService.testMode = c;
+            ListenService.testHits = 0;
+        });
 
 
         LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), null);
@@ -836,11 +872,39 @@ public class MainActivity extends Activity {
         addCommonSwitch(sys, R.string.s_remember, R.string.h_remember, Prefs.AUTO_RESUME, true);
         addCommonSwitch(sys, R.string.s_sleep_pause, R.string.h_sleep_pause, Prefs.SLEEP_PAUSE, true);
         addCommonSwitch(sys, R.string.s_auto_off, R.string.h_auto_off, Prefs.AUTO_OFF_UNPLUGGED, true);
+        Switch plugSw = makeSwitch(sys, R.string.s_plug_remind, R.string.h_plug_remind);
+        plugSw.setChecked(prefs.getBoolean(Prefs.PLUG_REMIND, true));
+        plugSw.setOnCheckedChangeListener((b, c) -> {
+            prefs.edit().putBoolean(Prefs.PLUG_REMIND, c).apply();
+            if (c && Build.VERSION.SDK_INT >= 31
+                    && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 13);
+            }
+        });
         batteryBtn = button(t(R.string.btn_battery), R.drawable.ic_battery, false);
         batteryBtn.setOnClickListener(v -> askBatteryExemption());
         View batRow = withHelp(batteryBtn, t(R.string.h_battery));
         sys.addView(batRow, lp(-1, -2, 0, 16, 0, 0));
         batRow.setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
+
+        // ---- kopia zapasowa
+        LinearLayout bk = card(page, t(R.string.card_backup), t(R.string.h_backup));
+        LinearLayout br = hbox();
+        TextView exp = button(t(R.string.btn_export), R.drawable.ic_save, false);
+        exp.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json").putExtra(Intent.EXTRA_TITLE, "breakdown-settings.json");
+            try { startActivityForResult(i, REQ_EXPORT); } catch (Exception e) { toast(t(R.string.toast_backup_error)); }
+        });
+        TextView imp = button(t(R.string.btn_import), R.drawable.ic_update, false);
+        imp.setOnClickListener(v -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*");
+            try { startActivityForResult(i, REQ_IMPORT); } catch (Exception e) { toast(t(R.string.toast_backup_error)); }
+        });
+        br.addView(exp, weighted(0, 5));
+        br.addView(imp, weighted(5, 0));
+        bk.addView(br, lp(-1, -2, 0, 12, 0, 0));
 
         // ---- aktualizacje
         LinearLayout upd = card(page, t(R.string.card_updates), t(R.string.h_updates));
@@ -1038,6 +1102,16 @@ public class MainActivity extends Activity {
         batReset.setOnClickListener(v -> { BatteryStats.reset(this); refreshBattery(); });
         bat.addView(batReset, lp(-1, -2, 0, 12, 0, 0));
 
+        LinearLayout hist = card(page, t(R.string.card_history), t(R.string.h_history));
+        histText = label("", 11, Theme.TEXT_DIM);
+        histText.setTypeface(Typeface.MONOSPACE);
+        histText.setLineSpacing(0, 1.2f);
+        histText.setPadding(0, dp(8), 0, 0);
+        hist.addView(histText);
+        TextView histClear = button(t(R.string.btn_history_clear), R.drawable.ic_trash, false);
+        histClear.setOnClickListener(v -> { EventLog.clear(this); refreshHistory(); });
+        hist.addView(histClear, lp(-1, -2, 0, 12, 0, 0));
+
         LinearLayout tips = card(page, t(R.string.card_battery_tips), null);
         tips.addView(body(t(R.string.battery_info)));
         tips.addView(body(t(R.string.battery_tips)));
@@ -1143,8 +1217,37 @@ public class MainActivity extends Activity {
         return min >= 60 ? (min / 60) + " h " + String.format(Locale.US, "%02d", min % 60) + " min" : min + " min";
     }
 
+    private TextView histText;
+
+    private void refreshHistory() {
+        if (histText == null) return;
+        List<EventLog.Event> ev = EventLog.read(this, 40);
+        if (ev.isEmpty()) { histText.setText(t(R.string.history_empty)); return; }
+        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.getDefault());
+        StringBuilder b = new StringBuilder();
+        for (EventLog.Event e : ev) {
+            String what;
+            switch (e.type) {
+                case 'S': what = t(R.string.ev_start); break;
+                case 'X': what = t(R.string.ev_stop); break;
+                case 'D': what = t(R.string.ev_duck, e.arg); break;
+                case 'P': what = t(R.string.ev_pause, e.arg); break;
+                case 'A': what = t(R.string.ev_alarm); break;
+                case 'R': what = t(R.string.ev_reject); break;
+                case 'Z': what = t(R.string.ev_sleep); break;
+                case 'U': what = t(R.string.ev_unplug); break;
+                case 'T': what = t(R.string.ev_test); break;
+                default: continue;
+            }
+            if (b.length() > 0) b.append('\n');
+            b.append(df.format(new java.util.Date(e.time))).append("  ").append(what);
+        }
+        histText.setText(b.toString());
+    }
+
     /** Liczone tylko przy wejściu w zakładkę INFO — żadnych obliczeń w tle. */
     private void refreshBattery() {
+        refreshHistory();
         if (batText == null) return;
         BatteryStats.Result r = BatteryStats.read(this);
         batLevel = r.level;
@@ -1764,6 +1867,24 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            if (req == REQ_EXPORT) {
+                Backup.export(this, data.getData());
+                toast(t(R.string.toast_exported));
+            } else if (req == REQ_IMPORT) {
+                Backup.importFrom(this, data.getData());
+                toast(t(R.string.toast_imported));
+                recreate();
+            }
+        } catch (Exception e) {
+            toast(t(R.string.toast_backup_error));
+        }
+    }
+
     private void startListening() {
         ListenService.error = 0;
         ListenService.status = R.string.status_starting;
@@ -1931,6 +2052,8 @@ public class MainActivity extends Activity {
                     || (st == R.string.status_voice_paused && !Prefs.getBool(prefs, Prefs.PAUSE_HOLD)))) {
             String sec = String.format(Locale.US, "%.1f", Math.max(0, left) / 1000f);
             s = t(st == R.string.status_voice_ducked ? R.string.status_ducked_cd : R.string.status_paused_cd, sec);
+        } else if (st == R.string.status_test_hit) {
+            s = t(st, ListenService.testHits);
         } else {
             s = t(st);
         }

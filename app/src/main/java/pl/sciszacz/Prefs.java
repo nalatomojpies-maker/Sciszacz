@@ -59,6 +59,7 @@ final class Prefs {
     static final String MONITOR_TEXT = "monitor_text";
     static final String SLEEP_PAUSE = "sleep_pause";
     static final String AUTO_OFF_UNPLUGGED = "auto_off_unplugged";
+    static final String PLUG_REMIND = "plug_remind";
 
     static final int MIC_PHONE = 0;
     static final int MIC_HEADSET = 1;

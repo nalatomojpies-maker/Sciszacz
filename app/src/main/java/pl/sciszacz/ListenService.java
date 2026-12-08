@@ -93,7 +93,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     // tryb snu
     static volatile int sleepMinutes = 0;               // wybrane minuty (0 = wył.)
     static volatile long sleepAtMs = 0;                 // elapsedRealtime wyłączenia (0 = brak)
-    static volatile boolean sleepFading = false;        // górna granica tła (p90) dla ekranu                 // dla ekranu (oznaczenie w monitorze)
+    static volatile boolean sleepFading = false;
+    // tryb próby
+    static volatile boolean testMode = false;
+    static volatile int testHits = 0;
+    private boolean testActive;
+    private long duckStartMs, lastRejectLog;        // górna granica tła (p90) dla ekranu                 // dla ekranu (oznaczenie w monitorze)
     private volatile boolean impulseFilter;
     private volatile float voicingMin;   // próg dźwięczności
     private volatile int impulseHoldFrames;
@@ -157,6 +162,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         loadPrefs(p);
         if (key != null && (key.equals(Prefs.ACTIVE_PROFILE) || key.startsWith("pname_"))) {
             main.post(this::updateNotification);
+            main.post(() -> BreakdownWidget.update(this));
         }
     }
 
@@ -193,8 +199,11 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
         Prefs.get(this).edit().putBoolean(Prefs.WAS_RUNNING, true).apply();
         if (worker == null) {
+            main.post(() -> BreakdownWidget.update(this));
             BatteryStats.sessionStart(this);   // jeden odczyt poziomu baterii, bez pracy w tle
             sleepAtMs = sleepMinutes > 0 ? SystemClock.elapsedRealtime() + sleepMinutes * 60_000L : 0;
+            EventLog.add(this, 'S', null);
+            getSystemService(NotificationManager.class).cancel(PlugReceiver.NOTIF_ID);
             unpluggedSince = 0;
             stopFlag = false;
             running = true;
@@ -406,6 +415,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                     if (unpluggedSince == 0) unpluggedSince = now;
                     else if (autoOffUnplugged && now - unpluggedSince > 5 * 60_000L) {
                         unpluggedSince = 0;
+                        EventLog.add(this, 'U', null);
                         main.post(this::stopFromBackground);
                     }
                 } else {
@@ -484,6 +494,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 voicing = voicing * 0.8f;
                 if (rejectedBurst && hits == 0) {
                     lastRejectMs = System.currentTimeMillis();
+                    if (lastRejectMs - lastRejectLog > 10_000) {
+                        lastRejectLog = lastRejectMs;
+                        EventLog.add(this, 'R', null);
+                    }
                     rejectedBurst = false;
                 }
             }
@@ -635,6 +649,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     /** Koniec trybu snu: opcjonalnie płynne wyciszenie i pauza odtwarzania, potem wyłączenie. */
     private void sleepNow() {
+        EventLog.add(this, 'Z', null);
         if (!sleepPause || !am.isMusicActive()) {
             stopFromBackground();
             return;
@@ -826,7 +841,20 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     private void duck() {
         if (ducked || listenPaused || sleepFading) return;
+        if (testMode) {
+            ducked = true;
+            testActive = true;
+            testHits++;
+            status = R.string.status_test_hit;
+            if (vibrator != null && vibrator.hasVibrator()) {
+                vibrator.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE));
+            }
+            EventLog.add(this, 'T', null);
+            return;
+        }
+        duckStartMs = SystemClock.elapsedRealtime();
         if (alarmMode) {
+            EventLog.add(this, 'A', null);
             alarm();
             return;
         }
@@ -875,6 +903,18 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     private void restore() {
         if (!ducked) return;
+        if (testActive) {
+            testActive = false;
+            ducked = false;
+            status = listenPaused ? R.string.status_paused : R.string.status_listening;
+            return;
+        }
+        if (duckStartMs > 0 && !alarmMode) {
+            String secs = String.format(java.util.Locale.US, "%.1f",
+                    (SystemClock.elapsedRealtime() - duckStartMs) / 1000f);
+            EventLog.add(this, pauseMode ? 'P' : 'D', secs);
+        }
+        duckStartMs = 0;
         ducked = false;
         status = listenPaused ? R.string.status_paused : R.string.status_listening;
         updateNotification();
@@ -954,6 +994,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             try { worker.join(500); } catch (InterruptedException ignored) { }
             worker = null;
             BatteryStats.sessionEnd(this);
+            EventLog.add(this, 'X', null);
         }
         main.removeCallbacksAndMessages(null);
         if (torchId != null) {
@@ -971,6 +1012,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         ducked = false;
         running = false;
         listenPaused = false;
+        testMode = false;
+        testHits = 0;
+        BreakdownWidget.update(this);
         sleepAtMs = 0;
         sleepFading = false;
         voiceNow = false;
