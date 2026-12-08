@@ -9,7 +9,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.view.View;
 
-/** Poziomy wskaźnik głośności: poziom, tło (szare) i próg reakcji (czerwony). */
+/** Poziomy wskaźnik głośności: poziom, tło (szara kreska) i próg reakcji (czerwona). */
 public class LevelMeter extends View {
     static final float MIN = -90f, MAX = -10f;
 
@@ -28,21 +28,20 @@ public class LevelMeter extends View {
     public LevelMeter(Context c) {
         super(c);
         d = c.getResources().getDisplayMetrics().density;
-        track.setColor(0xFF1E1E24);
-        floorP.setColor(0xFF8A8F98);
+        track.setColor(Theme.METER_TRACK);
+        floorP.setColor(Theme.TEXT_DIM);
         floorP.setStrokeWidth(2 * d);
         trigP.setColor(Theme.ACCENT);
         trigP.setStrokeWidth(3 * d);
-        tick.setColor(0xFF3A3A42);
+        tick.setColor(Theme.TICK);
         tick.setStrokeWidth(1 * d);
-        label.setColor(0xFF6E737C);
+        label.setColor(Theme.TEXT_FAINT);
         label.setTextSize(9 * d);
         label.setTypeface(Typeface.MONOSPACE);
     }
 
     void set(boolean active, float level, float floor, float trigger, boolean voice) {
         this.active = active;
-        // lekkie wygładzenie wskazówki
         this.level = this.level + (level - this.level) * 0.6f;
         this.floor = floor;
         this.trigger = trigger;
@@ -57,37 +56,35 @@ public class LevelMeter extends View {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(40 * d));
+        setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(36 * d));
     }
 
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth();
-        float barTop = 6 * d, barH = 16 * d, rad = 8 * d;
+        float barTop = 5 * d, barH = 14 * d, rad = 7 * d;
         r.set(0, barTop, w, barTop + barH);
         c.drawRoundRect(r, rad, rad, track);
 
         for (int db = -80; db <= -20; db += 10) {
             float xx = x(db, w);
-            c.drawLine(xx, barTop + barH + 2 * d, xx, barTop + barH + 6 * d, tick);
-            c.drawText(String.valueOf(db), xx - 7 * d, barTop + barH + 16 * d, label);
+            c.drawLine(xx, barTop + barH + 2 * d, xx, barTop + barH + 5 * d, tick);
+            c.drawText(String.valueOf(db), xx - 7 * d, barTop + barH + 14 * d, label);
         }
-
         if (!active) return;
 
         float lx = x(level, w);
         if (lx > 1) {
             int end = voice ? Theme.ACCENT_HOT : Theme.ACCENT;
             fill.setShader(new LinearGradient(0, 0, w, 0,
-                    new int[]{0xFF3A3F48, 0xFF7A2020, end}, new float[]{0f, 0.55f, 1f},
-                    Shader.TileMode.CLAMP));
+                    new int[]{Theme.METER_FILL_START, Theme.METER_FILL_MID, end},
+                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
             r.set(0, barTop, lx, barTop + barH);
             c.drawRoundRect(r, rad, rad, fill);
         }
-
         float fx = x(floor, w);
         c.drawLine(fx, barTop - 3 * d, fx, barTop + barH + 3 * d, floorP);
         float tx = x(trigger, w);
-        c.drawLine(tx, barTop - 5 * d, tx, barTop + barH + 5 * d, trigP);
+        c.drawLine(tx, barTop - 4 * d, tx, barTop + barH + 4 * d, trigP);
     }
 }

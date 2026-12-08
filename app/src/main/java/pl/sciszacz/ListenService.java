@@ -125,6 +125,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String key) {
         loadPrefs(p);
+        if (key != null && (key.equals(Prefs.ACTIVE_PROFILE) || key.startsWith("pname_"))) {
+            main.post(this::updateNotification);
+        }
     }
 
     @Override
@@ -209,7 +212,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        String prof = Prefs.PROFILE_NAMES[Prefs.profile(Prefs.get(this))];
+        String prof = Prefs.activeName(Prefs.get(this));
         String title, text;
         if (listenPaused) {
             title = "Breakdown wstrzymany · " + prof;
