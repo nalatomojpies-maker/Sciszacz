@@ -35,6 +35,7 @@ python3 ci/tap.py "^MAIN$" ; python3 ci/tap.py "^SURROUNDINGS$" ; shot 12b_ambie
 swipe_up; shot 12c_ambient_2
 python3 ci/tap.py "^Alarm when a sound is detected$" ; shot 12d_ambient_alarm 1
 python3 ci/tap.py "^Alarm when a sound is detected$" ; adb shell input swipe 500 600 500 1800 300; sleep 1
+python3 ci/tap.py "^MAIN$" ; sleep 1; adb shell input swipe 500 500 500 2000 200; adb shell input swipe 500 500 500 2000 200; sleep 1
 python3 ci/tap.py "^MEDIA$" ; sleep 2
 python3 ci/tap.py "^MAIN$" ; shot 13_main_top
 python3 ci/tap.py "Turn listening" ; shot 14_listening 5

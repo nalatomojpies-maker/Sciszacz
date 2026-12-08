@@ -71,7 +71,13 @@ public class MainActivity extends Activity {
 
     // zakładka główna
     private PowerButton power;
-    private TextView testCount;
+    private Switch testSwitch;
+    private static final String KEEP_GONE = "keep_gone";
+
+    private static void keepGone(View v, boolean gone) {
+        v.setTag(gone ? KEEP_GONE : null);
+        v.setVisibility(gone ? View.GONE : View.VISIBLE);
+    }
     /** Czy ekran aplikacji jest na wierzchu (wtedy monit alarmu można otworzyć od razu). */
     static volatile boolean visible;
     private View alarmCard;
@@ -377,22 +383,16 @@ public class MainActivity extends Activity {
         mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
         Switch testSw = makeSwitch(mon, R.string.s_test_mode, R.string.h_test_mode);
         testSw.setChecked(ListenService.testMode);
-        // licznik trafień — widoczny bez wibracji
-        testCount = label("", 11, Theme.ACCENT_HOT);
-        testCount.setTypeface(condensed);
-        testCount.setLetterSpacing(0.1f);
-        LinearLayout testRow = (LinearLayout) testSw.getParent();
-        testRow.addView(testCount, testRow.indexOfChild(testSw), new LinearLayout.LayoutParams(-2, -2));
-        testCount.setPadding(dp(8), 0, dp(8), 0);
+        testSwitch = testSw;   // licznik trafień dopisywany do nazwy przełącznika — widoczny bez wibracji
         Switch testVib = makeSwitch(mon, R.string.s_test_vibrate, R.string.h_test_vibrate);
         testVib.setChecked(prefs.getBoolean(Prefs.TEST_VIBRATE, true));
         testVib.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean(Prefs.TEST_VIBRATE, c).apply());
         View testVibRow = (View) testVib.getParent();
-        testVibRow.setVisibility(ListenService.testMode ? View.VISIBLE : View.GONE);
+        keepGone(testVibRow, !ListenService.testMode);
         testSw.setOnCheckedChangeListener((b, c) -> {
             ListenService.testMode = c;
             ListenService.testHits = 0;
-            testVibRow.setVisibility(c ? View.VISIBLE : View.GONE);
+            keepGone(testVibRow, !c);
             if (c && !ListenService.running) toast(t(R.string.toast_test_start));
         });
 
@@ -406,12 +406,12 @@ public class MainActivity extends Activity {
         if (pro) detectDeps.add(addSlider(set, R.string.s_reaction, R.string.h_reaction,
                 Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms"));
         set.addView(duckBox);
-        duckBox.setVisibility(ambient ? View.GONE : duckBox.getVisibility());
+        if (ambient) keepGone(duckBox, true);
         addSlider(duckBox, R.string.s_duck_to, R.string.h_duck_to, Prefs.DUCK_PERCENT, 0, 80, 1, false,
                 v -> v == 0 ? t(R.string.val_silence) : v + "%");
         LinearLayout mediaOnly = vbox();
         set.addView(mediaOnly);
-        mediaOnly.setVisibility(ambient ? View.GONE : View.VISIBLE);
+        keepGone(mediaOnly, ambient);
         holdBox = addSlider(mediaOnly, R.string.s_hold, R.string.h_hold, Prefs.HOLD_MS, 500, 15000, 250, false,
                 v -> String.format(Locale.US, "%.1f s", v / 1000f));
         fadeBox = addSlider(pro ? mediaOnly : vbox(), R.string.s_fade, R.string.h_fade, Prefs.FADE_MS, 0, 10000, 250, false,
@@ -647,7 +647,10 @@ public class MainActivity extends Activity {
         head.addView(chev, l);
         Runnable apply = () -> {
             boolean col = prefs.getBoolean(key, false);
-            for (int i = 1; i < card.getChildCount(); i++) card.getChildAt(i).setVisibility(col ? View.GONE : View.VISIBLE);
+            for (int i = 1; i < card.getChildCount(); i++) {
+                View ch = card.getChildAt(i);   // elementy ukryte celowo (tag KEEP_GONE) zostają ukryte
+                ch.setVisibility(col || KEEP_GONE.equals(ch.getTag()) ? View.GONE : View.VISIBLE);
+            }
             if (extra != null) extra.setVisibility(col ? View.GONE : View.VISIBLE);
             chev.setRotation(col ? -90 : 0);
             card.setPadding(dp(16), dp(14), dp(16), col ? dp(12) : dp(18));
@@ -905,7 +908,7 @@ public class MainActivity extends Activity {
                 items[i].setBackground(sel
                         ? new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6) : null);
             }
-            duckBox.setVisibility(m == 0 ? View.VISIBLE : View.GONE);
+            keepGone(duckBox, m != 0 || prefs.getInt(Prefs.APP_MODE, 0) == 1);
             applyModeDeps();
         };
         for (int i = 0; i < 4; i++) {
@@ -2540,9 +2543,10 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         if (power == null) return;
-        if (testCount != null) {
-            String tc = ListenService.testMode && ListenService.running ? t(R.string.test_hits, ListenService.testHits) : "";
-            if (!tc.contentEquals(testCount.getText())) testCount.setText(tc);
+        if (testSwitch != null) {
+            String tc = t(R.string.s_test_mode);
+            if (ListenService.testMode && ListenService.running) tc += "  ·  " + t(R.string.test_hits, ListenService.testHits);
+            if (!tc.contentEquals(testSwitch.getText())) testSwitch.setText(tc);
         }
         if (ListenService.calibrationSeq != seenCalibration) {
             seenCalibration = ListenService.calibrationSeq;
