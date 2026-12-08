@@ -197,6 +197,12 @@ public class MainActivity extends Activity {
                 Prefs.GATE_DB, -80, -30, 1, v -> v + " dB");
         addSlider(det, "Adaptacja do tła", "Jak szybko aplikacja przyzwyczaja się do stałego hałasu.",
                 Prefs.FLOOR_SPEED, 1, 10, 1, v -> v + " / 10");
+        addProfileSwitch(det, "Filtruj nagłe hałasy",
+                "Ignoruje uderzenia, kaszel, kichnięcia, upadające przedmioty — reaguje tylko na głos.",
+                Prefs.IMPULSE_FILTER);
+        addSlider(det, "Siła filtra hałasów", "Wyżej = mniej fałszywych alarmów, ale cichszy "
+                + "lub szepczący głos może zostać pominięty.",
+                Prefs.FILTER_STRENGTH, 1, 10, 1, v -> v + " / 10");
         addSlider(det, "Filtr: dolna granica", "Wycina buczenie, kroki, bas z otoczenia.",
                 Prefs.LOW_CUT, 100, 800, 50, v -> v + " Hz");
         addSlider(det, "Filtr: górna granica", "Wyżej = lepiej słyszy wysokie głosy, np. dzieci.",
@@ -566,8 +572,11 @@ public class MainActivity extends Activity {
                 : (!on && err != null ? Theme.ACCENT : Theme.TEXT));
 
         if (on) {
-            readout.setText(String.format(Locale.US, "poziom %6.1f dB   tło %6.1f   próg %6.1f",
-                    ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb));
+            boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;
+            readout.setText(String.format(Locale.US,
+                    "poziom %6.1f dB   tło %6.1f   próg %6.1f\ngłos (dźwięczność) %4.2f%s",
+                    ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb,
+                    ListenService.voicing, rejected ? "   ✕ odfiltrowano hałas" : ""));
             setChip(chipMic, ListenService.usingHeadsetMic ? "MIC: SŁUCHAWKI" : "MIC: TELEFON", true);
             setChip(chipPhones, ListenService.headphonesOn ? "SŁUCHAWKI ✓" : "BRAK SŁUCHAWEK",
                     ListenService.headphonesOn);

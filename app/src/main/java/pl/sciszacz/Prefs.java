@@ -29,6 +29,8 @@ final class Prefs {
     static final String PAUSE_MODE = "pause_mode";
     static final String VIBRATE = "vibrate";
     static final String PAUSE_HOLD = "pause_hold";       // po pauzie nie wznawiaj
+    static final String IMPULSE_FILTER = "impulse_filter"; // odrzucaj huki, kaszel itp.
+    static final String FILTER_STRENGTH = "filter_strength"; // 1..10
 
     // Wspólne
     static final String MIC_SOURCE = "mic_source";
@@ -41,7 +43,8 @@ final class Prefs {
 
     private static final String[] TUNING_KEYS = {
             THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED, LOW_CUT, HIGH_CUT,
-            DUCK_PERCENT, HOLD_MS, FADE_MS, PAUSE_MODE, PAUSE_HOLD, VIBRATE};
+            DUCK_PERCENT, HOLD_MS, FADE_MS, PAUSE_MODE, PAUSE_HOLD, VIBRATE,
+            IMPULSE_FILTER, FILTER_STRENGTH};
 
     private Prefs() {}
 
@@ -70,12 +73,14 @@ final class Prefs {
             case DUCK_PERCENT: return home ? 10 : 25;
             case HOLD_MS:      return home ? 6000 : 4000;
             case FADE_MS:      return 3000;
+            case FILTER_STRENGTH: return home ? 4 : 6;
             default:           return 0;
         }
     }
 
     static boolean defBool(int profile, String k) {
         if (VIBRATE.equals(k)) return profile == PROFILE_HOME;
+        if (IMPULSE_FILTER.equals(k)) return true;
         return false;
     }
 

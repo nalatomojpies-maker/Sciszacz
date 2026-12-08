@@ -52,6 +52,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     static volatile String status = "";
     static volatile String error = null;
     static volatile boolean recalibrate = false;
+    static volatile float voicing = 0f;       // 0..1, jak bardzo dźwięk przypomina głos
+    static volatile long lastRejectMs = 0;    // kiedy ostatnio odrzucono hałas (wall clock)
 
     // ---- ustawienia
     private volatile float thresholdDb;
@@ -64,6 +66,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile int fadeMs;
     private volatile boolean pauseMode, pauseHold, vibrate, headphonesOnly;
     private volatile int micSource;
+    private volatile boolean impulseFilter;
+    private volatile float voicingMin;   // próg dźwięczności
+    private volatile int impulseHoldFrames;
 
     private AudioManager am;
     private Vibrator vibrator;
@@ -102,6 +107,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
         micSource = p.getInt(Prefs.MIC_SOURCE, Prefs.MIC_PHONE);
+        impulseFilter = Prefs.getBool(p, Prefs.IMPULSE_FILTER);
+        int fs = Prefs.getInt(p, Prefs.FILTER_STRENGTH);
+        voicingMin = 0.25f + 0.05f * fs;          // 1 -> 0.30, 10 -> 0.75
+        impulseHoldFrames = 2 + fs / 2;           // 40..140 ms ignorowania po huku
     }
 
     @Override
@@ -197,6 +206,11 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         Biquad lp = Biquad.lowPass(SAMPLE_RATE, fHigh);
 
         short[] buf = new short[FRAME];
+        double[] win = new double[FRAME * 2];     // 40 ms okno do wykrywania tonu
+        float prevDb = -90f, prevDb2 = -90f;
+        int impulseHold = 0;
+        boolean wasLoud = false;
+        boolean rejectedBurst = false;
         float floor = 0f;
         int warmup = 0, warmupLen = 25;
         int hits = 0;
@@ -230,8 +244,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             }
 
             double sum = 0;
+            System.arraycopy(win, FRAME, win, 0, FRAME);
             for (int i = 0; i < n; i++) {
                 double x = lp.process(hp.process(buf[i]));
+                win[FRAME + i] = x;
                 sum += x * x;
             }
             float db = (float) (20.0 * Math.log10(Math.sqrt(sum / n) / 32768.0 + 1e-9));
@@ -283,8 +299,39 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             floor += (db - floor) * rate;
             floorDb = floor;
 
+            // ---- filtr nagłych hałasów
+            boolean counts = loud;
+            if (loud) {
+                float v = voicing(win);
+                voicing = v;
+                if (impulseFilter) {
+                    // Nagły skok głośności (huk, upadek): przez chwilę nic nie liczymy.
+                    if (!wasLoud && db - Math.max(prevDb, prevDb2) > 18f) {
+                        impulseHold = impulseHoldFrames;
+                    }
+                    if (impulseHold > 0) {
+                        impulseHold--;
+                        counts = false;
+                    } else if (v < voicingMin) {
+                        counts = false; // szum: kaszel, kichnięcie, szelest, stuk
+                    }
+                    if (!counts && !voiceActive) rejectedBurst = true;
+                }
+            } else {
+                voicing = voicing * 0.8f;
+                if (rejectedBurst && hits == 0) {
+                    lastRejectMs = System.currentTimeMillis();
+                    rejectedBurst = false;
+                }
+            }
+            wasLoud = loud;
+            prevDb2 = prevDb;
+            prevDb = db;
+
             int frames = triggerFrames;
-            hits = loud ? Math.min(hits + 1, frames * 3) : Math.max(hits - 1, 0);
+            hits = counts ? Math.min(hits + 1, frames * 3)
+                    : Math.max(hits - (loud ? 0 : 1), 0);
+            if (counts) rejectedBurst = false;
             boolean voice = hits >= frames;
             voiceNow = voice || (voiceActive && loud);
 
@@ -309,6 +356,31 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
         try { rec.stop(); } catch (IllegalStateException ignored) { }
         rec.release();
+    }
+
+    /**
+     * Dźwięczność: maksimum znormalizowanej autokorelacji dla okresów tonu 75–600 Hz.
+     * Głos (samogłoski) daje wysokie wartości, szum i uderzenia — niskie.
+     */
+    private static float voicing(double[] x) {
+        int n = x.length;
+        int minLag = SAMPLE_RATE / 600, maxLag = SAMPLE_RATE / 75;
+        double best = 0;
+        for (int lag = minLag; lag <= maxLag; lag++) {
+            double xy = 0, xx = 0, yy = 0;
+            for (int i = 0; i + lag < n; i++) {
+                double a = x[i], b = x[i + lag];
+                xy += a * b;
+                xx += a * a;
+                yy += b * b;
+            }
+            double den = Math.sqrt(xx * yy);
+            if (den > 0) {
+                double r = xy / den;
+                if (r > best) best = r;
+            }
+        }
+        return (float) best;
     }
 
     private void fail(String msg) {
