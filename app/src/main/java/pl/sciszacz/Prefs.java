@@ -38,6 +38,9 @@ final class Prefs {
     static final String HEADPHONES_ONLY = "headphones_only";
     static final String AUTO_RESUME = "auto_resume";
     static final String WAS_RUNNING = "was_running";
+    static final String WAKE_SCREEN = "wake_screen";       // wybudź ekran przy ściszeniu
+    static final String KEEP_SCREEN_ON = "keep_screen_on"; // nie wygaszaj, gdy aplikacja otwarta
+    static final String SHOW_ON_LOCK = "show_on_lock";     // pokazuj nad ekranem blokady
 
     static final int MIC_PHONE = 0;
     static final int MIC_HEADSET = 1;

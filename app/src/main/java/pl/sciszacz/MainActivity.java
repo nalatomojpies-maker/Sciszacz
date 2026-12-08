@@ -18,6 +18,7 @@ import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
@@ -45,6 +46,8 @@ public class MainActivity extends Activity {
     private PowerButton power;
     private LevelMeter meter;
     private TextView statusText, readout, chipMic, chipPhones, chipMusic, batteryBtn;
+    private TextView pauseBtn, restoreBtn;
+    private LinearLayout quickRow;
     private final TextView[] profileTabs = new TextView[2];
     private LinearLayout basicHolder, advTuningHolder, advanced;
     private TextView advToggle;
@@ -120,6 +123,21 @@ public class MainActivity extends Activity {
         statusText.setLetterSpacing(0.12f);
         root.addView(statusText);
 
+        // ---- szybkie przyciski (widoczne, gdy nasłuch działa)
+        quickRow = hbox();
+        pauseBtn = button("WSTRZYMAJ", false);
+        pauseBtn.setOnClickListener(v -> ListenService.requestToggle(this));
+        restoreBtn = button("PRZYWRÓĆ MUZYKĘ", true);
+        restoreBtn.setOnClickListener(v -> startService(new Intent(this, ListenService.class)
+                .setAction(ListenService.ACTION_RESTORE)));
+        LinearLayout.LayoutParams qa = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        qa.setMargins(0, 0, dp(5), 0);
+        LinearLayout.LayoutParams qb = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        qb.setMargins(dp(5), 0, 0, 0);
+        quickRow.addView(pauseBtn, qa);
+        quickRow.addView(restoreBtn, qb);
+        root.addView(quickRow, margins(0, 12, 0, 0));
+
         LinearLayout chips = hbox();
         chips.setGravity(Gravity.CENTER);
         chipMic = chip(); chipPhones = chip(); chipMusic = chip();
@@ -161,6 +179,15 @@ public class MainActivity extends Activity {
         addCommonSwitch(sys, "Tylko z podłączonymi słuchawkami",
                 "Bez słuchawek muzyka z głośnika ściszałaby samą siebie.",
                 Prefs.HEADPHONES_ONLY, true);
+        addCommonSwitch(sys, "Wybudzaj ekran, gdy ktoś mówi",
+                "Ekran zaświeci się na chwilę — zobaczysz powiadomienie z przyciskami.",
+                Prefs.WAKE_SCREEN, false);
+        addCommonSwitch(sys, "Nie wygaszaj ekranu",
+                "Gdy aplikacja jest otwarta, ekran nie gaśnie i się nie blokuje (zużywa baterię).",
+                Prefs.KEEP_SCREEN_ON, false);
+        addCommonSwitch(sys, "Pokazuj na ekranie blokady",
+                "Aplikacja otwiera się nad blokadą — przyciski bez odblokowywania telefonu.",
+                Prefs.SHOW_ON_LOCK, false);
         addCommonSwitch(sys, "Pamiętaj włączony nasłuch",
                 "Po otwarciu aplikacji nasłuch wróci, jeśli był włączony.",
                 Prefs.AUTO_RESUME, true);
@@ -184,6 +211,7 @@ public class MainActivity extends Activity {
         root.addView(foot, margins(8, 20, 8, 0));
 
         setContentView(scroll);
+        applyWindowFlags();
         buildProfileSections();
         updateProfileTabs();
         setAdvanced(prefs.getBoolean(ADV_OPEN, false));
@@ -407,7 +435,27 @@ public class MainActivity extends Activity {
     private void addCommonSwitch(LinearLayout parent, String name, String hint, String key, boolean def) {
         Switch sw = makeSwitch(parent, name, hint);
         sw.setChecked(prefs.getBoolean(key, def));
-        sw.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean(key, c).apply());
+        sw.setOnCheckedChangeListener((b, c) -> {
+            prefs.edit().putBoolean(key, c).apply();
+            applyWindowFlags();
+        });
+    }
+
+    /** Ekran zawsze włączony / widoczność nad ekranem blokady. */
+    private void applyWindowFlags() {
+        if (prefs.getBoolean(Prefs.KEEP_SCREEN_ON, false)) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+        boolean lock = prefs.getBoolean(Prefs.SHOW_ON_LOCK, false);
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(lock);
+        } else if (lock) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        }
     }
 
     private Switch makeSwitch(LinearLayout parent, String name, String hint) {
@@ -690,6 +738,11 @@ public class MainActivity extends Activity {
         statusText.setText(st == null ? "" : st.toUpperCase(Locale.ROOT));
         statusText.setTextColor(ListenService.ducked && on ? Theme.ACCENT_HOT
                 : (!on && err != null ? Theme.ACCENT : Theme.TEXT_DIM));
+
+        quickRow.setVisibility(on ? View.VISIBLE : View.GONE);
+        pauseBtn.setText(ListenService.listenPaused ? "WZNÓW NASŁUCH" : "WSTRZYMAJ");
+        restoreBtn.setVisibility(on && ListenService.ducked && !ListenService.listenPaused
+                ? View.VISIBLE : View.INVISIBLE);
 
         if (on) {
             boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;

@@ -19,6 +19,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -31,6 +32,8 @@ import android.view.KeyEvent;
 public class ListenService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     static final String ACTION_STOP = "pl.sciszacz.STOP";
+    static final String ACTION_TOGGLE = "pl.sciszacz.TOGGLE";   // wstrzymaj / wznów nasłuch
+    static final String ACTION_RESTORE = "pl.sciszacz.RESTORE"; // przywróć muzykę teraz
     private static final String CHANNEL_ID = "listen";
     private static final int NOTIF_ID = 1;
 
@@ -52,6 +55,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     static volatile String status = "";
     static volatile String error = null;
     static volatile boolean recalibrate = false;
+    static volatile boolean listenPaused = false;  // nasłuch wstrzymany (usługa działa)
+    static volatile boolean forceRestore = false;
     static volatile float voicing = 0f;       // 0..1, jak bardzo dźwięk przypomina głos
     static volatile long lastRejectMs = 0;    // kiedy ostatnio odrzucono hałas (wall clock)
 
@@ -67,6 +72,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile int duckFadeMs;
     private volatile boolean pauseMode, pauseHold, vibrate, headphonesOnly;
     private volatile int micSource;
+    private volatile boolean wakeScreen;
     private volatile boolean impulseFilter;
     private volatile float voicingMin;   // próg dźwięczności
     private volatile int impulseHoldFrames;
@@ -109,6 +115,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
         micSource = p.getInt(Prefs.MIC_SOURCE, Prefs.MIC_PHONE);
+        wakeScreen = p.getBoolean(Prefs.WAKE_SCREEN, false);
         impulseFilter = Prefs.getBool(p, Prefs.IMPULSE_FILTER);
         int fs = Prefs.getInt(p, Prefs.FILTER_STRENGTH);
         voicingMin = 0.25f + 0.05f * fs;          // 1 -> 0.30, 10 -> 0.75
@@ -122,11 +129,21 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+        String action = intent != null ? intent.getAction() : null;
+        if (ACTION_STOP.equals(action)) {
             Prefs.get(this).edit().putBoolean(Prefs.WAS_RUNNING, false).apply();
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (worker != null && ACTION_TOGGLE.equals(action)) {
+            setPaused(!listenPaused);
+            return START_STICKY;
+        }
+        if (worker != null && ACTION_RESTORE.equals(action)) {
+            forceRestore = true;
+            return START_STICKY;
+        }
+        listenPaused = false;
 
         try {
             Notification n = buildNotification();
@@ -152,6 +169,34 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         return START_STICKY;
     }
 
+    /** Wstrzymanie nasłuchu bez wyłączania usługi (wywoływane w wątku głównym). */
+    static void requestToggle(Context c) {
+        c.startService(new Intent(c, ListenService.class).setAction(ACTION_TOGGLE));
+    }
+
+    private void setPaused(boolean p) {
+        listenPaused = p;
+        if (p && ducked) forceRestore = true;
+        status = p ? "Wstrzymany" : "Nasłuchuję";
+        updateNotification();
+    }
+
+    private void updateNotification() {
+        if (!running) return;
+        getSystemService(NotificationManager.class).notify(NOTIF_ID, buildNotification());
+    }
+
+    private PendingIntent svc(String action, int code) {
+        return PendingIntent.getService(this, code,
+                new Intent(this, ListenService.class).setAction(action),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private Notification.Action act(String title, PendingIntent pi) {
+        return new Notification.Action.Builder(
+                Icon.createWithResource(this, R.drawable.ic_notif), title, pi).build();
+    }
+
     private Notification buildNotification() {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
@@ -164,21 +209,33 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent stop = PendingIntent.getService(this, 1,
-                new Intent(this, ListenService.class).setAction(ACTION_STOP),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         String prof = Prefs.PROFILE_NAMES[Prefs.profile(Prefs.get(this))];
-        return new Notification.Builder(this, CHANNEL_ID)
+        String title, text;
+        if (listenPaused) {
+            title = "Breakdown wstrzymany · " + prof;
+            text = "Nie reaguje na głos. Stuknij „Wznów”, by znów nasłuchiwać.";
+        } else if (ducked) {
+            title = "Ktoś mówi · " + prof;
+            text = pauseMode ? "Muzyka wstrzymana" : "Muzyka ściszona";
+        } else {
+            title = "Breakdown nasłuchuje · " + prof;
+            text = "Ściszy muzykę, gdy ktoś do Ciebie mówi";
+        }
+        Notification.Builder b = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notif)
                 .setColor(0xFFE53935)
-                .setContentTitle("Breakdown nasłuchuje · " + prof)
-                .setContentText("Ściszy muzykę, gdy ktoś do Ciebie mówi")
+                .setContentTitle(title)
+                .setContentText(text)
                 .setContentIntent(open)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(
-                        Icon.createWithResource(this, R.drawable.ic_notif),
-                        "Zatrzymaj", stop).build())
-                .build();
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setCategory(Notification.CATEGORY_SERVICE);
+        if (ducked && !listenPaused) b.addAction(act("Przywróć muzykę", svc(ACTION_RESTORE, 3)));
+        b.addAction(act(listenPaused ? "Wznów" : "Wstrzymaj", svc(ACTION_TOGGLE, 2)));
+        b.addAction(act("Wyłącz", svc(ACTION_STOP, 1)));
+        return b.build();
     }
 
     // ================================================================ nasłuch
@@ -216,6 +273,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         float floor = 0f;
         int warmup = 0, warmupLen = 25;
         int hits = 0;
+        long suppressUntil = 0;
         boolean voiceActive = false;
         long lastVoice = 0;
         int frameCount = 0;
@@ -275,6 +333,24 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             }
 
             long now = SystemClock.elapsedRealtime();
+
+            // Ręczne „Przywróć muzykę” lub wstrzymanie nasłuchu.
+            if (forceRestore) {
+                forceRestore = false;
+                hits = 0;
+                if (voiceActive) {
+                    voiceActive = false;
+                    main.post(this::restore);
+                }
+                suppressUntil = now + Math.max(holdMs, 3000);
+            }
+            if (listenPaused || now < suppressUntil) {
+                voiceNow = false;
+                hits = 0;
+                frameCount++;
+                continue;
+            }
+
             if ((frameCount++ % 50) == 0) {
                 headphones = headphonesConnected();
                 headphonesOn = headphones;
@@ -285,7 +361,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                     warmup = 0;
                     continue;
                 }
-                if (!voiceActive) {
+                if (!voiceActive && !listenPaused) {
                     status = (!headphonesOnly || headphones) ? "Nasłuchuję" : "Podłącz słuchawki";
                 }
             }
@@ -437,8 +513,18 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     // ================================================================ reakcja
 
+    @SuppressWarnings("deprecation")
+    private void wakeUp() {
+        PowerManager pm = getSystemService(PowerManager.class);
+        if (pm == null || pm.isInteractive()) return;
+        PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK
+                | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "breakdown:wake");
+        wl.acquire(3000);
+    }
+
     private void duck() {
-        if (ducked) return;
+        if (ducked || listenPaused) return;
+        if (wakeScreen) wakeUp();
         if (vibrate && vibrator != null && vibrator.hasVibrator()) {
             vibrator.vibrate(VibrationEffect.createWaveform(new long[]{0, 120, 80, 120}, -1));
         }
@@ -446,6 +532,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             // Nic nie gra — tylko wibracja, ale zaznaczamy stan, żeby nie wibrować w kółko.
             ducked = true;
             status = "Ktoś mówi";
+            updateNotification();
             return;
         }
         if (pauseMode) {
@@ -469,12 +556,14 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         }
         ducked = true;
         status = pauseMode ? "Ktoś mówi — pauza" : "Ktoś mówi — ściszono";
+        updateNotification();
     }
 
     private void restore() {
         if (!ducked) return;
         ducked = false;
-        status = "Nasłuchuję";
+        status = listenPaused ? "Wstrzymany" : "Nasłuchuję";
+        updateNotification();
         if (pausedByUs) {
             pausedByUs = false;
             int target = savedVolume;
@@ -561,6 +650,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         }
         ducked = false;
         running = false;
+        listenPaused = false;
         voiceNow = false;
         levelDb = -90f;
         status = "";
