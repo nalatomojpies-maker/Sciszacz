@@ -14,7 +14,7 @@ RES = os.path.join(HERE, "..", "app", "src", "main", "res")
 # kod pliku -> katalog zasobów
 LANGS = {
     "en": "values", "pl": "values-pl", "es": "values-es", "fr": "values-fr",
-    "pt": "values-pt", "id": "values-in", "zh": "values-zh", "hi": "values-hi",
+    "pt": "values-pt", "de": "values-de", "id": "values-in", "zh": "values-zh", "hi": "values-hi",
     "ar": "values-ar", "bn": "values-bn", "ur": "values-ur",
 }
 
