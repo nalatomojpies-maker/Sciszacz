@@ -455,7 +455,7 @@ public class MainActivity extends Activity {
         seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
         seg.setPadding(dp(2), dp(2), dp(2), dp(2));
         int[] names = {R.string.amb_preset_speech, R.string.amb_preset_natural, R.string.amb_preset_detail};
-        int[][] vals = {{300, 4000, 5}, {120, 7000, 2}, {200, 8000, 3}};   // dół Hz, góra Hz, redukcja szumu
+        int[][] vals = {{300, 4000, 5}, {150, 6000, 3}, {200, 8000, 2}};   // dół Hz, góra Hz, redukcja szumu
         int curLow = Prefs.getInt(prefs, Prefs.AMB_LOW), curHigh = Prefs.getInt(prefs, Prefs.AMB_HIGH);
         for (int i = 0; i < 3; i++) {
             final int[] v = vals[i];
