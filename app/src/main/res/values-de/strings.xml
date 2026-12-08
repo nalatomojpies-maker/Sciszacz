@@ -47,7 +47,7 @@
     <string name="mode_duck">LEISER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOPP</string>
-    <string name="h_mode">LEISER — die Wiedergabe wird leiser und kommt nach dem Gespräch sanft zurück.\nPAUSE — der Titel stoppt und läuft nach der Stille von selbst weiter.\nSTOPP — der Titel stoppt; du drückst selbst auf Wiedergabe.</string>
+    <string name="h_mode">LEISER — die Wiedergabe wird leiser und kommt nach dem Gespräch sanft zurück.\nPAUSE — der Titel stoppt und läuft nach der Stille von selbst weiter.\nSTOPP — der Titel stoppt; du drückst selbst auf Wiedergabe.\nALARM — verstärkt den Mikrofonton in den Kopfhörern, spielt einen Alarmton, vibriert, weckt den Bildschirm und zeigt eine Benachrichtigung; die Wiedergabe stoppt (z. B. um ein schlafendes Kind zu hören).</string>
     <string name="s_duck_to">Leiser auf</string>
     <string name="h_duck_to" formatted="false">Auf wie viel Prozent der aktuellen Lautstärke die Wiedergabe abgesenkt wird. 0% = völlige Stille.</string>
     <string name="val_silence">Stille</string>
@@ -275,4 +275,10 @@
     <string name="s_auto_off">Aus beim Trennen der Kopfhörer</string>
     <string name="h_auto_off">Sind die Kopfhörer länger als 5 Minuten getrennt, schaltet sich das Zuhören selbst aus — spart Akku, wenn du es vergisst.</string>
     <string name="status_sleep_fading">Schlaf-Timer — ausblenden</string>
+    <string name="mode_alarm">ALARM</string>
+    <string name="notif_alarm_channel">Alarm</string>
+    <string name="notif_alarm_channel_desc">Breakdown-Alarmbenachrichtigungen</string>
+    <string name="notif_alarm_title">ALARM — Ton erkannt</string>
+    <string name="notif_alarm_text">Tippen, um Breakdown zu öffnen</string>
+    <string name="status_alarm">ALARM — Ton erkannt</string>
 </resources>

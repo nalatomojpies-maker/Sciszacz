@@ -47,7 +47,7 @@
     <string name="mode_duck">BAISSER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">BAISSER — le son baisse puis revient en douceur après la conversation.\nPAUSE — le morceau s\'arrête et reprend seul après le silence.\nSTOP — le morceau s\'arrête ; vous relancez la lecture vous-même.</string>
+    <string name="h_mode">BAISSER — le son baisse puis revient en douceur après la conversation.\nPAUSE — le morceau s\'arrête et reprend seul après le silence.\nSTOP — le morceau s\'arrête ; vous relancez la lecture vous-même.\nALARME — amplifie le son du micro dans les écouteurs, joue un signal d\'alarme, vibre, allume l\'écran et affiche une notification ; la lecture s\'arrête (ex. pour surveiller un enfant qui dort).</string>
     <string name="s_duck_to">Baisser à</string>
     <string name="h_duck_to" formatted="false">À quel pourcentage du volume actuel baisser le son. 0 % = silence total.</string>
     <string name="val_silence">silence</string>
@@ -275,4 +275,10 @@
     <string name="s_auto_off">Arrêter si les écouteurs sont débranchés</string>
     <string name="h_auto_off">Si les écouteurs sont débranchés plus de 5 minutes, l\'écoute s\'arrête d\'elle-même — économise la batterie si vous oubliez.</string>
     <string name="status_sleep_fading">Minuterie — fondu</string>
+    <string name="mode_alarm">ALARME</string>
+    <string name="notif_alarm_channel">Alarme</string>
+    <string name="notif_alarm_channel_desc">Notifications d\'alarme Breakdown</string>
+    <string name="notif_alarm_title">ALARME — son détecté</string>
+    <string name="notif_alarm_text">Touchez pour ouvrir Breakdown</string>
+    <string name="status_alarm">ALARME — son détecté</string>
 </resources>

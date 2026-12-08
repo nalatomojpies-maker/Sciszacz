@@ -47,7 +47,7 @@
     <string name="mode_duck">BAJAR</string>
     <string name="mode_pause">PAUSA</string>
     <string name="mode_stop">PARAR</string>
-    <string name="h_mode">BAJAR — el sonido baja y vuelve suavemente tras la conversación.\nPAUSA — la canción se detiene y continúa sola tras el silencio.\nPARAR — la canción se detiene; tú pulsas reproducir.</string>
+    <string name="h_mode">BAJAR — el sonido baja y vuelve suavemente tras la conversación.\nPAUSA — la canción se detiene y continúa sola tras el silencio.\nPARAR — la canción se detiene; tú pulsas reproducir.\nALARMA — amplifica el sonido del micrófono en los auriculares, suena una señal de alarma, vibra, enciende la pantalla y muestra una notificación; la reproducción se detiene (p. ej. para vigilar a un niño dormido).</string>
     <string name="s_duck_to">Bajar al</string>
     <string name="h_duck_to" formatted="false">A qué porcentaje del volumen actual bajar el sonido. 0% = silencio total.</string>
     <string name="val_silence">silencio</string>
@@ -275,4 +275,10 @@
     <string name="s_auto_off">Apagar al desconectar los auriculares</string>
     <string name="h_auto_off">Si los auriculares están desconectados más de 5 minutos, la escucha se apaga sola: ahorra batería si te olvidas.</string>
     <string name="status_sleep_fading">Temporizador — bajando</string>
+    <string name="mode_alarm">ALARMA</string>
+    <string name="notif_alarm_channel">Alarma</string>
+    <string name="notif_alarm_channel_desc">Notificaciones de alarma de Breakdown</string>
+    <string name="notif_alarm_title">ALARMA — sonido detectado</string>
+    <string name="notif_alarm_text">Toca para abrir Breakdown</string>
+    <string name="status_alarm">ALARMA — sonido detectado</string>
 </resources>

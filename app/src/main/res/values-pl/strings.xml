@@ -47,7 +47,7 @@
     <string name="mode_duck">ŚCISZ</string>
     <string name="mode_pause">PAUZA</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">ŚCISZ — odtwarzany dźwięk cichnie i płynnie wraca po rozmowie.\nPAUZA — odtwarzanie zatrzymuje się i samo rusza po ciszy.\nSTOP — odtwarzanie zatrzymuje się; play włączasz ręcznie.</string>
+    <string name="h_mode">ŚCISZ — odtwarzany dźwięk cichnie i płynnie wraca po rozmowie.\nPAUZA — odtwarzanie zatrzymuje się i samo rusza po ciszy.\nSTOP — odtwarzanie zatrzymuje się; play włączasz ręcznie.\nALARM — wzmacnia dźwięk z mikrofonu w słuchawkach, gra sygnał alarmowy, wibruje, wybudza ekran i pokazuje powiadomienie; odtwarzanie się zatrzymuje (np. do pilnowania śpiącego dziecka).</string>
     <string name="s_duck_to">Ścisz do</string>
     <string name="h_duck_to" formatted="false">Do ilu procent obecnej głośności ściszyć odtwarzany dźwięk. 0% = całkowita cisza.</string>
     <string name="val_silence">cisza</string>
@@ -275,4 +275,10 @@
     <string name="s_auto_off">Wyłącz po odłączeniu słuchawek</string>
     <string name="h_auto_off">Jeśli słuchawki są odłączone dłużej niż 5 minut, nasłuch wyłączy się sam — oszczędza baterię, gdy zapomnisz go wyłączyć.</string>
     <string name="status_sleep_fading">Tryb snu — wyciszanie</string>
+    <string name="mode_alarm">ALARM</string>
+    <string name="notif_alarm_channel">Alarm</string>
+    <string name="notif_alarm_channel_desc">Powiadomienia alarmowe Breakdown</string>
+    <string name="notif_alarm_title">ALARM — wykryto dźwięk</string>
+    <string name="notif_alarm_text">Stuknij, by otworzyć Breakdown</string>
+    <string name="status_alarm">ALARM — wykryto dźwięk</string>
 </resources>

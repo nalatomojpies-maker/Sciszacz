@@ -39,10 +39,11 @@ final class Prefs {
     static final String PASSTHROUGH = "passthrough";      // słyszenie otoczenia
     static final String PASS_GAIN_DB = "pass_gain_db";    // 0..18 dB
     static final String ADAPTIVE = "adaptive";            // kalibracja adaptacyjna
+    static final String ALARM_MODE = "alarm_mode";        // tryb ALARM
 
     private static final String[] INT_KEYS = {THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED,
             LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB};
-    private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE};
+    private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE, ALARM_MODE};
 
     // ---- wspólne
     static final String MIC_SOURCE = "mic_source";

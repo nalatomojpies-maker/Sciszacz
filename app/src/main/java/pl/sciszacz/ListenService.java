@@ -78,6 +78,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile boolean wakeScreen;
     private volatile boolean passEnabled;
     private volatile boolean sleepPause, autoOffUnplugged;
+    private volatile boolean alarmMode;
+    private long lastAlarmMs;
+    private volatile int beepSamples;                    // ile próbek sygnału alarmowego zostało
+    private int beepPhase;
+    private static final String ALARM_CHANNEL = "alarm";
+    private static final int ALARM_NOTIF_ID = 2;
     private long unpluggedSince;
     private volatile int passGainDb;
     private volatile boolean adaptive;
@@ -126,6 +132,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         fadeMs = Prefs.getInt(p, Prefs.FADE_MS);
         duckFadeMs = Prefs.getInt(p, Prefs.DUCK_FADE_MS);
         pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
+        alarmMode = Prefs.getBool(p, Prefs.ALARM_MODE);
         pauseHold = Prefs.getBool(p, Prefs.PAUSE_HOLD);
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
@@ -493,7 +500,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             if (voice) {
                 lastVoice = now;
                 if (!voiceActive) {
-                    boolean allowed = !headphonesOnly || headphones;
+                    boolean allowed = alarmMode || !headphonesOnly || headphones; // alarm działa też bez słuchawek
                     if (allowed) {
                         voiceActive = true;
                         main.post(this::duck);
@@ -544,6 +551,51 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private float calPeak = -200f;
 
     // ================================================================ tryb snu
+
+    /** Tryb ALARM: pauza odtwarzania, wzmocniony dźwięk otoczenia + sygnał, wibracja, ekran, powiadomienie. */
+    private void alarm() {
+        ducked = true;
+        status = R.string.status_alarm;
+        if (am.isMusicActive()) {
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
+            pausedByUs = true;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastAlarmMs < 10_000) {   // nie powtarzaj alarmu częściej niż co 10 s
+            updateNotification();
+            return;
+        }
+        lastAlarmMs = now;
+        beepSamples = SAMPLE_RATE * 2;      // 2 s pisków w słuchawkach
+        wakeUp();
+        if (vibrator != null && vibrator.hasVibrator()) {
+            vibrator.vibrate(VibrationEffect.createWaveform(
+                    new long[]{0, 400, 200, 400, 200, 400, 200, 800}, -1));
+        }
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm.getNotificationChannel(ALARM_CHANNEL) == null) {
+            NotificationChannel ch = new NotificationChannel(ALARM_CHANNEL,
+                    Lang.s(this, R.string.notif_alarm_channel), NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription(Lang.s(this, R.string.notif_alarm_channel_desc));
+            ch.enableVibration(true);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+        PendingIntent open = PendingIntent.getActivity(this, 5,
+                new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        nm.notify(ALARM_NOTIF_ID, new Notification.Builder(this, ALARM_CHANNEL)
+                .setSmallIcon(R.drawable.ic_notif)
+                .setColor(0xFFE53935)
+                .setContentTitle(Lang.s(this, R.string.notif_alarm_title))
+                .setContentText(Lang.s(this, R.string.notif_alarm_text))
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build());
+        updateNotification();
+    }
 
     private void stopFromBackground() {
         sleepMinutes = 0;
@@ -598,9 +650,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
      * Osobny strumień „dostępności”, więc ściszenie muzyki go nie dotyczy. Płynne narastanie/wygaszanie.
      */
     private void passthrough(short[] in, int n) {
-        boolean phonesOk = !headphonesOnly || headphonesOn;
-        float target = (passEnabled && passWanted && !listenPaused && phonesOk)
-                ? (float) Math.pow(10, passGainDb / 20.0) * (ducked && !pauseMode ? passComp : 1f) : 0f;
+        boolean phonesOk = headphonesOn;   // dźwięk otoczenia/sygnał tylko do słuchawek (głośnik = sprzężenie)
+        boolean on = (passEnabled || alarmMode) && passWanted && !listenPaused && phonesOk;
+        float target = on
+                ? (float) Math.pow(10, (passGainDb + (alarmMode ? 6 : 0)) / 20.0)
+                        * (ducked && !pauseMode && !alarmMode ? passComp : 1f) : 0f;
+        if (beepSamples > 0 && phonesOk) target = Math.max(target, 1f);
         if (target == 0f && passGain < 0.002f) {
             passGain = 0f;
             if (track != null && track.getPlayState() == android.media.AudioTrack.PLAYSTATE_PLAYING) {
@@ -618,6 +673,14 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             double x = passHp.process(in[i]) * g;
             if (x > 24000) x = 24000 + (x - 24000) * 0.2;  // miękki ogranicznik
             if (x < -24000) x = -24000 + (x + 24000) * 0.2;
+            if (beepSamples > 0) {             // sygnał alarmowy: 1 kHz, 150 ms dźwięku / 100 ms przerwy
+                beepSamples--;
+                int pos = beepSamples % 4000;
+                if (pos > 1600) {
+                    beepPhase = (beepPhase + 1) % 16;
+                    x += Math.sin(2 * Math.PI * beepPhase / 16.0) * 14000;
+                }
+            }
             passOut[i] = (short) Math.max(-32767, Math.min(32767, x));
         }
         passGain = g;
@@ -734,6 +797,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     private void duck() {
         if (ducked || listenPaused || sleepFading) return;
+        if (alarmMode) {
+            alarm();
+            return;
+        }
         if (wakeScreen) wakeUp();
         if (vibrate && vibrator != null && vibrator.hasVibrator()) {
             vibrator.vibrate(VibrationEffect.createWaveform(new long[]{0, 120, 80, 120}, -1));

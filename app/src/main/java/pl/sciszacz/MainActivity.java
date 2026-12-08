@@ -677,14 +677,14 @@ public class MainActivity extends Activity {
     /** Tryb reakcji: ŚCISZ / PAUZA / STOP. */
     private void addModeSelector(LinearLayout parent, View duckBox) {
 
-        int[] names = {R.string.mode_duck, R.string.mode_pause, R.string.mode_stop};
+        int[] names = {R.string.mode_duck, R.string.mode_pause, R.string.mode_stop, R.string.mode_alarm};
         LinearLayout seg = hbox();
         seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
         seg.setPadding(dp(2), dp(2), dp(2), dp(2));
-        TextView[] items = new TextView[3];
+        TextView[] items = new TextView[4];
         Runnable paint = () -> {
             int m = mode();
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 4; i++) {
                 boolean sel = i == m;
                 items[i].setTextColor(sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
                 items[i].setBackground(sel
@@ -693,7 +693,7 @@ public class MainActivity extends Activity {
             duckBox.setVisibility(m == 0 ? View.VISIBLE : View.GONE);
             applyModeDeps();
         };
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             final int idx = i;
             TextView m = label(t(names[i]), 9, Theme.TEXT_DIM);
             m.setTypeface(condensed);
@@ -702,8 +702,9 @@ public class MainActivity extends Activity {
             m.setSingleLine(true);
             fitText(m, 7, 9);
             m.setOnClickListener(v -> {
-                Prefs.putBool(prefs, Prefs.PAUSE_MODE, idx > 0);
+                Prefs.putBool(prefs, Prefs.PAUSE_MODE, idx == 1 || idx == 2);
                 Prefs.putBool(prefs, Prefs.PAUSE_HOLD, idx == 2);
+                Prefs.putBool(prefs, Prefs.ALARM_MODE, idx == 3);
                 paint.run();
             });
             items[i] = m;
@@ -714,6 +715,7 @@ public class MainActivity extends Activity {
     }
 
     private int mode() {
+        if (Prefs.getBool(prefs, Prefs.ALARM_MODE)) return 3;
         if (!Prefs.getBool(prefs, Prefs.PAUSE_MODE)) return 0;
         return Prefs.getBool(prefs, Prefs.PAUSE_HOLD) ? 2 : 1;
     }
