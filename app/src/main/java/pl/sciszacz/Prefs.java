@@ -68,7 +68,7 @@ final class Prefs {
             case HIGH_CUT:     return home ? 4500 : 3400;
             case DUCK_PERCENT: return home ? 10 : 25;
             case HOLD_MS:      return home ? 6000 : 4000;
-            case FADE_MS:      return 800;
+            case FADE_MS:      return 3000;
             default:           return 0;
         }
     }

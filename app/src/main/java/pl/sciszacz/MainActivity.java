@@ -207,8 +207,8 @@ public class MainActivity extends Activity {
                 v -> v == 0 ? "cisza" : v + " %");
         addSlider(re, "Powrót po ciszy", "Ile czasu bez głosu, zanim muzyka wróci.",
                 Prefs.HOLD_MS, 500, 15000, 250, v -> String.format(Locale.US, "%.2f s", v / 1000f));
-        addSlider(re, "Płynny powrót", "Czas narastania głośności.",
-                Prefs.FADE_MS, 0, 3000, 100, v -> v == 0 ? "od razu" : String.format(Locale.US, "%.1f s", v / 1000f));
+        addSlider(re, "Płynny powrót", "Przez ile sekund głośność narasta do poprzedniej (także po pauzie).",
+                Prefs.FADE_MS, 0, 10000, 250, v -> v == 0 ? "od razu" : String.format(Locale.US, "%.1f s", v / 1000f));
         addProfileSwitch(re, "Pauzuj zamiast ściszać", "Zatrzymuje utwór i wznawia go po rozmowie.",
                 Prefs.PAUSE_MODE);
         addProfileSwitch(re, "Wibracja, gdy ktoś woła", "Telefon zawibruje, nawet gdy nic nie gra.",

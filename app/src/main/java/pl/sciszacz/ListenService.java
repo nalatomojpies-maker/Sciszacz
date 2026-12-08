@@ -374,6 +374,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             return;
         }
         if (pauseMode) {
+            savedVolume = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
             pausedByUs = true;
         } else {
@@ -393,7 +394,16 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         status = "Nasłuchuję";
         if (pausedByUs) {
             pausedByUs = false;
-            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+            int target = savedVolume;
+            savedVolume = -1;
+            if (fadeMs > 0 && target > 1) {
+                // Wznów cicho i podnoś głośność stopniowo.
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, 1, 0);
+                sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+                startFade(target);
+            } else {
+                sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+            }
             return;
         }
         final int target = savedVolume;
@@ -403,15 +413,30 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         if (target < 0) return;
         int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
         if (cur != expected) return; // sam zmieniłeś głośność — zostawiamy
-        int steps = Math.max(1, target - cur);
-        fadeUp(target, Math.max(10, fadeMs / steps));
+        startFade(target);
     }
 
-    private void fadeUp(final int target, final int stepMs) {
+    private int fadeTarget = -1;
+
+    /** Podnosi głośność krok po kroku tak, by dojść do celu w czasie fadeMs. */
+    private void startFade(int target) {
         int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-        if (ducked || cur >= target) return;
-        am.setStreamVolume(AudioManager.STREAM_MUSIC, cur + 1, 0);
-        main.postDelayed(() -> fadeUp(target, stepMs), stepMs);
+        if (fadeMs <= 0 || target - cur <= 1) {
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0);
+            return;
+        }
+        fadeTarget = target;
+        int stepMs = Math.max(20, fadeMs / (target - cur));
+        main.postDelayed(() -> fadeStep(target, cur + 1, stepMs), stepMs);
+    }
+
+    private void fadeStep(int target, int next, int stepMs) {
+        if (ducked || fadeTarget != target) return;
+        // Jeśli w trakcie sam zmieniłeś głośność, przerywamy narastanie.
+        if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != next - 1) return;
+        am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0);
+        if (next < target) main.postDelayed(() -> fadeStep(target, next + 1, stepMs), stepMs);
+        else fadeTarget = -1;
     }
 
     private void sendMediaKey(int code) {
@@ -430,10 +455,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             worker = null;
         }
         main.removeCallbacksAndMessages(null);
-        if (ducked && savedVolume >= 0) {
-            am.setStreamVolume(AudioManager.STREAM_MUSIC, savedVolume, 0);
-        } else if (ducked && pausedByUs) {
+        if (ducked && pausedByUs) {
             sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+        } else if (ducked && savedVolume >= 0) {
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, savedVolume, 0);
+        } else if (fadeTarget >= 0) {
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, fadeTarget, 0);
         }
         ducked = false;
         running = false;
