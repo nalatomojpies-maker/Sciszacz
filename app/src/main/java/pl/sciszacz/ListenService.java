@@ -62,7 +62,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile int duckPercent;
     private volatile long holdMs;
     private volatile int fadeMs;
-    private volatile boolean pauseMode, vibrate, headphonesOnly;
+    private volatile boolean pauseMode, pauseHold, vibrate, headphonesOnly;
     private volatile int micSource;
 
     private AudioManager am;
@@ -98,6 +98,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         holdMs = Prefs.getInt(p, Prefs.HOLD_MS);
         fadeMs = Prefs.getInt(p, Prefs.FADE_MS);
         pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
+        pauseHold = Prefs.getBool(p, Prefs.PAUSE_HOLD);
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
         micSource = p.getInt(Prefs.MIC_SOURCE, Prefs.MIC_PHONE);
@@ -396,6 +397,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             pausedByUs = false;
             int target = savedVolume;
             savedVolume = -1;
+            if (pauseHold) {
+                status = "Pauza — włącz muzykę ręcznie";
+                return;
+            }
             if (fadeMs > 0 && target > 1) {
                 // Wznów cicho i podnoś głośność stopniowo.
                 am.setStreamVolume(AudioManager.STREAM_MUSIC, 1, 0);
@@ -456,7 +461,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         }
         main.removeCallbacksAndMessages(null);
         if (ducked && pausedByUs) {
-            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+            if (!pauseHold) sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
         } else if (ducked && savedVolume >= 0) {
             am.setStreamVolume(AudioManager.STREAM_MUSIC, savedVolume, 0);
         } else if (fadeTarget >= 0) {

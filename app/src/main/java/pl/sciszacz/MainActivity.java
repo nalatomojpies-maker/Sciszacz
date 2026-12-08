@@ -211,6 +211,8 @@ public class MainActivity extends Activity {
                 Prefs.FADE_MS, 0, 10000, 250, v -> v == 0 ? "od razu" : String.format(Locale.US, "%.1f s", v / 1000f));
         addProfileSwitch(re, "Pauzuj zamiast ściszać", "Zatrzymuje utwór i wznawia go po rozmowie.",
                 Prefs.PAUSE_MODE);
+        addProfileSwitch(re, "Pauza na stałe", "Działa z pauzą: po rozmowie muzyka nie wraca sama — "
+                + "włączasz play ręcznie (głośność zostaje taka jak przed pauzą).", Prefs.PAUSE_HOLD);
         addProfileSwitch(re, "Wibracja, gdy ktoś woła", "Telefon zawibruje, nawet gdy nic nie gra.",
                 Prefs.VIBRATE);
 
