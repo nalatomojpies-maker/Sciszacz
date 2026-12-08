@@ -359,16 +359,6 @@
     <string name="tut_done">GOTOWE</string>
     <string name="tut_use">UŻYJ</string>
     <string name="tut_applied">Ustawiono: %1$s</string>
-    <string name="tut1_t">1 · WYBIERZ TRYB</string>
-    <string name="tut1_b">Na górze ekranu głównego:\n\n• MULTIMEDIA — słuchasz muzyki, podcastu, filmu. Gdy ktoś do Ciebie mówi, dźwięk się wycisza lub pauzuje.\n\n• OTOCZENIE — słuchawki stają się wzmacniaczem: słyszysz wyraźniej to, co dzieje się wokół, a głośne dźwięki są przycinane.</string>
-    <string name="tut2_t">2 · NACIŚNIJ START</string>
-    <string name="tut2_b">Duży przycisk START włącza nasłuch. Działa w tle, także przy zablokowanym ekranie.\n\nW powiadomieniu masz przyciski Wstrzymaj, Przywróć muzykę i Wyłącz — także na ekranie blokady. Zielona kropka w rogu ekranu oznacza, że mikrofon pracuje.</string>
-    <string name="tut3_t">3 · CO MA SIĘ STAĆ</string>
-    <string name="tut3_b">W karcie „Po wykryciu dźwięku” wybierasz reakcję:\n\n• WYCISZ — dźwięk cichnie i po rozmowie płynnie wraca.\n• PAUZA — odtwarzanie staje i samo rusza po ciszy.\n• STOP — staje i czeka, aż sam wciśniesz graj.\n• ALARM — wibracja, sygnał, ekran i (opcjonalnie) latarka.</string>
-    <string name="tut4_t">4 · CZUŁOŚĆ</string>
-    <string name="tut4_b">W trybie ŁATWYM wystarczy jeden suwak Czułość. Kalibracja adaptacyjna sama dopasowuje próg do hałasu w tle.\n\nIkona celownika w monitorze kalibruje tło od razu. Możesz też stuknąć w pasek monitora, żeby ustawić próg w tym miejscu.</string>
-    <string name="tut5_t">5 · PROFILE I WIĘCEJ</string>
-    <string name="tut5_b">PRACA, DOM i SPOKÓJ pamiętają własne ustawienia — przełączasz je jednym stuknięciem. Możesz dodać własne profile.\n\nWyłącznik czasowy zatrzyma wszystko po zaśnięciu. Wszystkie opcje znajdziesz w USTAWIENIACH → PRO. Ten samouczek otworzysz ponownie w zakładce INFO.</string>
     <string name="tut_sc_title">SCENARIUSZE</string>
     <string name="tut_sc_hint">Stuknij UŻYJ, a aplikacja ustawi tryb, profil i reakcję. Potem naciśnij START.</string>
     <string name="sc_work_t">PRACA / BIURO</string>
@@ -384,4 +374,24 @@
     <string name="sc_watch_t">CZUWANIE Z ALARMEM</string>
     <string name="sc_watch_b">Odpoczywasz w słuchawkach w innym pokoju — aplikacja wzmacnia otoczenie i alarmuje, gdy coś usłyszy.</string>
     <string name="tut_responsible">Breakdown pomaga, ale nie zastępuje uwagi ani opieki. Nie zostawiaj dziecka ani osoby wymagającej opieki pod „nadzorem” aplikacji i nie używaj słuchawek tam, gdzie musisz słyszeć otoczenie (ruch uliczny, praca przy maszynach).</string>
+    <string name="s_show_help">Opisy funkcji w dymkach</string>
+    <string name="h_show_help">Pokazuje ikony „?” przy opcjach — po stuknięciu pojawia się dymek z opisem. Wyłącz, gdy znasz już aplikację; ta jedna ikona zostaje, żeby można było je włączyć z powrotem.</string>
+    <string name="co1_t">WYBIERZ TRYB</string>
+    <string name="co1_b">MULTIMEDIA — gdy ktoś mówi, muzyka się wycisza lub pauzuje.\nOTOCZENIE — słuchawki wzmacniają dźwięki wokół Ciebie.</string>
+    <string name="co2_t">START</string>
+    <string name="co2_b">Włącza i wyłącza nasłuch. Działa w tle, także przy zablokowanym ekranie. Sterujesz nim też z powiadomienia.</string>
+    <string name="co3_t">CO MA SIĘ STAĆ</string>
+    <string name="co3_b">WYCISZ — cichnie i płynnie wraca. PAUZA — staje i sama rusza. STOP — czeka na Ciebie. ALARM — wibracja, sygnał, ekran, latarka.</string>
+    <string name="co4_t">CZUŁOŚĆ</string>
+    <string name="co4_b">Jedyny suwak, którego potrzebujesz. Wyżej = reaguje na cichszy głos. Kalibracja adaptacyjna sama dopasuje się do hałasu w tle.</string>
+    <string name="co5_t">KALIBRACJA TŁA</string>
+    <string name="co5_b">Po starcie stuknij tu w ciszy — aplikacja zmierzy tło i ustawi próg. Możesz też stuknąć w pasek monitora, żeby ustawić próg w tym miejscu.</string>
+    <string name="co6_t">PROFILE</string>
+    <string name="co6_b">PRACA, DOM i SPOKÓJ pamiętają własne ustawienia. Przełączasz jednym stuknięciem, „+” dodaje własny.</string>
+    <string name="co7_t">WYŁĄCZNIK CZASOWY</string>
+    <string name="co7_b">Zasypiasz przy muzyce? Wybierz czas — dźwięk płynnie ucichnie, a nasłuch się wyłączy.</string>
+    <string name="co8_t">USTAWIENIA</string>
+    <string name="co8_b">Tryb ŁATWY lub PRO, wygląd, język, ekran główny, dymki z opisami. W PRO wszystkie filtry i parametry.</string>
+    <string name="co9_t">INFO</string>
+    <string name="co9_b">Opis, bateria, historia zdarzeń, zgody. Tutaj otworzysz ten samouczek ponownie.</string>
 </resources>

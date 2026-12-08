@@ -360,16 +360,6 @@
     <string name="tut_done">DONE</string>
     <string name="tut_use">USE</string>
     <string name="tut_applied">Set: %1$s</string>
-    <string name="tut1_t">1 · PICK A MODE</string>
-    <string name="tut1_b">At the top of the main screen:\n\n• MEDIA — you listen to music, a podcast, a video. When someone talks to you, the sound mutes or pauses.\n\n• SURROUNDINGS — your headphones become an amplifier: you hear what\'s around you more clearly, and loud sounds are capped.</string>
-    <string name="tut2_t">2 · PRESS START</string>
-    <string name="tut2_b">The big START button turns listening on. It runs in the background, even with the screen locked.\n\nThe notification has Pause, Restore music and Turn off buttons — also on the lock screen. The green dot in the screen corner means the microphone is working.</string>
-    <string name="tut3_t">3 · WHAT SHOULD HAPPEN</string>
-    <string name="tut3_b">In the “When sound is detected” card you choose the reaction:\n\n• LOWER — sound fades and smoothly returns after the talk.\n• PAUSE — playback stops and resumes after silence.\n• STOP — stops and waits for you to press play.\n• ALARM — vibration, a tone, screen wake and (optionally) the flashlight.</string>
-    <string name="tut4_t">4 · SENSITIVITY</string>
-    <string name="tut4_b">In EASY mode one Sensitivity slider is enough. Adaptive calibration adjusts the threshold to the background noise by itself.\n\nThe crosshair icon in the monitor calibrates the background right away. You can also tap the monitor bar to set the threshold there.</string>
-    <string name="tut5_t">5 · PROFILES AND MORE</string>
-    <string name="tut5_b">WORK, HOME and CALM keep their own settings — switch with one tap. You can add your own profiles.\n\nThe sleep timer stops everything when you fall asleep. All options are in SETTINGS → PRO. You can reopen this tutorial in the INFO tab.</string>
     <string name="tut_sc_title">SCENARIOS</string>
     <string name="tut_sc_hint">Tap USE and the app sets the mode, profile and reaction. Then press START.</string>
     <string name="sc_work_t">WORK / OFFICE</string>
@@ -385,4 +375,24 @@
     <string name="sc_watch_t">STANDBY WITH ALARM</string>
     <string name="sc_watch_b">Resting with headphones in another room — the app amplifies your surroundings and alerts you when it hears something.</string>
     <string name="tut_responsible">Breakdown helps but doesn\'t replace attention or care. Don\'t leave a child or a person who needs care under the app\'s “supervision”, and don\'t use headphones where you must hear your surroundings (traffic, working with machinery).</string>
+    <string name="s_show_help">Feature descriptions in bubbles</string>
+    <string name="h_show_help">Shows “?” icons next to options — tap one for a description bubble. Turn off once you know the app; this one icon stays so you can turn them back on.</string>
+    <string name="co1_t">PICK A MODE</string>
+    <string name="co1_b">MEDIA — when someone talks, music mutes or pauses.\nSURROUNDINGS — headphones amplify the sounds around you.</string>
+    <string name="co2_t">START</string>
+    <string name="co2_b">Turns listening on and off. Runs in the background, even with the screen locked. Also controlled from the notification.</string>
+    <string name="co3_t">WHAT SHOULD HAPPEN</string>
+    <string name="co3_b">LOWER — fades and smoothly returns. PAUSE — stops and resumes by itself. STOP — waits for you. ALARM — vibration, tone, screen, flashlight.</string>
+    <string name="co4_t">SENSITIVITY</string>
+    <string name="co4_b">The only slider you need. Higher = reacts to quieter voices. Adaptive calibration adjusts to background noise by itself.</string>
+    <string name="co5_t">BACKGROUND CALIBRATION</string>
+    <string name="co5_b">After starting, tap here in quiet — the app measures the background and sets the threshold. You can also tap the monitor bar to set the threshold there.</string>
+    <string name="co6_t">PROFILES</string>
+    <string name="co6_b">WORK, HOME and CALM keep their own settings. Switch with one tap; “+” adds your own.</string>
+    <string name="co7_t">SLEEP TIMER</string>
+    <string name="co7_b">Falling asleep to music? Pick a time — sound fades out smoothly and listening turns off.</string>
+    <string name="co8_t">SETTINGS</string>
+    <string name="co8_b">EASY or PRO mode, look, language, main screen, description bubbles. PRO has all filters and parameters.</string>
+    <string name="co9_t">INFO</string>
+    <string name="co9_b">About, battery, event history, permissions. Reopen this tutorial here.</string>
 </resources>

@@ -359,16 +359,6 @@
     <string name="tut_done">TERMINÉ</string>
     <string name="tut_use">UTILISER</string>
     <string name="tut_applied">Réglé : %1$s</string>
-    <string name="tut1_t">1 · CHOISISSEZ UN MODE</string>
-    <string name="tut1_b">En haut de l\'écran principal :\n\n• MÉDIAS — vous écoutez de la musique, un podcast, une vidéo. Quand on vous parle, le son se coupe ou se met en pause.\n\n• ENVIRONNEMENT — vos écouteurs deviennent un amplificateur : vous entendez mieux ce qui vous entoure, les sons forts sont limités.</string>
-    <string name="tut2_t">2 · APPUYEZ SUR START</string>
-    <string name="tut2_b">Le grand bouton START lance l\'écoute. Elle fonctionne en arrière-plan, même écran verrouillé.\n\nLa notification propose Pause, Rétablir la musique et Arrêter — aussi sur l\'écran verrouillé. Le point vert dans le coin indique que le micro fonctionne.</string>
-    <string name="tut3_t">3 · QUE DOIT-IL SE PASSER</string>
-    <string name="tut3_b">Dans la carte « Quand un son est détecté », choisissez la réaction :\n\n• BAISSER — le son baisse puis revient en douceur après la conversation.\n• PAUSE — la lecture s\'arrête et reprend après le silence.\n• STOP — s\'arrête et attend que vous appuyiez sur lecture.\n• ALARME — vibration, signal, écran et (en option) lampe.</string>
-    <string name="tut4_t">4 · SENSIBILITÉ</string>
-    <string name="tut4_b">En mode FACILE, un seul curseur Sensibilité suffit. Le calibrage adaptatif ajuste seul le seuil au bruit de fond.\n\nL\'icône viseur du moniteur calibre le fond immédiatement. Vous pouvez aussi toucher la barre du moniteur pour y placer le seuil.</string>
-    <string name="tut5_t">5 · PROFILS ET PLUS</string>
-    <string name="tut5_b">TRAVAIL, MAISON et CALME gardent leurs propres réglages — changement d\'un geste. Vous pouvez ajouter vos profils.\n\nLa minuterie de sommeil arrête tout quand vous vous endormez. Toutes les options sont dans RÉGLAGES → PRO. Ce tutoriel se rouvre dans l\'onglet INFO.</string>
     <string name="tut_sc_title">SCÉNARIOS</string>
     <string name="tut_sc_hint">Touchez UTILISER : l\'appli règle le mode, le profil et la réaction. Puis appuyez sur START.</string>
     <string name="sc_work_t">TRAVAIL / BUREAU</string>
@@ -384,4 +374,24 @@
     <string name="sc_watch_t">VEILLE AVEC ALARME</string>
     <string name="sc_watch_b">Vous vous reposez avec des écouteurs dans une autre pièce — l\'appli amplifie l\'environnement et alerte quand elle entend quelque chose.</string>
     <string name="tut_responsible">Breakdown aide mais ne remplace ni l\'attention ni la surveillance. Ne laissez pas un enfant ou une personne dépendante sous la « surveillance » de l\'appli, et n\'utilisez pas d\'écouteurs là où vous devez entendre (circulation, travail sur machines).</string>
+    <string name="s_show_help">Descriptions dans des bulles</string>
+    <string name="h_show_help">Affiche les icônes « ? » près des options — touchez-en une pour une bulle d\'aide. Désactivez quand vous connaissez l\'appli ; cette icône reste pour pouvoir les réactiver.</string>
+    <string name="co1_t">CHOISISSEZ UN MODE</string>
+    <string name="co1_b">MÉDIAS — quand on vous parle, la musique baisse ou se met en pause.\nENVIRONNEMENT — les écouteurs amplifient les sons autour de vous.</string>
+    <string name="co2_t">START</string>
+    <string name="co2_b">Active et désactive l\'écoute. Fonctionne en arrière-plan, même écran verrouillé. Se contrôle aussi depuis la notification.</string>
+    <string name="co3_t">QUE DOIT-IL SE PASSER</string>
+    <string name="co3_b">BAISSER — baisse puis revient en douceur. PAUSE — s\'arrête et reprend seule. STOP — vous attend. ALARME — vibration, signal, écran, lampe.</string>
+    <string name="co4_t">SENSIBILITÉ</string>
+    <string name="co4_b">Le seul curseur nécessaire. Plus haut = réagit à des voix plus faibles. Le calibrage adaptatif s\'ajuste seul au bruit de fond.</string>
+    <string name="co5_t">CALIBRAGE DU FOND</string>
+    <string name="co5_b">Après le démarrage, touchez ici au calme — l\'appli mesure le fond et règle le seuil. Vous pouvez aussi toucher la barre du moniteur pour y placer le seuil.</string>
+    <string name="co6_t">PROFILS</string>
+    <string name="co6_b">TRAVAIL, MAISON et CALME gardent leurs réglages. Changement d\'un geste ; « + » ajoute le vôtre.</string>
+    <string name="co7_t">MINUTERIE DE SOMMEIL</string>
+    <string name="co7_b">Vous vous endormez en musique ? Choisissez une durée — le son s\'éteint en douceur et l\'écoute s\'arrête.</string>
+    <string name="co8_t">RÉGLAGES</string>
+    <string name="co8_b">Mode FACILE ou PRO, apparence, langue, écran principal, bulles d\'aide. En PRO, tous les filtres et paramètres.</string>
+    <string name="co9_t">INFO</string>
+    <string name="co9_b">Présentation, batterie, historique, autorisations. Rouvrez ce tutoriel ici.</string>
 </resources>

@@ -359,16 +359,6 @@
     <string name="tut_done">LISTO</string>
     <string name="tut_use">USAR</string>
     <string name="tut_applied">Ajustado: %1$s</string>
-    <string name="tut1_t">1 · ELIGE UN MODO</string>
-    <string name="tut1_b">Arriba en la pantalla principal:\n\n• MULTIMEDIA — escuchas música, un pódcast, un vídeo. Cuando alguien te habla, el sonido se silencia o se pausa.\n\n• ENTORNO — tus auriculares se vuelven un amplificador: oyes mejor lo que te rodea y los sonidos fuertes se limitan.</string>
-    <string name="tut2_t">2 · PULSA START</string>
-    <string name="tut2_b">El gran botón START activa la escucha. Funciona en segundo plano, incluso con la pantalla bloqueada.\n\nLa notificación tiene Pausa, Restaurar música y Apagar — también en la pantalla de bloqueo. El punto verde en la esquina indica que el micrófono funciona.</string>
-    <string name="tut3_t">3 · QUÉ DEBE PASAR</string>
-    <string name="tut3_b">En la tarjeta «Al detectar sonido» eliges la reacción:\n\n• BAJAR — el sonido baja y vuelve suavemente tras la conversación.\n• PAUSA — la reproducción se detiene y sigue tras el silencio.\n• STOP — se detiene y espera a que pulses reproducir.\n• ALARMA — vibración, señal, pantalla y (opcional) linterna.</string>
-    <string name="tut4_t">4 · SENSIBILIDAD</string>
-    <string name="tut4_b">En modo FÁCIL basta un control: Sensibilidad. La calibración adaptativa ajusta sola el umbral al ruido de fondo.\n\nEl icono de mira del monitor calibra el fondo al instante. También puedes tocar la barra del monitor para fijar ahí el umbral.</string>
-    <string name="tut5_t">5 · PERFILES Y MÁS</string>
-    <string name="tut5_b">TRABAJO, CASA y CALMA guardan sus propios ajustes — cambias con un toque. Puedes añadir tus perfiles.\n\nEl temporizador de sueño lo detiene todo al dormirte. Todas las opciones están en AJUSTES → PRO. Este tutorial se reabre en la pestaña INFO.</string>
     <string name="tut_sc_title">ESCENARIOS</string>
     <string name="tut_sc_hint">Toca USAR y la app ajusta modo, perfil y reacción. Luego pulsa START.</string>
     <string name="sc_work_t">TRABAJO / OFICINA</string>
@@ -384,4 +374,24 @@
     <string name="sc_watch_t">VIGILANCIA CON ALARMA</string>
     <string name="sc_watch_b">Descansas con auriculares en otra habitación — la app amplifica el entorno y avisa cuando oye algo.</string>
     <string name="tut_responsible">Breakdown ayuda, pero no sustituye la atención ni el cuidado. No dejes a un niño ni a una persona dependiente bajo la «vigilancia» de la app, y no uses auriculares donde debas oír el entorno (tráfico, trabajo con máquinas).</string>
+    <string name="s_show_help">Descripciones en burbujas</string>
+    <string name="h_show_help">Muestra los iconos «?» junto a las opciones — tócalos para ver una burbuja con la descripción. Desactívalo cuando conozcas la app; este icono se queda para poder volver a activarlos.</string>
+    <string name="co1_t">ELIGE UN MODO</string>
+    <string name="co1_b">MULTIMEDIA — cuando alguien habla, la música baja o se pausa.\nENTORNO — los auriculares amplifican los sonidos a tu alrededor.</string>
+    <string name="co2_t">START</string>
+    <string name="co2_b">Activa y desactiva la escucha. Funciona en segundo plano, incluso con la pantalla bloqueada. También se controla desde la notificación.</string>
+    <string name="co3_t">QUÉ DEBE PASAR</string>
+    <string name="co3_b">BAJAR — baja y vuelve suavemente. PAUSA — se detiene y sigue sola. STOP — te espera. ALARMA — vibración, señal, pantalla, linterna.</string>
+    <string name="co4_t">SENSIBILIDAD</string>
+    <string name="co4_b">El único control que necesitas. Más alto = reacciona a voces más bajas. La calibración adaptativa se ajusta sola al ruido de fondo.</string>
+    <string name="co5_t">CALIBRAR EL FONDO</string>
+    <string name="co5_b">Tras iniciar, toca aquí en silencio — la app mide el fondo y fija el umbral. También puedes tocar la barra del monitor para fijar ahí el umbral.</string>
+    <string name="co6_t">PERFILES</string>
+    <string name="co6_b">TRABAJO, CASA y CALMA guardan sus ajustes. Cambias con un toque; «+» añade uno propio.</string>
+    <string name="co7_t">TEMPORIZADOR DE SUEÑO</string>
+    <string name="co7_b">¿Te duermes con música? Elige un tiempo — el sonido se apaga suavemente y la escucha se desactiva.</string>
+    <string name="co8_t">AJUSTES</string>
+    <string name="co8_b">Modo FÁCIL o PRO, aspecto, idioma, pantalla principal, burbujas de ayuda. En PRO, todos los filtros y parámetros.</string>
+    <string name="co9_t">INFO</string>
+    <string name="co9_b">Descripción, batería, historial, permisos. Aquí vuelves a abrir este tutorial.</string>
 </resources>

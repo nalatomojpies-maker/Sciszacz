@@ -256,8 +256,10 @@ public class MainActivity extends Activity {
         boolean pro = prefs.getBoolean(Prefs.UI_PRO, false);
         boolean ambient = prefs.getInt(Prefs.APP_MODE, 0) == 1;
         detectDeps.clear();
-        page.addView(buildAppModeRow(ambient), lp(-1, -2, 0, 12, 0, 0));
-        page.addView(buildProfileRow(), lp(-1, -2, 0, 10, 0, 0));
+        coachAppMode = buildAppModeRow(ambient);
+        page.addView(coachAppMode, lp(-1, -2, 0, 12, 0, 0));
+        coachProfiles = buildProfileRow();
+        page.addView(coachProfiles, lp(-1, -2, 0, 10, 0, 0));
 
         // STAN — nad przyciskiem, jedna linia o stałej wysokości
         statusText = label("", 11, Theme.TEXT_DIM);
@@ -316,6 +318,7 @@ public class MainActivity extends Activity {
         if (ambient) buildAmbientCard(page, pro);
 
         LinearLayout sleepCard = card(page, t(R.string.card_sleep), t(R.string.h_sleep));
+        coachSleep = sleepCard;
         sleepCard.setPadding(dp(16), dp(12), dp(16), dp(12));
         sleepSeg = hbox();
         sleepSeg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
@@ -349,6 +352,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams calLp = new LinearLayout.LayoutParams(dp(28), dp(24));
         calLp.gravity = Gravity.CENTER_VERTICAL;
         monHead.addView(cal, monHead.getChildCount() - 1, calLp);
+        coachCal = cal;
         meter = new LevelMeter(this);
         meter.setClickable(true);
         meter.setOnTouchListener((v, e) -> {
@@ -374,7 +378,7 @@ public class MainActivity extends Activity {
         LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), null);
         setCard = set;
         monCard = mon;
-        detectDeps.add(addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 5, true,
+        detectDeps.add(coachSens = addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 5, true,
                 v -> Math.round((300 - v) * 100f / 270f) + "%"));
         detectDeps.add((View) addProfileSwitch(set, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE).getParent());
         if (pro) detectDeps.add(addSlider(set, R.string.s_reaction, R.string.h_reaction,
@@ -899,6 +903,29 @@ public class MainActivity extends Activity {
             lseg.addView(b, new LinearLayout.LayoutParams(0, dp(34), 1));
         }
         lvl.addView(lseg, lp(-1, -2, 0, 10, 0, 0));
+        forceHelp = true;
+        Switch helpSw = makeSwitch(lvl, R.string.s_show_help, R.string.h_show_help);
+        forceHelp = false;
+        // ikona „?” przy tej opcji zawsze widoczna — żeby było wiadomo, gdzie dymki włączyć z powrotem
+        helpSw.setChecked(prefs.getBoolean(Prefs.SHOW_HELP, true));
+        helpSw.setOnCheckedChangeListener((b, c) -> {
+            prefs.edit().putBoolean(Prefs.SHOW_HELP, c).apply();
+            rebuildProfileViews();
+            buildInfoTab();
+        });
+
+        // ---- ŁATWY: kalibracja tła (w PRO jest w karcie wykrywania)
+        if (!pro) {
+            LinearLayout ec = card(page, t(R.string.card_detect, prof), null);
+            addProfileSwitch(ec, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
+            TextView ecal = button(t(R.string.btn_calibrate), R.drawable.ic_target, false);
+            ecal.setOnClickListener(v -> {
+                if (!ListenService.running) { toast(t(R.string.toast_start_first)); return; }
+                ListenService.recalibrate = true;
+                toast(t(R.string.toast_calibrating));
+            });
+            ec.addView(withHelp(ecal, t(R.string.h_calibrate)), lp(-1, -2, 0, 14, 0, 0));
+        }
 
         // ---- widok ekranu głównego
         LinearLayout view = card(page, t(R.string.card_view), null);
@@ -1510,105 +1537,188 @@ public class MainActivity extends Activity {
     // ================================================================ samouczek
 
     private View tutorial;
-    private static final int[][] TUT_STEPS = {
-            // ikona, tytuł, tekst
-            {R.drawable.ic_mode_media, R.string.tut1_t, R.string.tut1_b},
-            {R.drawable.ic_power, R.string.tut2_t, R.string.tut2_b},
-            {R.drawable.ic_sc_alarm, R.string.tut3_t, R.string.tut3_b},
-            {R.drawable.ic_target, R.string.tut4_t, R.string.tut4_b},
-            {R.drawable.ic_save, R.string.tut5_t, R.string.tut5_b},
-    };
+    private View coachAppMode, coachProfiles, coachSleep, coachCal, coachSens;
 
-    /** Krótki samouczek trybu ŁATWEGO: kilka kroków + strona scenariuszy z przyciskami „UŻYJ”. */
+    /** Samouczek: przyciemniony ekran, podświetlony element i dymek ze strzałką. */
     private void showTutorial(int step) {
-        if (tutorial != null) frame.removeView(tutorial);
-        int total = TUT_STEPS.length + 1;
-        boolean last = step >= TUT_STEPS.length;
+        startCoach(0);
+    }
 
+    private void startCoach(int step) {
+        if (tutorial != null) frame.removeView(tutorial);
+        tutorial = null;
+        Object[][] steps = {
+                {0, coachAppMode, R.string.co1_t, R.string.co1_b},
+                {0, power, R.string.co2_t, R.string.co2_b},
+                {0, modeCard, R.string.co3_t, R.string.co3_b},
+                {0, coachSens, R.string.co4_t, R.string.co4_b},
+                {0, coachCal, R.string.co5_t, R.string.co5_b},
+                {0, coachProfiles, R.string.co6_t, R.string.co6_b},
+                {0, coachSleep, R.string.co7_t, R.string.co7_b},
+                {-1, tabButtons[1], R.string.co8_t, R.string.co8_b},
+                {-1, tabButtons[2], R.string.co9_t, R.string.co9_b},
+        };
+        if (step >= steps.length) { showScenarios(); return; }
+        Object[] st = steps[step];
+        selectTab(0);
+        View target = (View) st[1];
+        if (target == null || !target.isShown()) { startCoach(step + 1); return; }
+        if ((int) st[0] == 0) {
+            // przewiń tak, by element był w górnej części ekranu
+            int[] a2 = new int[2], s2 = new int[2];
+            target.getLocationInWindow(a2);
+            scroll.getLocationInWindow(s2);
+            int y = scroll.getScrollY() + a2[1] - s2[1] - scroll.getHeight() / 4;
+            scroll.scrollTo(0, Math.max(0, y));
+        }
+        Coach c = new Coach(target, t((int) st[2]), t((int) st[3]), step, steps.length);
+        tutorial = c;
+        frame.addView(c, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private class Coach extends FrameLayout {
+        final View target;
+        final android.graphics.RectF hole = new android.graphics.RectF();
+        final android.graphics.Paint dim = new android.graphics.Paint(), ring = new android.graphics.Paint(),
+                arrow = new android.graphics.Paint();
+        final LinearLayout bubble;
+        final int step, total;
+
+        Coach(View target, String title, String text, int step, int total) {
+            super(MainActivity.this);
+            this.target = target;
+            this.step = step;
+            this.total = total;
+            setWillNotDraw(false);
+            setClickable(true);
+            setOnClickListener(v -> startCoach(step + 1));
+            ring.setStyle(android.graphics.Paint.Style.STROKE);
+            ring.setStrokeWidth(dp(2.5f));
+            ring.setColor(Theme.ACCENT_HOT);
+            ring.setAntiAlias(true);
+            arrow.setColor(Theme.ACCENT);
+            arrow.setAntiAlias(true);
+
+            bubble = vbox();
+            bubble.setPadding(dp(16), dp(12), dp(16), dp(12));
+            bubble.setBackground(new Plate(density, Theme.CARD_TOP, Theme.CARD, Theme.ACCENT, Theme.ACCENT_HOT, 10));
+            bubble.setClickable(true);
+            LinearLayout top = hbox();
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            TextView tt = label(title, 14, Theme.TEXT);
+            tt.setTypeface(condensed);
+            tt.setLetterSpacing(0.12f);
+            top.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
+            TextView cnt = label((step + 1) + "/" + total, 10, Theme.TEXT_FAINT);
+            cnt.setTypeface(condensed);
+            top.addView(cnt);
+            bubble.addView(top);
+            TextView tb = label(text, 12, Theme.TEXT_DIM);
+            tb.setLineSpacing(0, 1.18f);
+            tb.setPadding(0, dp(6), 0, 0);
+            bubble.addView(tb);
+            LinearLayout nav = hbox();
+            nav.setGravity(Gravity.CENTER_VERTICAL);
+            TextView skip = label(t(R.string.tut_skip), 11, Theme.TEXT_FAINT);
+            skip.setTypeface(condensed);
+            skip.setLetterSpacing(0.15f);
+            skip.setPadding(0, dp(8), dp(12), dp(8));
+            skip.setOnClickListener(v -> closeTutorial());
+            nav.addView(skip, new LinearLayout.LayoutParams(0, -2, 1));
+            if (step > 0) {
+                TextView back = label(t(R.string.tut_back), 11, Theme.TEXT_DIM);
+                back.setTypeface(condensed);
+                back.setLetterSpacing(0.15f);
+                back.setPadding(dp(12), dp(8), dp(12), dp(8));
+                back.setOnClickListener(v -> startCoach(step - 1));
+                nav.addView(back);
+            }
+            TextView next = label(t(R.string.tut_next), 12, Theme.SEL_TEXT);
+            next.setTypeface(condensed);
+            next.setLetterSpacing(0.15f);
+            next.setPadding(dp(16), dp(8), dp(16), dp(8));
+            next.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            next.setOnClickListener(v -> startCoach(step + 1));
+            nav.addView(next);
+            bubble.addView(nav, lp(-1, -2, 0, 8, 0, 0));
+            FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-1, -2);
+            bl.leftMargin = bl.rightMargin = dp(16);
+            addView(bubble, bl);
+            bubble.setVisibility(INVISIBLE);
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t2, int r, int b) {
+            super.onLayout(changed, l, t2, r, b);
+            int[] me = new int[2], tg = new int[2];
+            getLocationInWindow(me);
+            target.getLocationInWindow(tg);
+            float pad = dp(6);
+            hole.set(tg[0] - me[0] - pad, tg[1] - me[1] - pad,
+                    tg[0] - me[0] + target.getWidth() + pad, tg[1] - me[1] + target.getHeight() + pad);
+            float gap = dp(16);
+            float bh = bubble.getHeight();
+            boolean below = hole.bottom + gap + bh < getHeight() - dp(16) || hole.centerY() < getHeight() / 2f;
+            float y = below ? hole.bottom + gap : hole.top - gap - bh;
+            bubble.setY(Math.max(dp(12), Math.min(y, getHeight() - bh - dp(12))));
+            bubble.setVisibility(VISIBLE);
+            invalidate();
+        }
+
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float r = dp(10);
+            android.graphics.Path p = new android.graphics.Path();
+            p.setFillType(android.graphics.Path.FillType.EVEN_ODD);
+            p.addRect(0, 0, getWidth(), getHeight(), android.graphics.Path.Direction.CW);
+            p.addRoundRect(hole, r, r, android.graphics.Path.Direction.CW);
+            dim.setColor(0xD0000000);
+            c.drawPath(p, dim);
+            c.drawRoundRect(hole, r, r, ring);
+            // strzałka od dymka do elementu
+            float by = bubble.getY();
+            boolean below = by > hole.centerY();
+            float cx = Math.max(dp(36), Math.min(hole.centerX(), getWidth() - dp(36)));
+            android.graphics.Path a = new android.graphics.Path();
+            if (below) {
+                a.moveTo(cx, hole.bottom + dp(3));
+                a.lineTo(cx - dp(11), by + 1);
+                a.lineTo(cx + dp(11), by + 1);
+            } else {
+                float bb = by + bubble.getHeight();
+                a.moveTo(cx, hole.top - dp(3));
+                a.lineTo(cx - dp(11), bb - 1);
+                a.lineTo(cx + dp(11), bb - 1);
+            }
+            a.close();
+            c.drawPath(a, arrow);
+        }
+    }
+
+    /** Strona scenariuszy na końcu samouczka. */
+    private void showScenarios() {
+        if (tutorial != null) frame.removeView(tutorial);
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(Theme.BG);
         sv.setClickable(true);
-        sv.setFillViewport(true);
         LinearLayout c = vbox();
         c.setPadding(dp(20), dp(22), dp(20), dp(24));
         sv.addView(c);
-
-        // nagłówek + postęp
-        LinearLayout top = hbox();
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView h = label(t(R.string.tut_title), 13, Theme.ACCENT_HOT);
-        h.setTypeface(condensed);
-        h.setLetterSpacing(0.25f);
-        top.addView(h, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView skip = label(t(R.string.tut_skip), 11, Theme.TEXT_FAINT);
-        skip.setTypeface(condensed);
-        skip.setLetterSpacing(0.15f);
-        skip.setPadding(dp(10), dp(6), 0, dp(6));
-        skip.setOnClickListener(v -> closeTutorial());
-        top.addView(skip);
-        c.addView(top);
-        LinearLayout dots = hbox();
-        for (int i = 0; i < total; i++) {
-            View d = new View(this);
-            d.setBackground(new Plate(density, i <= step ? Theme.ACCENT : Theme.CTRL,
-                    i <= step ? Theme.ACCENT_HOT : Theme.CTRL, 0, 0, 1));
-            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(0, dp(4), 1);
-            dl.setMarginEnd(i < total - 1 ? dp(4) : 0);
-            dots.addView(d, dl);
-        }
-        c.addView(dots, lp(-1, -2, 0, 10, 0, 18));
-
-        if (!last) {
-            int[] st = TUT_STEPS[step];
-            LinearLayout card = vbox();
-            card.setGravity(Gravity.CENTER_HORIZONTAL);
-            card.setPadding(dp(20), dp(26), dp(20), dp(22));
-            card.setBackground(new Plate(density, Theme.CARD_TOP, Theme.CARD, Theme.CARD_STROKE, Theme.ACCENT, 14));
-            ImageView ic = new ImageView(this);
-            Drawable d = getDrawable(st[0]);
-            if (d != null) { d = d.mutate(); d.setTint(Theme.ACCENT_HOT); }
-            ic.setImageDrawable(d);
-            card.addView(ic, new LinearLayout.LayoutParams(dp(52), dp(52)));
-            TextView tt = label(t(st[1]), 17, Theme.TEXT);
-            tt.setTypeface(condensed);
-            tt.setLetterSpacing(0.15f);
-            tt.setGravity(Gravity.CENTER);
-            card.addView(tt, lp(-1, -2, 0, 14, 0, 0));
-            TextView tb = label(t(st[2]), 13, Theme.TEXT_DIM);
-            tb.setLineSpacing(0, 1.25f);
-            tb.setPadding(0, dp(12), 0, 0);
-            card.addView(tb, new LinearLayout.LayoutParams(-1, -2));
-            c.addView(card, new LinearLayout.LayoutParams(-1, -2));
-        } else {
-            TextView tt = label(t(R.string.tut_sc_title), 17, Theme.TEXT);
-            tt.setTypeface(condensed);
-            tt.setLetterSpacing(0.15f);
-            c.addView(tt);
-            c.addView(hint(t(R.string.tut_sc_hint)), lp(-1, -2, 0, 4, 0, 6));
-            addScenario(c, R.drawable.ic_sc_work, R.string.sc_work_t, R.string.sc_work_b, 0, Prefs.PROFILE_WORK, 0, false);
-            addScenario(c, R.drawable.ic_sc_home, R.string.sc_home_t, R.string.sc_home_b, 0, Prefs.PROFILE_HOME, 1, false);
-            addScenario(c, R.drawable.ic_sc_calm, R.string.sc_calm_t, R.string.sc_calm_b, 0, Prefs.PROFILE_CALM, 2, false);
-            addScenario(c, R.drawable.ic_sc_alarm, R.string.sc_alarm_t, R.string.sc_alarm_b, 0, Prefs.PROFILE_HOME, 3, false);
-            addScenario(c, R.drawable.ic_mode_ambient, R.string.sc_amb_t, R.string.sc_amb_b, 1, -1, -1, false);
-            addScenario(c, R.drawable.ic_sc_watch, R.string.sc_watch_t, R.string.sc_watch_b, 1, Prefs.PROFILE_HOME, -1, true);
-            TextView warn = label(t(R.string.tut_responsible), 11, Theme.ACCENT_HOT);
-            warn.setLineSpacing(0, 1.15f);
-            c.addView(warn, lp(-1, -2, 0, 12, 0, 0));
-        }
-
-        View spacer = new View(this);
-        c.addView(spacer, new LinearLayout.LayoutParams(-1, 0, 1));
-        LinearLayout nav = hbox();
-        if (step > 0) {
-            TextView back = button(t(R.string.tut_back), 0, false);
-            back.setOnClickListener(v -> showTutorial(step - 1));
-            nav.addView(back, weighted(0, 5));
-        }
-        TextView next = button(t(last ? R.string.tut_done : R.string.tut_next), 0, true);
-        next.setOnClickListener(v -> { if (last) closeTutorial(); else showTutorial(step + 1); });
-        nav.addView(next, weighted(step > 0 ? 5 : 0, 0));
-        c.addView(nav, lp(-1, -2, 0, 20, 0, 0));
-
+        TextView tt = label(t(R.string.tut_sc_title), 17, Theme.TEXT);
+        tt.setTypeface(condensed);
+        tt.setLetterSpacing(0.15f);
+        c.addView(tt);
+        c.addView(hint(t(R.string.tut_sc_hint)), lp(-1, -2, 0, 4, 0, 6));
+        addScenario(c, R.drawable.ic_sc_work, R.string.sc_work_t, R.string.sc_work_b, 0, Prefs.PROFILE_WORK, 0, false);
+        addScenario(c, R.drawable.ic_sc_home, R.string.sc_home_t, R.string.sc_home_b, 0, Prefs.PROFILE_HOME, 1, false);
+        addScenario(c, R.drawable.ic_sc_calm, R.string.sc_calm_t, R.string.sc_calm_b, 0, Prefs.PROFILE_CALM, 2, false);
+        addScenario(c, R.drawable.ic_sc_alarm, R.string.sc_alarm_t, R.string.sc_alarm_b, 0, Prefs.PROFILE_HOME, 3, false);
+        addScenario(c, R.drawable.ic_mode_ambient, R.string.sc_amb_t, R.string.sc_amb_b, 1, -1, -1, false);
+        addScenario(c, R.drawable.ic_sc_watch, R.string.sc_watch_t, R.string.sc_watch_b, 1, Prefs.PROFILE_HOME, -1, true);
+        TextView warn = label(t(R.string.tut_responsible), 11, Theme.ACCENT_HOT);
+        warn.setLineSpacing(0, 1.15f);
+        c.addView(warn, lp(-1, -2, 0, 12, 0, 0));
+        TextView done = button(t(R.string.tut_done), 0, true);
+        done.setOnClickListener(v -> closeTutorial());
+        c.addView(done, lp(-1, -2, 0, 20, 0, 0));
         tutorial = sv;
         frame.addView(sv, new FrameLayout.LayoutParams(-1, -1));
     }
@@ -1722,8 +1832,11 @@ public class MainActivity extends Activity {
     // ================================================================ dymki pomocy
 
     /** Okrągły znak „?” — po stuknięciu pokazuje dymek z opisem. */
+    private boolean forceHelp;
+
     private TextView helpIcon(String text) {
         TextView q = label("?", 11, Theme.ACCENT_HOT);
+        if (!forceHelp && prefs != null && !prefs.getBoolean(Prefs.SHOW_HELP, true)) q.setVisibility(View.GONE);
         q.setTypeface(Typeface.DEFAULT_BOLD);
         q.setGravity(Gravity.CENTER);
         GradientDrawable ring = new GradientDrawable();

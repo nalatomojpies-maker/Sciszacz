@@ -16,10 +16,10 @@ adb shell am start -W -n pl.sciszacz/.MainActivity
 shot 01_onboarding 5
 swipe_up; shot 02_onboarding_more
 swipe_up; swipe_up; shot 03_onboarding_end
-python3 ci/tap.py "LET'S GO" ; shot 03t1_tutorial 2
-for i in 2 3 4 5; do python3 ci/tap.py "^NEXT$" ; shot 03t${i}_tutorial 1; done
-python3 ci/tap.py "^NEXT$" ; shot 03t6_scenarios 1
-swipe_up; shot 03t7_scenarios_2
+python3 ci/tap.py "LET'S GO" ; shot 03c1_coach 2
+for i in 2 3 4 5 6 7 8 9; do python3 ci/tap.py "^NEXT$" ; shot 03c${i}_coach 1; done
+python3 ci/tap.py "^NEXT$" ; shot 03s1_scenarios 1
+swipe_up; shot 03s2_scenarios
 python3 ci/tap.py "^DONE$" ; shot 04_main 3
 swipe_up; shot 05_main_settings
 swipe_up; shot 06_main_settings_end
