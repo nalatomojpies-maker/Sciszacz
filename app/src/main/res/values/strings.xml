@@ -39,7 +39,7 @@
     <string name="meter_legend">grey line = background, red = trigger threshold</string>
     <string name="readout">level %1$.1f  bg %2$.1f  thr %3$.1f dB  voice %4$.2f</string>
     <string name="noise_rejected">✕ noise filtered out</string>
-    <string name="card_settings">SETTINGS · %1$s</string>
+    <string name="card_settings">SENSITIVITY · %1$s</string>
     <string name="s_sensitivity">Sensitivity</string>
     <string name="h_sensitivity">How easily a sound counts as a voice. Higher = reacts to quieter speech but more false alarms. Lower = only clear, loud speech. With adaptive calibration on it sets the margin above the current background. In SURROUNDINGS mode it only matters with the alarm on. Fine tuning: +/− change it by 0.1 dB (hold to change faster), and tapping the value lets you type a number.</string>
     <string name="s_reaction">Reaction time</string>
@@ -48,7 +48,7 @@
     <string name="mode_duck">LOWER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">LOWER — audio gets quieter and smoothly comes back after the conversation.\nPAUSE — the track stops and resumes by itself after silence.\nSTOP — the track stops; you press play yourself.\nALARM — playback stops and the alarm keeps going (vibration, tone, ringtone, full-screen alert, flashlight — chosen in the Alarm options card) until you dismiss it.</string>
+    <string name="h_mode">LOWER — playback fades and smoothly returns after the talk.\nPAUSE — playback stops and resumes after silence.\nSTOP — playback stops; you press play yourself.\nThe chosen option\'s settings appear below it.</string>
     <string name="s_duck_to">Lower to</string>
     <string name="h_duck_to" formatted="false">What percentage of the current volume to lower the audio to. 0% = complete silence.</string>
     <string name="val_silence">silence</string>
@@ -369,11 +369,11 @@
     <string name="sc_calm_t">STUDY / CALM</string>
     <string name="sc_calm_b">Focus with music. Reacts only to clear, close speech and ignores small sounds.</string>
     <string name="sc_alarm_t">ALARM</string>
-    <string name="sc_alarm_b">Gaming or listening loud, but you can\'t miss the doorbell, a call or a knock — vibration, tone, screen, flashlight.</string>
+    <string name="sc_alarm_b">You can\'t miss the doorbell, a call or a knock — surroundings in your headphones, and on sound: vibration, tone and (optionally) speaker, flashlight, alert.</string>
     <string name="sc_amb_t">HEAR SURROUNDINGS BETTER</string>
-    <string name="sc_amb_b">Conversation, a walk, housework — sounds around you amplified in your headphones, loud ones capped.</string>
+    <string name="sc_amb_b">Conversation, a walk, housework — sounds around you amplified, loud ones capped, background hiss reduced.</string>
     <string name="sc_watch_t">STANDBY WITH ALARM</string>
-    <string name="sc_watch_b">Resting with headphones in another room — the app amplifies your surroundings and alerts you when it hears something.</string>
+    <string name="sc_watch_b">Resting with headphones — your surroundings are amplified, and when something happens you briefly hear it even more clearly.</string>
     <string name="tut_responsible">Breakdown helps but doesn\'t replace attention or care. Don\'t leave a child or a person who needs care under the app\'s “supervision”, and don\'t use headphones where you must hear your surroundings (traffic, working with machinery).</string>
     <string name="s_show_help">Feature descriptions in bubbles</string>
     <string name="h_show_help">Shows “?” icons next to options — tap one for a description bubble. Turn off once you know the app; this one icon stays so you can turn them back on.</string>
@@ -382,7 +382,7 @@
     <string name="co2_t">START</string>
     <string name="co2_b">Turns listening on and off. Runs in the background, even with the screen locked. Also controlled from the notification.</string>
     <string name="co3_t">WHAT SHOULD HAPPEN</string>
-    <string name="co3_b">LOWER — fades and smoothly returns. PAUSE — stops and resumes by itself. STOP — waits for you. ALARM — vibration, tone, screen, flashlight.</string>
+    <string name="co3_b">MEDIA: LOWER, PAUSE or STOP.\nSURROUNDINGS: NOTHING, BOOST or ALARM.\nThe chosen option\'s settings appear right below.</string>
     <string name="co4_t">SENSITIVITY</string>
     <string name="co4_b">The only slider you need. Higher = reacts to quieter voices. Adaptive calibration adjusts to background noise by itself.</string>
     <string name="co5_t">BACKGROUND CALIBRATION</string>
@@ -401,7 +401,7 @@
     <string name="h_alarm_vibrate">The phone vibrates every few seconds until you dismiss the alarm.</string>
     <string name="s_alarm_beep">Tone in headphones</string>
     <string name="h_alarm_beep">Short beeps in the headphones every few seconds. Works when headphones are connected.</string>
-    <string name="s_alarm_ring">Alarm ringtone</string>
+    <string name="s_alarm_ring">Speaker (alarm ringtone)</string>
     <string name="h_alarm_ring">Plays the phone\'s default alarm sound (alarm volume) in a loop until you dismiss it. May also be heard from the speaker — mind those around you.</string>
     <string name="s_alarm_fullscreen">Full-screen alert</string>
     <string name="h_alarm_fullscreen">When a sound is detected, shows a big “SOUND DETECTED” screen — also on the lock screen — with a button to dismiss the alarm. Android 14+ may ask for a separate permission.</string>
@@ -422,4 +422,17 @@
     <string name="h_amb_lowlat">Echo comes from delay: you hear a sound directly and a moment later from the microphone. In this mode the microphone and playback run at 48 kHz in 5 ms chunks, and any backlog is skipped. Uses a bit more battery. Best with wired headphones — Bluetooth alone adds 150–300 ms.</string>
     <string name="amb_latency">monitoring delay ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth: high delay — wired headphones give less echo</string>
+    <string name="h_mode_ambient">Your surroundings are amplified all the time. Here you choose what else happens when the app hears a voice or a loud sound:\nNOTHING — steady amplification only.\nBOOST — briefly makes your surroundings even louder.\nALARM — vibration, tone, speaker, flashlight, full-screen alert — until you dismiss it.\nThe chosen option\'s settings appear below it.</string>
+    <string name="react_nothing">NOTHING</string>
+    <string name="react_boost">BOOST</string>
+    <string name="react_alarm">ALARM</string>
+    <string name="react_nothing_hint">Steady ambient amplification only — no extra reaction. Sensitivity is greyed out because detection doesn\'t trigger anything.</string>
+    <string name="react_stop_hint">Playback stops and waits — resume it with the PLAY button or in your player.</string>
+    <string name="s_amb_boost">Extra boost</string>
+    <string name="h_amb_boost">How much louder your surroundings get when a voice or loud sound is heard. The limiter still protects your hearing.</string>
+    <string name="s_amb_hold">Hold after silence</string>
+    <string name="h_amb_hold">How long after the last sound the extra boost stays before smoothly returning to normal.</string>
+    <string name="status_boost">Sound detected — boosting</string>
+    <string name="h_card_detect">How easily a sound counts as a voice. Applies to the reaction chosen above.</string>
+    <string name="h_card_reaction">Reaction settings for MEDIA mode. Alarm and boost options are on the main screen in SURROUNDINGS mode.</string>
 </resources>

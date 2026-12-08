@@ -38,7 +38,7 @@
     <string name="meter_legend">graue Linie = Hintergrund, rot = Schwelle</string>
     <string name="readout">Pegel %1$.1f  Hgr. %2$.1f  Schw. %3$.1f dB  Stimme %4$.2f</string>
     <string name="noise_rejected">✕ Geräusch herausgefiltert</string>
-    <string name="card_settings">EINSTELLUNGEN · %1$s</string>
+    <string name="card_settings">EMPFINDLICHKEIT · %1$s</string>
     <string name="s_sensitivity">Empfindlichkeit</string>
     <string name="h_sensitivity">Wie leicht ein Geräusch als Stimme gilt. Höher = reagiert auf leisere Sprache, aber mehr Fehlalarme. Niedriger = nur deutliche, laute Sprache. Mit adaptiver Kalibrierung legt sie den Abstand über dem aktuellen Hintergrund fest. Im Modus UMGEBUNG nur mit eingeschaltetem Alarm wirksam. Feineinstellung: +/− ändern um 0,1 dB (gedrückt halten für schneller), Tippen auf den Wert erlaubt die Eingabe einer Zahl.</string>
     <string name="s_reaction">Reaktionszeit</string>
@@ -47,7 +47,7 @@
     <string name="mode_duck">LEISER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOPP</string>
-    <string name="h_mode">LEISER — die Wiedergabe wird leiser und kommt nach dem Gespräch sanft zurück.\nPAUSE — der Titel stoppt und läuft nach der Stille von selbst weiter.\nSTOPP — der Titel stoppt; du drückst selbst auf Wiedergabe.\nALARM — die Wiedergabe stoppt und der Alarm läuft (Vibration, Ton, Klingelton, Vollbild-Hinweis, Taschenlampe — Auswahl in der Karte Alarmoptionen), bis du ihn ausschaltest.</string>
+    <string name="h_mode">LEISER — die Wiedergabe wird leise und kehrt nach dem Gespräch sanft zurück.\nPAUSE — die Wiedergabe stoppt und läuft nach Stille weiter.\nSTOP — die Wiedergabe stoppt; Play drückst du selbst.\nDie Einstellungen der gewählten Option erscheinen darunter.</string>
     <string name="s_duck_to">Leiser auf</string>
     <string name="h_duck_to" formatted="false">Auf wie viel Prozent der aktuellen Lautstärke die Wiedergabe abgesenkt wird. 0% = völlige Stille.</string>
     <string name="val_silence">Stille</string>
@@ -368,11 +368,11 @@
     <string name="sc_calm_t">LERNEN / RUHE</string>
     <string name="sc_calm_b">Konzentration mit Musik. Reagiert nur auf deutliche, nahe Sprache und ignoriert kleine Geräusche.</string>
     <string name="sc_alarm_t">ALARM</string>
-    <string name="sc_alarm_b">Du spielst oder hörst laut, darfst aber Klingel, Rufen oder Klopfen nicht verpassen — Vibration, Ton, Bildschirm, Taschenlampe.</string>
+    <string name="sc_alarm_b">Klingel, Rufen oder Klopfen darfst du nicht verpassen — Umgebung in den Kopfhörern, bei Geräusch Vibration, Ton und (optional) Lautsprecher, Taschenlampe, Hinweis.</string>
     <string name="sc_amb_t">UMGEBUNG BESSER HÖREN</string>
-    <string name="sc_amb_b">Gespräch, Spaziergang, Hausarbeit — Geräusche ringsum verstärkt in den Kopfhörern, laute begrenzt.</string>
+    <string name="sc_amb_b">Gespräch, Spaziergang, Hausarbeit — Geräusche ringsum verstärkt, laute begrenzt, Hintergrundrauschen reduziert.</string>
     <string name="sc_watch_t">BEREITSCHAFT MIT ALARM</string>
-    <string name="sc_watch_b">Du ruhst mit Kopfhörern in einem anderen Raum — die App verstärkt die Umgebung und alarmiert, wenn sie etwas hört.</string>
+    <string name="sc_watch_b">Du ruhst mit Kopfhörern — die Umgebung wird verstärkt, und wenn etwas passiert, hörst du es kurz noch deutlicher.</string>
     <string name="tut_responsible">Breakdown hilft, ersetzt aber weder Aufmerksamkeit noch Betreuung. Lass kein Kind und keine pflegebedürftige Person unter der „Aufsicht“ der App, und nutze keine Kopfhörer, wo du die Umgebung hören musst (Straßenverkehr, Arbeit an Maschinen).</string>
     <string name="s_show_help">Funktionsbeschreibungen in Blasen</string>
     <string name="h_show_help">Zeigt „?“-Symbole neben Optionen — antippen für eine Beschreibung. Schalte sie ab, wenn du die App kennst; dieses eine Symbol bleibt, damit du sie wieder einschalten kannst.</string>
@@ -381,7 +381,7 @@
     <string name="co2_t">START</string>
     <string name="co2_b">Schaltet das Zuhören ein und aus. Läuft im Hintergrund, auch bei gesperrtem Bildschirm. Steuerung auch über die Benachrichtigung.</string>
     <string name="co3_t">WAS PASSIEREN SOLL</string>
-    <string name="co3_b">LEISER — wird leise und kehrt sanft zurück. PAUSE — stoppt und läuft selbst weiter. STOP — wartet auf dich. ALARM — Vibration, Ton, Bildschirm, Taschenlampe.</string>
+    <string name="co3_b">MEDIEN: LEISER, PAUSE oder STOP.\nUMGEBUNG: NICHTS, VERSTÄRKEN oder ALARM.\nDie Einstellungen der gewählten Option erscheinen direkt darunter.</string>
     <string name="co4_t">EMPFINDLICHKEIT</string>
     <string name="co4_b">Der einzige Regler, den du brauchst. Höher = reagiert auf leisere Stimmen. Die adaptive Kalibrierung passt sich selbst an den Hintergrundlärm an.</string>
     <string name="co5_t">HINTERGRUND KALIBRIEREN</string>
@@ -400,7 +400,7 @@
     <string name="h_alarm_vibrate">Das Handy vibriert alle paar Sekunden, bis du den Alarm beendest.</string>
     <string name="s_alarm_beep">Ton in den Kopfhörern</string>
     <string name="h_alarm_beep">Kurze Pieptöne in den Kopfhörern alle paar Sekunden. Funktioniert mit verbundenen Kopfhörern.</string>
-    <string name="s_alarm_ring">Alarmklingelton</string>
+    <string name="s_alarm_ring">Lautsprecher (Alarmklingelton)</string>
     <string name="h_alarm_ring">Spielt den Standard-Weckton (Wecker-Lautstärke) in Schleife, bis du den Alarm beendest. Kann auch aus dem Lautsprecher kommen — Rücksicht auf andere.</string>
     <string name="s_alarm_fullscreen">Vollbild-Hinweis</string>
     <string name="h_alarm_fullscreen">Bei erkanntem Geräusch erscheint ein großer Bildschirm „GERÄUSCH ERKANNT“ — auch auf dem Sperrbildschirm — mit Taste zum Beenden. Android 14+ fragt evtl. nach einer eigenen Berechtigung.</string>
@@ -421,4 +421,17 @@
     <string name="h_amb_lowlat">Echo entsteht durch Verzögerung: du hörst den Ton direkt und kurz danach aus dem Mikrofon. In diesem Modus laufen Mikrofon und Wiedergabe mit 48 kHz in 5-ms-Blöcken, Rückstau wird übersprungen. Braucht etwas mehr Akku. Am besten mit kabelgebundenen Kopfhörern — Bluetooth allein fügt 150–300 ms hinzu.</string>
     <string name="amb_latency">Mithör-Verzögerung ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth: hohe Verzögerung — kabelgebundene Kopfhörer geben weniger Echo</string>
+    <string name="h_mode_ambient">Die Umgebung wird ständig verstärkt. Hier wählst du, was zusätzlich passiert, wenn die App eine Stimme oder ein lautes Geräusch hört:\nNICHTS — nur gleichmäßige Verstärkung.\nVERSTÄRKEN — macht die Umgebung kurz noch lauter.\nALARM — Vibration, Ton, Lautsprecher, Taschenlampe, Vollbild-Hinweis — bis du ihn beendest.\nDie Einstellungen der gewählten Option erscheinen darunter.</string>
+    <string name="react_nothing">NICHTS</string>
+    <string name="react_boost">VERSTÄRKEN</string>
+    <string name="react_alarm">ALARM</string>
+    <string name="react_nothing_hint">Nur gleichmäßige Umgebungsverstärkung — keine zusätzliche Reaktion. Die Empfindlichkeit ist ausgegraut, da die Erkennung nichts auslöst.</string>
+    <string name="react_stop_hint">Die Wiedergabe stoppt und wartet — fortsetzen mit PLAY oder im Player.</string>
+    <string name="s_amb_boost">Zusätzliche Verstärkung</string>
+    <string name="h_amb_boost">Um wie viel lauter die Umgebung wird, wenn eine Stimme oder ein lautes Geräusch erkannt wird. Der Begrenzer schützt weiterhin das Gehör.</string>
+    <string name="s_amb_hold">Nach Stille halten</string>
+    <string name="h_amb_hold">Wie lange nach dem letzten Geräusch die zusätzliche Verstärkung bleibt, bevor sie sanft zurückgeht.</string>
+    <string name="status_boost">Geräusch erkannt — verstärke</string>
+    <string name="h_card_detect">Wie leicht ein Geräusch als Stimme gilt. Gilt für die oben gewählte Reaktion.</string>
+    <string name="h_card_reaction">Reaktionseinstellungen für den Modus MEDIEN. Alarm- und Verstärkungsoptionen findest du auf dem Hauptbildschirm im Modus UMGEBUNG.</string>
 </resources>

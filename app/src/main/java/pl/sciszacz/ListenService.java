@@ -85,6 +85,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile int ambGainDb = 12, ambLow = 150, ambHigh = 6000, ambLimitDb = -6, ambGate = 3, ambNr = 5;
     /** Niskie opóźnienie: mikrofon i odsłuch w 48 kHz, porcje po 5 ms (mniej echa). */
     private volatile boolean lowLatency = true;
+    private volatile int ambReact, ambBoostDb = 10, ambHoldMs = 3000;
     /** Dla ekranu: zmierzone opóźnienie odsłuchu (ms) i czy dźwięk idzie przez Bluetooth. */
     static volatile float passLatencyMs = 0f;
     static volatile boolean passBluetooth;
@@ -197,7 +198,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         fadeMs = Prefs.getInt(p, Prefs.FADE_MS);
         duckFadeMs = Prefs.getInt(p, Prefs.DUCK_FADE_MS);
         pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
-        alarmMode = Prefs.getBool(p, Prefs.ALARM_MODE);
+        alarmMode = false;   // ustawiane niżej: alarm istnieje tylko w trybie OTOCZENIE
         alarmFlash = Prefs.getBool(p, Prefs.ALARM_FLASH);
         alarmVibrate = Prefs.getBool(p, Prefs.ALARM_VIBRATE);
         alarmBeep = Prefs.getBool(p, Prefs.ALARM_BEEP);
@@ -205,13 +206,18 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         alarmFullscreen = Prefs.getBool(p, Prefs.ALARM_FULLSCREEN);
         ambientMode = p.getInt(Prefs.APP_MODE, 0) == 1;
         ambientOn = ambientMode;
-        ambAlarm = Prefs.getBool(p, Prefs.AMB_ALARM);
+        ambAlarm = false;
         ambGainDb = Prefs.getInt(p, Prefs.AMB_GAIN);
         ambLow = Prefs.getInt(p, Prefs.AMB_LOW);
         ambHigh = Prefs.getInt(p, Prefs.AMB_HIGH);
         ambLimitDb = Prefs.getInt(p, Prefs.AMB_LIMIT);
         ambGate = Prefs.getInt(p, Prefs.AMB_GATE);
+        ambAlarm = Prefs.getInt(p, Prefs.AMB_REACT) == 2;
+        alarmMode = ambientMode && ambAlarm;
         ambNr = Prefs.getInt(p, Prefs.AMB_NR);
+        ambReact = Prefs.getInt(p, Prefs.AMB_REACT);
+        ambBoostDb = Prefs.getInt(p, Prefs.AMB_BOOST);
+        ambHoldMs = Prefs.getInt(p, Prefs.AMB_HOLD);
         lowLatency = p.getBoolean(Prefs.AMB_LOWLAT, true);
         autoOffDelayS = Prefs.getInt(p, Prefs.AUTO_OFF_DELAY_S);
         pauseHold = Prefs.getBool(p, Prefs.PAUSE_HOLD);
@@ -647,11 +653,11 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 lastVoice = now;
             }
 
-            if (voiceActive && now - lastVoice > holdMs) {
+            if (voiceActive && now - lastVoice > (ambientMode && ambReact == 1 ? ambHoldMs : holdMs)) {
                 voiceActive = false;
                 main.post(this::restore);
             }
-            restoreAtMs = voiceActive ? lastVoice + holdMs : 0;
+            restoreAtMs = voiceActive ? lastVoice + (ambientMode && ambReact == 1 ? ambHoldMs : holdMs) : 0;
             passWanted = voiceActive;
         }
 
@@ -867,6 +873,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private int passRate = -1, ambRate = -1, beepSub;
     private double beepPh;
     private long trkWritten;
+    private boolean trackAmbient;
     private final NoiseReducer nr = new NoiseReducer();
 
     /**
@@ -884,7 +891,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         float target;
         if (ambientMode) {
             on = !listenPaused && phonesOk && !sleepFading;
-            target = on ? (float) Math.pow(10, ambGainDb / 20.0) : 0f;
+            float boost = ambReact == 1 && ducked ? ambBoostDb : 0;   // WZMOCNIJ: mocniej, gdy coś słychać
+            target = on ? (float) Math.pow(10, (ambGainDb + boost) / 20.0) : 0f;
         } else {
             on = (passEnabled || alarmMode) && passWanted && !listenPaused && phonesOk;
             target = on
@@ -898,8 +906,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             return;
         }
         int rate = ioRate;
-        if (track != null && track.getSampleRate() != rate) releaseTrack();
+        if (track != null && (track.getSampleRate() != rate || trackAmbient != ambientMode)) releaseTrack();
         if (track == null) {
+            trackAmbient = ambientMode;
             track = createTrack(rate);
             trkWritten = 0;
         }
@@ -940,6 +949,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 if (ay > limit) limGain = (float) (limit / Math.abs(x));   // natychmiastowe ograniczenie szczytu
                 else limGain += (1f - limGain) * 0.0003f * k;                // powolny powrót
                 x *= limGain;
+                if (x > 30000) x = 30000 + (x - 30000) * 0.1;
+                if (x < -30000) x = -30000 + (x + 30000) * 0.1;
             } else {
                 x = passHp.process(in[i]) * g;
                 if (x > 24000) x = 24000 + (x - 24000) * 0.2;  // miękki ogranicznik
@@ -960,8 +971,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         // pilnowanie kolejki: gdy w buforze zalega za dużo, porcja jest pomijana (opóźnienie nie narasta)
         long head = track.getPlaybackHeadPosition() & 0xFFFFFFFFL;
         long queued = trkWritten - head;
-        long maxQ = (long) rate * (lowLatency ? 15 : 50) / 1000;
-        if (queued > maxQ + n) return;
+        long maxQ = (long) rate * (lowLatency ? 40 : 100) / 1000;
+        // dopóki ścieżka nie ruszyła (head == 0), system zbiera bufor startowy — nic nie pomijaj
+        if (head > 0 && queued > maxQ + n) return;
         int w = track.write(passOut, 0, n, android.media.AudioTrack.WRITE_NON_BLOCKING);
         if (w > 0) trkWritten += w;
     }
@@ -972,7 +984,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                     AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
             return new android.media.AudioTrack.Builder()
                     .setAudioAttributes(new android.media.AudioAttributes.Builder()
-                            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                            // OTOCZENIE: zwykły strumień multimediów — głośność ustawiasz suwakiem telefonu;
+                            // MULTIMEDIA: strumień dostępności, żeby ściszanie muzyki go nie ściszało
+                            .setUsage(trackAmbient ? android.media.AudioAttributes.USAGE_MEDIA
+                                    : android.media.AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
                             .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build())
                     .setAudioFormat(new AudioFormat.Builder()
@@ -1088,13 +1103,13 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             return;
         }
         duckStartMs = SystemClock.elapsedRealtime();
-        if (ambientMode) {                     // otoczenie gra cały czas — przy dźwięku tylko alarm (opcjonalnie)
-            if (ambAlarm) {
+        if (ambientMode) {                     // otoczenie gra cały czas — po wykryciu: nic / mocniej / alarm
+            if (ambReact == 2) {
                 EventLog.add(this, 'A', null);
                 alarm();
             } else {
                 ducked = true;
-                status = R.string.status_voice;
+                status = ambReact == 1 ? R.string.status_boost : R.string.status_voice;
                 updateNotification();
             }
             return;
@@ -1286,6 +1301,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         private final Biquad[] bp = new Biquad[CENTERS.length];
         private final float[] env = new float[CENTERS.length], noise = new float[CENTERS.length],
                 gain = new float[CENTERS.length];
+        private final float[] curMin = new float[CENTERS.length], prevMin = new float[CENTERS.length];
+        private int blockPos, blockLen = 24000;
         private int rate = -1, strength = -1;
         private float minG, aAtk, aRel, aUp, aDown, gOpen, gClose;
 
@@ -1296,12 +1313,14 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             strength = str;
             minG = (float) Math.pow(10, -str * 2.0 / 20.0);        // siła 10 → do −20 dB
             aAtk = coef(0.004f); aRel = coef(0.06f);
-            aUp = coef(6f); aDown = coef(0.25f);                    // szum: powoli w górę, szybko w dół
+            aUp = coef(0.8f); aDown = coef(0.2f);
+            blockLen = (int) (fs * 1.5f);                    // szum: powoli w górę, szybko w dół
             gOpen = coef(0.005f); gClose = coef(0.12f);
             if (newRate) {
                 for (int i = 0; i < CENTERS.length; i++) {
                     bp[i] = Biquad.bandPass(fs, Math.min(CENTERS[i], fs * 0.42f), 1.1f);
-                    env[i] = 0f; noise[i] = 1e-3f; gain[i] = 1f;
+                    env[i] = 0f; noise[i] = 30f; gain[i] = 1f;
+                    curMin[i] = Float.MAX_VALUE; prevMin[i] = Float.MAX_VALUE;
                 }
             }
         }
@@ -1313,11 +1332,18 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         double process(double x) {
             if (strength <= 0) return x;
             double out = x;
+            if (++blockPos >= blockLen) {
+                blockPos = 0;
+                for (int i = 0; i < bp.length; i++) { prevMin[i] = curMin[i]; curMin[i] = Float.MAX_VALUE; }
+            }
             for (int i = 0; i < bp.length; i++) {
                 double b = bp[i].process(x);
                 float a = (float) Math.abs(b);
                 env[i] += (a - env[i]) * (a > env[i] ? aAtk : aRel);
-                noise[i] += (env[i] - noise[i]) * (env[i] < noise[i] ? aDown : aUp);
+                // szum = minimum obwiedni z ostatnich ~1,5–3 s (mowa ma przerwy, więc nie jest brana za szum)
+                if (env[i] < curMin[i]) curMin[i] = env[i];
+                float tgt = Math.min(curMin[i], prevMin[i]);
+                noise[i] += (tgt - noise[i]) * (tgt < noise[i] ? aDown : aUp);
                 float ratio = env[i] / (noise[i] + 1f);
                 float gt = ratio >= 3f ? 1f : ratio <= 1.4f ? minG : minG + (1f - minG) * (ratio - 1.4f) / 1.6f;
                 gain[i] += (gt - gain[i]) * (gt > gain[i] ? gOpen : gClose);

@@ -38,7 +38,7 @@
     <string name="meter_legend">szara kreska = tło, czerwona = próg reakcji</string>
     <string name="readout">poziom %1$.1f  tło %2$.1f  próg %3$.1f dB  głos %4$.2f</string>
     <string name="noise_rejected">✕ odfiltrowano hałas</string>
-    <string name="card_settings">USTAWIENIA · %1$s</string>
+    <string name="card_settings">CZUŁOŚĆ · %1$s</string>
     <string name="s_sensitivity">Czułość</string>
     <string name="h_sensitivity">Jak łatwo aplikacja uznaje dźwięk za głos. Wyżej = reaguje na cichszą mowę, ale łatwiej o fałszywy alarm. Niżej = tylko wyraźna, głośna mowa. Przy włączonej kalibracji adaptacyjnej ustala zapas nad bieżącym tłem. W trybie OTOCZENIE działa tylko z włączonym alarmem. Dokładnie: +/− zmienia o 0,1 dB (przytrzymaj, by zmieniać szybciej), a stuknięcie w wartość pozwala wpisać liczbę.</string>
     <string name="s_reaction">Czas reakcji</string>
@@ -47,7 +47,7 @@
     <string name="mode_duck">WYCISZ</string>
     <string name="mode_pause">PAUZA</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">WYCISZ — odtwarzany dźwięk cichnie i płynnie wraca po rozmowie.\nPAUZA — odtwarzanie zatrzymuje się i samo rusza po ciszy.\nSTOP — odtwarzanie zatrzymuje się; play włączasz ręcznie.\nALARM — odtwarzanie się zatrzymuje, a alarm trwa (wibracja, sygnał, dzwonek, monit, latarka — wybierasz w karcie Opcje alarmu), aż go wyłączysz.</string>
+    <string name="h_mode">WYCISZ — odtwarzany dźwięk cichnie i płynnie wraca po rozmowie.\nPAUZA — odtwarzanie zatrzymuje się i samo rusza po ciszy.\nSTOP — odtwarzanie zatrzymuje się; play włączasz ręcznie.\nPod wybraną opcją pojawiają się jej ustawienia.</string>
     <string name="s_duck_to">Wycisz do</string>
     <string name="h_duck_to" formatted="false">Do ilu procent obecnej głośności wyciszyć odtwarzany dźwięk. 0% = całkowita cisza.</string>
     <string name="val_silence">cisza</string>
@@ -368,11 +368,11 @@
     <string name="sc_calm_t">NAUKA / SPOKÓJ</string>
     <string name="sc_calm_b">Skupienie przy muzyce. Reaguje tylko na wyraźną, bliską mowę, ignoruje drobne dźwięki.</string>
     <string name="sc_alarm_t">ALARM</string>
-    <string name="sc_alarm_b">Grasz lub słuchasz głośno, a nie możesz przegapić dzwonka, wołania czy pukania — wibracja, sygnał, ekran, latarka.</string>
+    <string name="sc_alarm_b">Nie możesz przegapić dzwonka, wołania czy pukania — otoczenie w słuchawkach, a przy dźwięku wibracja, sygnał i (opcjonalnie) głośnik, latarka, monit.</string>
     <string name="sc_amb_t">LEPIEJ SŁYSZEĆ OTOCZENIE</string>
-    <string name="sc_amb_b">Rozmowa, spacer, praca w domu — dźwięki wokół wzmocnione w słuchawkach, głośne przycięte.</string>
+    <string name="sc_amb_b">Rozmowa, spacer, praca w domu — dźwięki wokół wzmocnione w słuchawkach, głośne przycięte, szum tła wyciszony.</string>
     <string name="sc_watch_t">CZUWANIE Z ALARMEM</string>
-    <string name="sc_watch_b">Odpoczywasz w słuchawkach w innym pokoju — aplikacja wzmacnia otoczenie i alarmuje, gdy coś usłyszy.</string>
+    <string name="sc_watch_b">Odpoczywasz w słuchawkach — otoczenie jest wzmacniane, a gdy coś się dzieje, na chwilę słyszysz je jeszcze wyraźniej.</string>
     <string name="tut_responsible">Breakdown pomaga, ale nie zastępuje uwagi ani opieki. Nie zostawiaj dziecka ani osoby wymagającej opieki pod „nadzorem” aplikacji i nie używaj słuchawek tam, gdzie musisz słyszeć otoczenie (ruch uliczny, praca przy maszynach).</string>
     <string name="s_show_help">Opisy funkcji w dymkach</string>
     <string name="h_show_help">Pokazuje ikony „?” przy opcjach — po stuknięciu pojawia się dymek z opisem. Wyłącz, gdy znasz już aplikację; ta jedna ikona zostaje, żeby można było je włączyć z powrotem.</string>
@@ -381,7 +381,7 @@
     <string name="co2_t">START</string>
     <string name="co2_b">Włącza i wyłącza nasłuch. Działa w tle, także przy zablokowanym ekranie. Sterujesz nim też z powiadomienia.</string>
     <string name="co3_t">CO MA SIĘ STAĆ</string>
-    <string name="co3_b">WYCISZ — cichnie i płynnie wraca. PAUZA — staje i sama rusza. STOP — czeka na Ciebie. ALARM — wibracja, sygnał, ekran, latarka.</string>
+    <string name="co3_b">MULTIMEDIA: WYCISZ, PAUZA lub STOP.\nOTOCZENIE: NIC, WZMOCNIJ lub ALARM.\nPod wybraną opcją od razu pojawiają się jej ustawienia.</string>
     <string name="co4_t">CZUŁOŚĆ</string>
     <string name="co4_b">Jedyny suwak, którego potrzebujesz. Wyżej = reaguje na cichszy głos. Kalibracja adaptacyjna sama dopasuje się do hałasu w tle.</string>
     <string name="co5_t">KALIBRACJA TŁA</string>
@@ -398,9 +398,9 @@
     <string name="h_alarm_card">Co ma się dziać, gdy alarm się włączy. Alarm powtarza się co kilka sekund, aż go wyłączysz: na pełnoekranowym monicie, przyciskiem w powiadomieniu albo odsuwając powiadomienie. Dla bezpieczeństwa baterii sam wyłącza się po 15 minutach.</string>
     <string name="s_alarm_vibrate">Wibracja</string>
     <string name="h_alarm_vibrate">Telefon wibruje co kilka sekund, aż wyłączysz alarm.</string>
-    <string name="s_alarm_beep">Sygnał w słuchawkach</string>
+    <string name="s_alarm_beep">Dźwięk w słuchawkach</string>
     <string name="h_alarm_beep">Krótkie piski w słuchawkach co kilka sekund. Działa, gdy słuchawki są podłączone.</string>
-    <string name="s_alarm_ring">Dzwonek alarmu</string>
+    <string name="s_alarm_ring">Głośnik (dzwonek alarmu)</string>
     <string name="h_alarm_ring">Gra domyślny dźwięk budzika telefonu (głośność budzika) w pętli, aż wyłączysz alarm. Może być słyszalny także z głośnika — uwaga na otoczenie.</string>
     <string name="s_alarm_fullscreen">Monit na cały ekran</string>
     <string name="h_alarm_fullscreen">Po wykryciu dźwięku pokazuje duży ekran „WYKRYTO DŹWIĘK” — także na ekranie blokady — z przyciskiem wyłączenia alarmu. Android 14+ może poprosić o osobną zgodę.</string>
@@ -421,4 +421,17 @@
     <string name="h_amb_lowlat">Echo bierze się z opóźnienia: słyszysz dźwięk bezpośrednio i chwilę później z mikrofonu. W tym trybie mikrofon i odsłuch pracują w 48 kHz, w porcjach po 5 ms, a zaległy bufor jest pomijany. Zużywa trochę więcej baterii. Najlepiej z przewodowymi słuchawkami — Bluetooth sam dodaje 150–300 ms.</string>
     <string name="amb_latency">opóźnienie odsłuchu ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth: duże opóźnienie — przewodowe słuchawki dadzą mniej echa</string>
+    <string name="h_mode_ambient">Otoczenie jest wzmacniane cały czas. Tu wybierasz, co dodatkowo ma się stać, gdy aplikacja usłyszy głos lub głośny dźwięk:\nNIC — tylko stałe wzmacnianie.\nWZMOCNIJ — na chwilę podgłaśnia otoczenie jeszcze mocniej.\nALARM — wibracja, dźwięk, głośnik, latarka, monit — aż go wyłączysz.\nPod wybraną opcją pojawiają się jej ustawienia.</string>
+    <string name="react_nothing">NIC</string>
+    <string name="react_boost">WZMOCNIJ</string>
+    <string name="react_alarm">ALARM</string>
+    <string name="react_nothing_hint">Tylko stałe wzmacnianie otoczenia — bez dodatkowej reakcji. Wykrywanie nie zużywa wtedy uwagi: czułość jest wyszarzona.</string>
+    <string name="react_stop_hint">Odtwarzanie zatrzyma się i poczeka — wznowisz je przyciskiem GRAJ albo w odtwarzaczu.</string>
+    <string name="s_amb_boost">Dodatkowe wzmocnienie</string>
+    <string name="h_amb_boost">O ile głośniej robi się otoczenie, gdy aplikacja usłyszy głos lub głośny dźwięk. Ogranicznik nadal chroni słuch.</string>
+    <string name="s_amb_hold">Trzymaj po ciszy</string>
+    <string name="h_amb_hold">Jak długo po ostatnim dźwięku utrzymać dodatkowe wzmocnienie, zanim płynnie wróci do zwykłego.</string>
+    <string name="status_boost">Wykryto dźwięk — wzmacniam</string>
+    <string name="h_card_detect">Jak łatwo aplikacja uznaje dźwięk za głos. Dotyczy reakcji wybranej wyżej.</string>
+    <string name="h_card_reaction">Ustawienia reakcji w trybie MULTIMEDIA. Opcje alarmu i wzmocnienia znajdziesz na ekranie głównym w trybie OTOCZENIE.</string>
 </resources>

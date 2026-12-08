@@ -38,7 +38,7 @@
     <string name="meter_legend">ligne grise = fond, rouge = seuil</string>
     <string name="readout">niveau %1$.1f  fond %2$.1f  seuil %3$.1f dB  voix %4$.2f</string>
     <string name="noise_rejected">✕ bruit filtré</string>
-    <string name="card_settings">RÉGLAGES · %1$s</string>
+    <string name="card_settings">SENSIBILITÉ · %1$s</string>
     <string name="s_sensitivity">Sensibilité</string>
     <string name="h_sensitivity">Facilité avec laquelle un son est pris pour une voix. Plus haut = réagit à une parole plus faible mais plus de fausses alertes. Plus bas = seulement une parole claire et forte. Avec le calibrage adaptatif, règle la marge au-dessus du fond actuel. En mode ENVIRONNEMENT, n\'agit qu\'avec l\'alarme activée. Réglage fin : +/− modifient de 0,1 dB (maintenez pour aller plus vite) et toucher la valeur permet de saisir un nombre.</string>
     <string name="s_reaction">Temps de réaction</string>
@@ -47,7 +47,7 @@
     <string name="mode_duck">BAISSER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">BAISSER — le son baisse puis revient en douceur après la conversation.\nPAUSE — le morceau s\'arrête et reprend seul après le silence.\nSTOP — le morceau s\'arrête ; vous relancez la lecture vous-même.\nALARME — la lecture s\'arrête et l\'alarme continue (vibration, signal, sonnerie, alerte plein écran, lampe — à choisir dans la carte Options d\'alarme) jusqu\'à ce que vous l\'arrêtiez.</string>
+    <string name="h_mode">BAISSER — la lecture baisse puis revient en douceur après la conversation.\nPAUSE — la lecture s\'arrête et reprend après le silence.\nSTOP — la lecture s\'arrête ; vous relancez vous-même.\nLes réglages de l\'option choisie apparaissent en dessous.</string>
     <string name="s_duck_to">Baisser à</string>
     <string name="h_duck_to" formatted="false">À quel pourcentage du volume actuel baisser le son. 0 % = silence total.</string>
     <string name="val_silence">silence</string>
@@ -368,11 +368,11 @@
     <string name="sc_calm_t">ÉTUDE / CALME</string>
     <string name="sc_calm_b">Concentration en musique. Réagit seulement à une parole claire et proche, ignore les petits bruits.</string>
     <string name="sc_alarm_t">ALARME</string>
-    <string name="sc_alarm_b">Vous jouez ou écoutez fort sans pouvoir manquer la sonnette, un appel ou un coup à la porte — vibration, signal, écran, lampe.</string>
+    <string name="sc_alarm_b">Impossible de manquer la sonnette, un appel ou un coup à la porte — l\'environnement dans les écouteurs, et au son : vibration, signal et (en option) haut-parleur, lampe, alerte.</string>
     <string name="sc_amb_t">MIEUX ENTENDRE L\'ENVIRONNEMENT</string>
-    <string name="sc_amb_b">Conversation, promenade, tâches ménagères — sons alentour amplifiés dans les écouteurs, sons forts limités.</string>
+    <string name="sc_amb_b">Conversation, promenade, tâches ménagères — sons alentour amplifiés, sons forts limités, souffle de fond réduit.</string>
     <string name="sc_watch_t">VEILLE AVEC ALARME</string>
-    <string name="sc_watch_b">Vous vous reposez avec des écouteurs dans une autre pièce — l\'appli amplifie l\'environnement et alerte quand elle entend quelque chose.</string>
+    <string name="sc_watch_b">Vous vous reposez avec des écouteurs — l\'environnement est amplifié et, quand il se passe quelque chose, vous l\'entendez brièvement encore mieux.</string>
     <string name="tut_responsible">Breakdown aide mais ne remplace ni l\'attention ni la surveillance. Ne laissez pas un enfant ou une personne dépendante sous la « surveillance » de l\'appli, et n\'utilisez pas d\'écouteurs là où vous devez entendre (circulation, travail sur machines).</string>
     <string name="s_show_help">Descriptions dans des bulles</string>
     <string name="h_show_help">Affiche les icônes « ? » près des options — touchez-en une pour une bulle d\'aide. Désactivez quand vous connaissez l\'appli ; cette icône reste pour pouvoir les réactiver.</string>
@@ -381,7 +381,7 @@
     <string name="co2_t">START</string>
     <string name="co2_b">Active et désactive l\'écoute. Fonctionne en arrière-plan, même écran verrouillé. Se contrôle aussi depuis la notification.</string>
     <string name="co3_t">QUE DOIT-IL SE PASSER</string>
-    <string name="co3_b">BAISSER — baisse puis revient en douceur. PAUSE — s\'arrête et reprend seule. STOP — vous attend. ALARME — vibration, signal, écran, lampe.</string>
+    <string name="co3_b">MÉDIAS : BAISSER, PAUSE ou STOP.\nENVIRONNEMENT : RIEN, AMPLIFIER ou ALARME.\nLes réglages de l\'option choisie apparaissent juste en dessous.</string>
     <string name="co4_t">SENSIBILITÉ</string>
     <string name="co4_b">Le seul curseur nécessaire. Plus haut = réagit à des voix plus faibles. Le calibrage adaptatif s\'ajuste seul au bruit de fond.</string>
     <string name="co5_t">CALIBRAGE DU FOND</string>
@@ -400,7 +400,7 @@
     <string name="h_alarm_vibrate">Le téléphone vibre toutes les quelques secondes jusqu\'à l\'arrêt de l\'alarme.</string>
     <string name="s_alarm_beep">Signal dans les écouteurs</string>
     <string name="h_alarm_beep">Bips courts dans les écouteurs toutes les quelques secondes. Fonctionne avec les écouteurs branchés.</string>
-    <string name="s_alarm_ring">Sonnerie d\'alarme</string>
+    <string name="s_alarm_ring">Haut-parleur (sonnerie d\'alarme)</string>
     <string name="h_alarm_ring">Joue le son de réveil par défaut (volume de l\'alarme) en boucle jusqu\'à l\'arrêt. Peut aussi sortir du haut-parleur — pensez à votre entourage.</string>
     <string name="s_alarm_fullscreen">Alerte plein écran</string>
     <string name="h_alarm_fullscreen">À la détection d\'un son, affiche un grand écran « SON DÉTECTÉ » — aussi sur l\'écran verrouillé — avec un bouton pour arrêter l\'alarme. Android 14+ peut demander une autorisation séparée.</string>
@@ -421,4 +421,17 @@
     <string name="h_amb_lowlat">L\'écho vient du délai : vous entendez un son directement puis un instant après via le micro. Dans ce mode, micro et lecture tournent à 48 kHz par blocs de 5 ms, et le retard accumulé est sauté. Consomme un peu plus de batterie. Idéal avec des écouteurs filaires — le Bluetooth ajoute à lui seul 150–300 ms.</string>
     <string name="amb_latency">délai d\'écoute ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth : délai élevé — des écouteurs filaires donnent moins d\'écho</string>
+    <string name="h_mode_ambient">L\'environnement est amplifié en permanence. Ici, vous choisissez ce qui se passe en plus quand l\'appli entend une voix ou un son fort :\nRIEN — amplification constante seulement.\nAMPLIFIER — rend brièvement l\'environnement encore plus fort.\nALARME — vibration, signal, haut-parleur, lampe, alerte plein écran — jusqu\'à l\'arrêt.\nLes réglages de l\'option choisie apparaissent en dessous.</string>
+    <string name="react_nothing">RIEN</string>
+    <string name="react_boost">AMPLIFIER</string>
+    <string name="react_alarm">ALARME</string>
+    <string name="react_nothing_hint">Amplification constante seulement — aucune réaction supplémentaire. La sensibilité est grisée car la détection ne déclenche rien.</string>
+    <string name="react_stop_hint">La lecture s\'arrête et attend — reprenez-la avec LECTURE ou dans votre lecteur.</string>
+    <string name="s_amb_boost">Amplification supplémentaire</string>
+    <string name="h_amb_boost">De combien l\'environnement devient plus fort quand une voix ou un son fort est détecté. Le limiteur protège toujours l\'audition.</string>
+    <string name="s_amb_hold">Maintenir après le silence</string>
+    <string name="h_amb_hold">Durée pendant laquelle l\'amplification supplémentaire reste après le dernier son avant de revenir en douceur.</string>
+    <string name="status_boost">Son détecté — amplification</string>
+    <string name="h_card_detect">Facilité avec laquelle un son est pris pour une voix. S\'applique à la réaction choisie au-dessus.</string>
+    <string name="h_card_reaction">Réglages de réaction du mode MÉDIAS. Les options d\'alarme et d\'amplification sont sur l\'écran principal en mode ENVIRONNEMENT.</string>
 </resources>

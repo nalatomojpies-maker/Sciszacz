@@ -38,7 +38,7 @@
     <string name="meter_legend">línea gris = fondo, roja = umbral</string>
     <string name="readout">nivel %1$.1f  fondo %2$.1f  umbral %3$.1f dB  voz %4$.2f</string>
     <string name="noise_rejected">✕ ruido filtrado</string>
-    <string name="card_settings">AJUSTES · %1$s</string>
+    <string name="card_settings">SENSIBILIDAD · %1$s</string>
     <string name="s_sensitivity">Sensibilidad</string>
     <string name="h_sensitivity">Con qué facilidad un sonido cuenta como voz. Más alto = reacciona a voz más baja, pero más falsas alarmas. Más bajo = solo voz clara y fuerte. Con la calibración adaptativa fija el margen sobre el fondo actual. En modo ENTORNO solo actúa con la alarma activada. Ajuste fino: +/− cambian 0,1 dB (mantén pulsado para ir más rápido) y tocar el valor permite escribir un número.</string>
     <string name="s_reaction">Tiempo de reacción</string>
@@ -47,7 +47,7 @@
     <string name="mode_duck">BAJAR</string>
     <string name="mode_pause">PAUSA</string>
     <string name="mode_stop">PARAR</string>
-    <string name="h_mode">BAJAR — el sonido baja y vuelve suavemente tras la conversación.\nPAUSA — la canción se detiene y continúa sola tras el silencio.\nPARAR — la canción se detiene; tú pulsas reproducir.\nALARMA — la reproducción se detiene y la alarma sigue (vibración, señal, tono, aviso a pantalla completa, linterna — se eligen en la tarjeta Opciones de alarma) hasta que la apagues.</string>
+    <string name="h_mode">BAJAR — la reproducción baja y vuelve suavemente tras la conversación.\nPAUSA — la reproducción se detiene y sigue tras el silencio.\nSTOP — la reproducción se detiene; pulsas reproducir tú.\nLos ajustes de la opción elegida aparecen debajo.</string>
     <string name="s_duck_to">Bajar al</string>
     <string name="h_duck_to" formatted="false">A qué porcentaje del volumen actual bajar el sonido. 0% = silencio total.</string>
     <string name="val_silence">silencio</string>
@@ -368,11 +368,11 @@
     <string name="sc_calm_t">ESTUDIO / CALMA</string>
     <string name="sc_calm_b">Concentración con música. Solo reacciona a voz clara y cercana, ignora ruidos pequeños.</string>
     <string name="sc_alarm_t">ALARMA</string>
-    <string name="sc_alarm_b">Juegas o escuchas alto, pero no puedes perderte el timbre, una llamada o un golpe en la puerta — vibración, señal, pantalla, linterna.</string>
+    <string name="sc_alarm_b">No puedes perderte el timbre, una llamada o un golpe — el entorno en los auriculares y, al oír algo: vibración, señal y (opcional) altavoz, linterna, aviso.</string>
     <string name="sc_amb_t">OÍR MEJOR EL ENTORNO</string>
-    <string name="sc_amb_b">Conversación, paseo, tareas de casa — sonidos de alrededor amplificados en los auriculares, los fuertes limitados.</string>
+    <string name="sc_amb_b">Conversación, paseo, tareas de casa — sonidos de alrededor amplificados, los fuertes limitados, el ruido de fondo reducido.</string>
     <string name="sc_watch_t">VIGILANCIA CON ALARMA</string>
-    <string name="sc_watch_b">Descansas con auriculares en otra habitación — la app amplifica el entorno y avisa cuando oye algo.</string>
+    <string name="sc_watch_b">Descansas con auriculares — el entorno se amplifica y, cuando pasa algo, lo oyes un momento aún más claro.</string>
     <string name="tut_responsible">Breakdown ayuda, pero no sustituye la atención ni el cuidado. No dejes a un niño ni a una persona dependiente bajo la «vigilancia» de la app, y no uses auriculares donde debas oír el entorno (tráfico, trabajo con máquinas).</string>
     <string name="s_show_help">Descripciones en burbujas</string>
     <string name="h_show_help">Muestra los iconos «?» junto a las opciones — tócalos para ver una burbuja con la descripción. Desactívalo cuando conozcas la app; este icono se queda para poder volver a activarlos.</string>
@@ -381,7 +381,7 @@
     <string name="co2_t">START</string>
     <string name="co2_b">Activa y desactiva la escucha. Funciona en segundo plano, incluso con la pantalla bloqueada. También se controla desde la notificación.</string>
     <string name="co3_t">QUÉ DEBE PASAR</string>
-    <string name="co3_b">BAJAR — baja y vuelve suavemente. PAUSA — se detiene y sigue sola. STOP — te espera. ALARMA — vibración, señal, pantalla, linterna.</string>
+    <string name="co3_b">MULTIMEDIA: BAJAR, PAUSA o STOP.\nENTORNO: NADA, AMPLIFICAR o ALARMA.\nLos ajustes de la opción elegida aparecen justo debajo.</string>
     <string name="co4_t">SENSIBILIDAD</string>
     <string name="co4_b">El único control que necesitas. Más alto = reacciona a voces más bajas. La calibración adaptativa se ajusta sola al ruido de fondo.</string>
     <string name="co5_t">CALIBRAR EL FONDO</string>
@@ -398,9 +398,9 @@
     <string name="h_alarm_card">Qué pasa cuando salta la alarma. Se repite cada pocos segundos hasta que la apagues: en el aviso a pantalla completa, con el botón de la notificación o deslizándola. Para cuidar la batería se apaga sola a los 15 minutos.</string>
     <string name="s_alarm_vibrate">Vibración</string>
     <string name="h_alarm_vibrate">El teléfono vibra cada pocos segundos hasta que apagas la alarma.</string>
-    <string name="s_alarm_beep">Señal en los auriculares</string>
+    <string name="s_alarm_beep">Sonido en los auriculares</string>
     <string name="h_alarm_beep">Pitidos cortos en los auriculares cada pocos segundos. Funciona con los auriculares conectados.</string>
-    <string name="s_alarm_ring">Tono de alarma</string>
+    <string name="s_alarm_ring">Altavoz (tono de alarma)</string>
     <string name="h_alarm_ring">Reproduce el sonido de alarma predeterminado (volumen de alarma) en bucle hasta que la apagues. Puede oírse también por el altavoz — piensa en quien está cerca.</string>
     <string name="s_alarm_fullscreen">Aviso a pantalla completa</string>
     <string name="h_alarm_fullscreen">Al detectar un sonido muestra una gran pantalla «SONIDO DETECTADO» — también en la pantalla de bloqueo — con un botón para apagar la alarma. Android 14+ puede pedir un permiso aparte.</string>
@@ -421,4 +421,17 @@
     <string name="h_amb_lowlat">El eco viene del retardo: oyes un sonido directamente y un momento después por el micrófono. En este modo el micrófono y la reproducción van a 48 kHz en bloques de 5 ms, y se descarta el retraso acumulado. Gasta algo más de batería. Mejor con auriculares con cable — el Bluetooth por sí solo añade 150–300 ms.</string>
     <string name="amb_latency">retardo de escucha ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth: retardo alto — los auriculares con cable dan menos eco</string>
+    <string name="h_mode_ambient">El entorno se amplifica todo el tiempo. Aquí eliges qué más pasa cuando la app oye una voz o un sonido fuerte:\nNADA — solo amplificación constante.\nAMPLIFICAR — sube el entorno aún más durante un momento.\nALARMA — vibración, señal, altavoz, linterna, aviso a pantalla completa — hasta que la apagues.\nLos ajustes de la opción elegida aparecen debajo.</string>
+    <string name="react_nothing">NADA</string>
+    <string name="react_boost">AMPLIFICAR</string>
+    <string name="react_alarm">ALARMA</string>
+    <string name="react_nothing_hint">Solo amplificación constante del entorno — sin reacción extra. La sensibilidad está en gris porque la detección no activa nada.</string>
+    <string name="react_stop_hint">La reproducción se detiene y espera — reanúdala con REPRODUCIR o en tu reproductor.</string>
+    <string name="s_amb_boost">Amplificación extra</string>
+    <string name="h_amb_boost">Cuánto más fuerte se oye el entorno al detectar una voz o un sonido fuerte. El limitador sigue protegiendo tu oído.</string>
+    <string name="s_amb_hold">Mantener tras el silencio</string>
+    <string name="h_amb_hold">Cuánto tiempo tras el último sonido se mantiene la amplificación extra antes de volver suavemente a lo normal.</string>
+    <string name="status_boost">Sonido detectado — amplificando</string>
+    <string name="h_card_detect">Con qué facilidad un sonido cuenta como voz. Se aplica a la reacción elegida arriba.</string>
+    <string name="h_card_reaction">Ajustes de reacción del modo MULTIMEDIA. Las opciones de alarma y amplificación están en la pantalla principal en modo ENTORNO.</string>
 </resources>

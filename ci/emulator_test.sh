@@ -33,8 +33,10 @@ swipe_up; shot 11_advanced_5
 python3 ci/tap.py "^INFO$" ; shot 12_info
 python3 ci/tap.py "^MAIN$" ; python3 ci/tap.py "^SURROUNDINGS$" ; shot 12b_ambient 2
 swipe_up; shot 12c_ambient_2
-python3 ci/tap.py "^Alarm when a sound is detected$" ; shot 12d_ambient_alarm 1
-python3 ci/tap.py "^Alarm when a sound is detected$" ; adb shell input swipe 500 600 500 1800 300; sleep 1
+python3 ci/tap.py "^BOOST$" ; shot 12d_ambient_boost 1
+python3 ci/tap.py "^ALARM$" ; shot 12e_ambient_alarm 1
+swipe_up; shot 12f_ambient_alarm_2 1
+adb shell input swipe 500 600 500 1800 300; adb shell input swipe 500 600 500 1800 300; sleep 1; python3 ci/tap.py "^NOTHING$" ; sleep 1
 python3 ci/tap.py "^MAIN$" ; sleep 1; adb shell input swipe 500 500 500 2000 200; adb shell input swipe 500 500 500 2000 200; sleep 1
 python3 ci/tap.py "^MEDIA$" ; sleep 2
 python3 ci/tap.py "^MAIN$" ; shot 13_main_top
@@ -43,8 +45,8 @@ python3 ci/tap.py "^Calibrate background$" ; shot 14b_calibrating 1; shot 14c_ca
 python3 ci/tap.py "^Collapse / expand$" ; shot 14d_mon_collapsed 2
 NTH=2 python3 ci/tap.py "^Collapse / expand$" ; shot 14e_both_collapsed 2
 python3 ci/tap.py "^Collapse / expand$" ; NTH=2 python3 ci/tap.py "^Collapse / expand$" ; shot 14f_expanded 2
-python3 ci/tap.py "^ALARM$" ; sleep 1; swipe_up; shot 14g_alarm_options 1
-adb shell input swipe 500 600 500 1800 300; sleep 1; python3 ci/tap.py "^LOWER$" ; sleep 1
+python3 ci/tap.py "^STOP$" ; sleep 1; shot 14g_media_stop 1
+python3 ci/tap.py "^LOWER$" ; sleep 1
 adb shell dumpsys activity services pl.sciszacz > out/services.txt
 adb shell dumpsys notification --noredact | grep -A3 "pl.sciszacz" > out/notification.txt || true
 python3 ci/tap.py "PROFILES" ; shot 15_help 2
