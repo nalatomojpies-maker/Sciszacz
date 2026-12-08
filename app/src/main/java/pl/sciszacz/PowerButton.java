@@ -33,7 +33,7 @@ public class PowerButton extends View {
         sub.setTextSize(9.5f * d);
         sub.setLetterSpacing(0.15f);
         setClickable(true);
-        setContentDescription("Włącz lub wyłącz nasłuch");
+        setContentDescription(c.getString(R.string.cd_power));
     }
 
     void set(boolean on, boolean voice, boolean paused) {
@@ -71,8 +71,10 @@ public class PowerButton extends View {
         c.drawCircle(cx, cy, rad, ring);
 
         text.setColor(on ? Theme.TEXT : Theme.TEXT_DIM);
-        c.drawText(on ? "STOP" : "START", cx, cy + 4 * d, text);
-        String s = !on ? "WYŁĄCZONY" : paused ? "WSTRZYMANY" : voice ? "GŁOS!" : "NASŁUCH";
+        Context x = getContext();
+        c.drawText(x.getString(on ? R.string.power_stop : R.string.power_start), cx, cy + 4 * d, text);
+        String s = x.getString(!on ? R.string.power_sub_off : paused ? R.string.power_sub_paused
+                : voice ? R.string.power_sub_voice : R.string.power_sub_listen);
         sub.setColor(on && voice ? Theme.ACCENT_HOT : Theme.TEXT_DIM);
         c.drawText(s, cx, cy + 20 * d, sub);
     }

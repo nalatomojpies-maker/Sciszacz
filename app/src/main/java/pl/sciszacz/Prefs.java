@@ -18,7 +18,7 @@ final class Prefs {
     static final String PROFILE_LIST = "profile_list";     // np. "0,1,2,5"
     static final String NEXT_PROFILE_ID = "next_profile_id";
     static final int PROFILE_WORK = 0, PROFILE_HOME = 1, PROFILE_CALM = 2;
-    private static final String[] BUILTIN_NAMES = {"PRACA", "DOM", "SPOKÓJ"};
+    private static final int[] BUILTIN_NAMES = {R.string.prof_work, R.string.prof_home, R.string.prof_calm};
 
     // ---- klucze profilowe ("p<id>_<klucz>")
     static final String THRESH_X10 = "thresh_x10";
@@ -78,13 +78,15 @@ final class Prefs {
         return all.contains(id) ? id : all.get(0);
     }
 
-    static String profileName(SharedPreferences p, int id) {
-        String def = id >= 0 && id < BUILTIN_NAMES.length ? BUILTIN_NAMES[id] : "PROFIL " + id;
-        return p.getString("pname_" + id, def);
+    static String profileName(Context c, int id) {
+        String custom = get(c).getString("pname_" + id, null);
+        if (custom != null) return custom;
+        return id >= 0 && id < BUILTIN_NAMES.length
+                ? Lang.s(c, BUILTIN_NAMES[id]) : Lang.s(c, R.string.prof_generic, id);
     }
 
-    static String activeName(SharedPreferences p) {
-        return profileName(p, profile(p));
+    static String activeName(Context c) {
+        return profileName(c, profile(get(c)));
     }
 
     static void setActive(SharedPreferences p, int id) {

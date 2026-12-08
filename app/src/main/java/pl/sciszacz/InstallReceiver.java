@@ -20,7 +20,7 @@ public class InstallReceiver extends BroadcastReceiver {
             }
         } else if (status != PackageInstaller.STATUS_SUCCESS) {
             String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-            Toast.makeText(c, "Aktualizacja przerwana" + (msg != null ? ": " + msg : ""),
+            Toast.makeText(c, Lang.s(c, R.string.toast_update_aborted) + (msg != null ? ": " + msg : ""),
                     Toast.LENGTH_LONG).show();
         }
     }

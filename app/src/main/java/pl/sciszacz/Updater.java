@@ -84,7 +84,7 @@ final class Updater {
                 }
                 Prefs.get(c).edit().putLong("last_update_check", System.currentTimeMillis()).apply();
             } catch (Exception e) {
-                err = "Nie udało się sprawdzić aktualizacji";
+                err = Lang.s(c, R.string.err_update_check);
             } finally {
                 if (con != null) con.disconnect();
             }
@@ -143,7 +143,7 @@ final class Updater {
                 session.close();
                 session = null;
             } catch (Exception e) {
-                err = "Pobieranie nie powiodło się";
+                err = Lang.s(c, R.string.err_download);
                 if (session != null) session.abandon();
             } finally {
                 if (con != null) con.disconnect();

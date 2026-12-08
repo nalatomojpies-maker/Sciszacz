@@ -6,7 +6,8 @@ import android.content.res.Configuration;
 /** Paleta kolorów: ciemna, średnia (grafit), jasna albo automatyczna wg motywu telefonu. */
 final class Theme {
     static final int MODE_AUTO = 0, MODE_DARK = 1, MODE_MEDIUM = 2, MODE_LIGHT = 3;
-    static final String[] MODE_NAMES = {"AUTO", "CIEMNY", "ŚREDNI", "JASNY"};
+    static final int[] MODE_NAMES = {R.string.theme_auto, R.string.theme_dark,
+            R.string.theme_medium, R.string.theme_light};
 
     static boolean light;
     static int BG, GRAD_TOP, CARD, CARD_TOP, CARD_STROKE;
