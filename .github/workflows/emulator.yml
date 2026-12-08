@@ -54,7 +54,7 @@ jobs:
           git config user.email "ci-bot@users.noreply.github.com"
           git checkout --orphan ci-results
           git rm -rf --cached . > /dev/null
-          rm -rf ./* .github .gitignore 2>/dev/null || true
+          rm -rf ./* .github .gitignore .gradle 2>/dev/null || true
           cp -r /tmp/res/* . 2>/dev/null || echo "brak wyników" > README.txt
           git add -A
           git commit -m "Wyniki testu na emulatorze ${{ github.run_number }}"

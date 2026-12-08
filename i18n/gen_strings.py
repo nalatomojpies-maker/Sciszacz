@@ -13,9 +13,8 @@ RES = os.path.join(HERE, "..", "app", "src", "main", "res")
 
 # kod pliku -> katalog zasobów
 LANGS = {
-    "en": "values", "pl": "values-pl", "es": "values-es", "fr": "values-fr",
-    "pt": "values-pt", "de": "values-de", "id": "values-in", "zh": "values-zh", "hi": "values-hi",
-    "ar": "values-ar", "bn": "values-bn", "ur": "values-ur",
+    "en": "values", "pl": "values-pl", "de": "values-de", "fr": "values-fr",
+    "es": "values-es", "pt": "values-pt",
 }
 
 PH = re.compile(r"%(\d+)\$[sdf.0-9]*[sdf]")

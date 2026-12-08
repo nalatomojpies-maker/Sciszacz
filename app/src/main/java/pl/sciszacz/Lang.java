@@ -10,10 +10,9 @@ final class Lang {
     static final String KEY = "language";
 
     /** Kody języków; "" = język systemu. */
-    static final String[] CODES = {"", "pl", "en", "de", "zh", "hi", "es", "ar", "fr", "bn", "pt", "ur", "id"};
+    static final String[] CODES = {"", "pl", "en", "de", "fr", "es", "pt"};
     /** Nazwy w danym języku (pierwsza pozycja pochodzi z tłumaczeń: „Systemowy”). */
-    static final String[] NAMES = {null, "Polski", "English", "Deutsch", "中文", "हिन्दी", "Español", "العربية",
-            "Français", "বাংলা", "Português", "اردو", "Bahasa Indonesia"};
+    static final String[] NAMES = {null, "Polski", "English", "Deutsch", "Français", "Español", "Português"};
 
     private static String cachedCode;
     private static Context cachedCtx;

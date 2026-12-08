@@ -13,7 +13,7 @@ cichnie, a po chwili ciszy płynnie wraca. Działa w tle, także przy zgaszonym 
 - Filtr nagłych hałasów (uderzenia, kaszel, kichnięcia)
 - Przyciski w powiadomieniu, także na ekranie blokady
 - Motywy: auto, ciemny, średni, jasny
-- 12 języków: PL, EN, DE, ZH, HI, ES, AR, FR, BN, PT, UR, ID
+- 6 języków: polski, angielski, niemiecki, francuski, hiszpański, portugalski
 - Aktualizacje z GitHuba z poziomu aplikacji
 
 ## Prywatność

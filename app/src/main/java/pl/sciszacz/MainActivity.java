@@ -106,7 +106,6 @@ public class MainActivity extends Activity {
         condensed = Typeface.create("sans-serif-condensed", Typeface.BOLD);
         mono = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
 
-        applySystemBars();
         frame = new FrameLayout(this);
         frame.setFitsSystemWindows(true);
         frame.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -134,6 +133,7 @@ public class MainActivity extends Activity {
         selectTab(prefs.getInt(TAB, 0));
 
         setContentView(frame);
+        applySystemBars(); // dopiero po setContentView — wcześniej okno nie istnieje (Android 11+)
         applyWindowFlags();
 
         if (!prefs.getBoolean(Prefs.WELCOME_SHOWN, false)) {
@@ -1177,7 +1177,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Theme.BG);
         getWindow().setNavigationBarColor(Theme.BG);
         if (Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController c = getWindow().getInsetsController();
+            WindowInsetsController c = getWindow().getDecorView().getWindowInsetsController();
             if (c != null) {
                 int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                         | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
