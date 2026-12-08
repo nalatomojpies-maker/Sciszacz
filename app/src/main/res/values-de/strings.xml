@@ -281,4 +281,6 @@
     <string name="notif_alarm_title">ALARM — Ton erkannt</string>
     <string name="notif_alarm_text">Tippen, um Breakdown zu öffnen</string>
     <string name="status_alarm">ALARM — Ton erkannt</string>
+    <string name="s_alarm_flash">Taschenlampe blinkt bei Alarm</string>
+    <string name="h_alarm_flash">Im ALARM-Modus blinkt die Taschenlampe etwa 3 s lang — sichtbar auch bei stummgeschaltetem Handy. Keine Kameraberechtigung nötig.</string>
 </resources>

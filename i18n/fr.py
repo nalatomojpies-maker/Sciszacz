@@ -189,4 +189,6 @@ S = {
 "notif_alarm_title": "ALARME — son détecté",
 "notif_alarm_text": "Touchez pour ouvrir Breakdown",
 "status_alarm": "ALARME — son détecté",
+"s_alarm_flash": "Faire clignoter la lampe en alarme",
+"h_alarm_flash": "En mode ALARME, la lampe du téléphone clignote environ 3 s — visible même téléphone en silencieux. Aucune autorisation de caméra requise.",
 }

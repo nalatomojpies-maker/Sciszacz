@@ -282,4 +282,6 @@
     <string name="notif_alarm_title">ALARM — sound detected</string>
     <string name="notif_alarm_text">Tap to open Breakdown</string>
     <string name="status_alarm">ALARM — sound detected</string>
+    <string name="s_alarm_flash">Flash the torch on alarm</string>
+    <string name="h_alarm_flash">In ALARM mode the phone\'s flashlight blinks for about 3 s — visible even when the phone is muted. No camera permission needed.</string>
 </resources>

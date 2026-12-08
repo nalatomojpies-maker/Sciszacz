@@ -78,7 +78,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile boolean wakeScreen;
     private volatile boolean passEnabled;
     private volatile boolean sleepPause, autoOffUnplugged;
-    private volatile boolean alarmMode;
+    private volatile boolean alarmMode, alarmFlash;
     private long lastAlarmMs;
     private volatile int beepSamples;                    // ile próbek sygnału alarmowego zostało
     private int beepPhase;
@@ -133,6 +133,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         duckFadeMs = Prefs.getInt(p, Prefs.DUCK_FADE_MS);
         pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
         alarmMode = Prefs.getBool(p, Prefs.ALARM_MODE);
+        alarmFlash = Prefs.getBool(p, Prefs.ALARM_FLASH);
         pauseHold = Prefs.getBool(p, Prefs.PAUSE_HOLD);
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
         headphonesOnly = p.getBoolean(Prefs.HEADPHONES_ONLY, true);
@@ -568,6 +569,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         lastAlarmMs = now;
         beepSamples = SAMPLE_RATE * 2;      // 2 s pisków w słuchawkach
         wakeUp();
+        if (alarmFlash) blinkTorch(24);
         if (vibrator != null && vibrator.hasVibrator()) {
             vibrator.vibrate(VibrationEffect.createWaveform(
                     new long[]{0, 400, 200, 400, 200, 400, 200, 800}, -1));
@@ -595,6 +597,33 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 .setAutoCancel(true)
                 .build());
         updateNotification();
+    }
+
+    private String torchId;
+
+    /** Miganie lampą błyskową (setTorchMode nie wymaga zgody na aparat). steps = liczba zmian stanu. */
+    private void blinkTorch(int steps) {
+        try {
+            android.hardware.camera2.CameraManager cm = getSystemService(android.hardware.camera2.CameraManager.class);
+            if (cm == null) return;
+            if (torchId == null) {
+                for (String id : cm.getCameraIdList()) {
+                    Boolean f = cm.getCameraCharacteristics(id)
+                            .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                    if (Boolean.TRUE.equals(f)) { torchId = id; break; }
+                }
+            }
+            if (torchId == null) return;
+            final String id = torchId;
+            for (int i = 0; i <= steps; i++) {
+                final boolean on = i < steps && i % 2 == 0;
+                main.postDelayed(() -> {
+                    try { cm.setTorchMode(id, on); } catch (Exception ignored) { }
+                }, i * 130L);
+            }
+        } catch (Exception ignored) {
+            // aparat zajęty albo brak lampy — pomijamy
+        }
     }
 
     private void stopFromBackground() {
@@ -927,6 +956,11 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             BatteryStats.sessionEnd(this);
         }
         main.removeCallbacksAndMessages(null);
+        if (torchId != null) {
+            try {
+                getSystemService(android.hardware.camera2.CameraManager.class).setTorchMode(torchId, false);
+            } catch (Exception ignored) { }
+        }
         if (ducked && pausedByUs) {
             if (!pauseHold) sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
         } else if (ducked && savedVolume >= 0) {

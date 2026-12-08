@@ -189,4 +189,6 @@ S = {
 "notif_alarm_title": "ALARM — sound detected",
 "notif_alarm_text": "Tap to open Breakdown",
 "status_alarm": "ALARM — sound detected",
+"s_alarm_flash": "Flash the torch on alarm",
+"h_alarm_flash": "In ALARM mode the phone's flashlight blinks for about 3 s — visible even when the phone is muted. No camera permission needed.",
 }

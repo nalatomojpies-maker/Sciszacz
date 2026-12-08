@@ -189,4 +189,6 @@ S = {
 "notif_alarm_title": "ALARMA — sonido detectado",
 "notif_alarm_text": "Toca para abrir Breakdown",
 "status_alarm": "ALARMA — sonido detectado",
+"s_alarm_flash": "Parpadeo de linterna en alarma",
+"h_alarm_flash": "En modo ALARMA la linterna del teléfono parpadea unos 3 s, visible aunque el teléfono esté en silencio. No requiere permiso de cámara.",
 }

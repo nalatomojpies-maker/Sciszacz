@@ -806,6 +806,7 @@ public class MainActivity extends Activity {
                 Prefs.DUCK_FADE_MS, 0, 3000, 100, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
         addProfileSwitch(re, R.string.s_vibrate, R.string.h_vibrate, Prefs.VIBRATE);
+        alarmFlashBox = (View) addProfileSwitch(re, R.string.s_alarm_flash, R.string.h_alarm_flash, Prefs.ALARM_FLASH).getParent();
         Switch passSw = addProfileSwitch(re, R.string.s_passthrough, R.string.h_passthrough, Prefs.PASSTHROUGH);
         View passBox = addSlider(re, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
                 v -> "+" + v + " dB");
@@ -1436,13 +1437,14 @@ public class MainActivity extends Activity {
     }
 
     // zależności od trybu reakcji
-    private View holdBox, fadeBox, duckFadeBox;
+    private View holdBox, fadeBox, duckFadeBox, alarmFlashBox;
 
     private void applyModeDeps() {
         int m = mode();
         setActive(duckFadeBox, m == 0);          // płynne ściszanie — tylko ŚCISZ
         setActive(holdBox, m != 2);              // STOP: wznawiasz ręcznie
         setActive(fadeBox, m != 2);
+        setActive(alarmFlashBox, m == 3);        // latarka — tylko w trybie ALARM
     }
 
     private Drawable thumb() {

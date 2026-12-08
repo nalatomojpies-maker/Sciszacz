@@ -189,4 +189,6 @@ S = {
 "notif_alarm_title": "ALARME — som detectado",
 "notif_alarm_text": "Toque para abrir o Breakdown",
 "status_alarm": "ALARME — som detectado",
+"s_alarm_flash": "Piscar a lanterna no alarme",
+"h_alarm_flash": "No modo ALARME a lanterna do celular pisca por cerca de 3 s — visível mesmo com o celular no silencioso. Não precisa de permissão da câmera.",
 }

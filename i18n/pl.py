@@ -205,4 +205,6 @@ S = {
 "notif_alarm_title": "ALARM — wykryto dźwięk",
 "notif_alarm_text": "Stuknij, by otworzyć Breakdown",
 "status_alarm": "ALARM — wykryto dźwięk",
+"s_alarm_flash": "Miganie latarką przy alarmie",
+"h_alarm_flash": "W trybie ALARM lampa błyskowa telefonu miga przez ok. 3 s — widać to nawet przy wyciszonym telefonie. Nie wymaga zgody na aparat.",
 }

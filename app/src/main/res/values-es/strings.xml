@@ -281,4 +281,6 @@
     <string name="notif_alarm_title">ALARMA — sonido detectado</string>
     <string name="notif_alarm_text">Toca para abrir Breakdown</string>
     <string name="status_alarm">ALARMA — sonido detectado</string>
+    <string name="s_alarm_flash">Parpadeo de linterna en alarma</string>
+    <string name="h_alarm_flash">En modo ALARMA la linterna del teléfono parpadea unos 3 s, visible aunque el teléfono esté en silencio. No requiere permiso de cámara.</string>
 </resources>

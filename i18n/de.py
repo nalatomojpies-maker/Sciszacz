@@ -189,4 +189,6 @@ S = {
 "notif_alarm_title": "ALARM — Ton erkannt",
 "notif_alarm_text": "Tippen, um Breakdown zu öffnen",
 "status_alarm": "ALARM — Ton erkannt",
+"s_alarm_flash": "Taschenlampe blinkt bei Alarm",
+"h_alarm_flash": "Im ALARM-Modus blinkt die Taschenlampe etwa 3 s lang — sichtbar auch bei stummgeschaltetem Handy. Keine Kameraberechtigung nötig.",
 }
