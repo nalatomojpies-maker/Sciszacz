@@ -42,6 +42,13 @@ final class Prefs {
     static final String ALARM_MODE = "alarm_mode";        // tryb ALARM
     static final String ALARM_FLASH = "alarm_flash";      // miganie latarką przy alarmie
 
+    static final String AMB_GAIN = "amb_gain";           // 0..30 dB
+    static final String AMB_LOW = "amb_low";             // 50..600 Hz
+    static final String AMB_HIGH = "amb_high";           // 2000..8000 Hz
+    static final String AMB_LIMIT = "amb_limit";         // -30..-1 dBFS
+    static final String AMB_GATE = "amb_gate";           // 0..10
+    static final String AMB_ALARM = "amb_alarm";         // alarm przy wykryciu dźwięku
+
     private static final String[] INT_KEYS = {THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED,
             LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB,
             AMB_GAIN, AMB_LOW, AMB_HIGH, AMB_LIMIT, AMB_GATE};
@@ -68,12 +75,6 @@ final class Prefs {
     static final String SHOW_PLAYER = "show_player";
     static final String SHOW_VOLUME = "show_volume";
     // wzmacnianie otoczenia
-    static final String AMB_GAIN = "amb_gain";           // 0..30 dB
-    static final String AMB_LOW = "amb_low";             // 50..600 Hz
-    static final String AMB_HIGH = "amb_high";           // 2000..8000 Hz
-    static final String AMB_LIMIT = "amb_limit";         // -30..-1 dBFS
-    static final String AMB_GATE = "amb_gate";           // 0..10
-    static final String AMB_ALARM = "amb_alarm";         // alarm przy wykryciu dźwięku
 
     static final int MIC_PHONE = 0;
     static final int MIC_HEADSET = 1;
