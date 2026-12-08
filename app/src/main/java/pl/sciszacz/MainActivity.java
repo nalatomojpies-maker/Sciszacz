@@ -296,18 +296,24 @@ public class MainActivity extends Activity {
         mon.addView(meter, lp(-1, -2, 0, 6, 0, 0));
         readout = label("", 9, Theme.TEXT_FAINT);
         readout.setTypeface(Typeface.MONOSPACE);
-        readout.setLines(2);           // stała wysokość — komunikaty nie zmieniają rozmiaru monitora
         readout.setMaxLines(2);
-        readout.setSingleLine(false);
-        mon.addView(readout);
+        readout.setIncludeFontPadding(false);
+        readout.setLineSpacing(0, 1f);
+        // sztywna wysokość w pikselach — znaki z innych krojów (np. ✕) nie zmienią rozmiaru monitora
+        mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
+
+        LinearLayout duckBox = vbox();
+        LinearLayout modeCard = vbox();
+        modeCard.setBackground(new Plate(density, Theme.CARD_TOP, Theme.CARD, Theme.CARD_STROKE, 0, 10));
+        modeCard.setPadding(dp(12), dp(4), dp(12), dp(10));
+        addModeSelector(modeCard, duckBox);
+        page.addView(modeCard, lp(-1, -2, 0, 10, 0, 0));
 
         LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), null);
         addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 5, true,
                 v -> Math.round((300 - v) * 100f / 270f) + "%");
         addSlider(set, R.string.s_reaction, R.string.h_reaction,
                 Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
-        LinearLayout duckBox = vbox();
-        addModeSelector(set, duckBox);
         set.addView(duckBox);
         addSlider(duckBox, R.string.s_duck_to, R.string.h_duck_to, Prefs.DUCK_PERCENT, 0, 80, 1, false,
                 v -> v == 0 ? t(R.string.val_silence) : v + "%");
@@ -544,11 +550,11 @@ public class MainActivity extends Activity {
 
     /** Tryb reakcji: ŚCISZ / PAUZA / STOP. */
     private void addModeSelector(LinearLayout parent, View duckBox) {
-        parent.addView(labelRow(t(R.string.s_mode), t(R.string.h_mode), null), lp(-1, -2, 0, 12, 0, 4));
+        parent.addView(labelRow(t(R.string.s_mode), t(R.string.h_mode), null), lp(-1, -2, 0, 6, 0, 4));
         int[] names = {R.string.mode_duck, R.string.mode_pause, R.string.mode_stop};
         LinearLayout seg = hbox();
         seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
-        seg.setPadding(dp(3), dp(3), dp(3), dp(3));
+        seg.setPadding(dp(2), dp(2), dp(2), dp(2));
         TextView[] items = new TextView[3];
         Runnable paint = () -> {
             int m = mode();
@@ -562,19 +568,19 @@ public class MainActivity extends Activity {
         };
         for (int i = 0; i < 3; i++) {
             final int idx = i;
-            TextView m = label(t(names[i]), 11, Theme.TEXT_DIM);
+            TextView m = label(t(names[i]), 9, Theme.TEXT_DIM);
             m.setTypeface(condensed);
             m.setLetterSpacing(0.16f);
             m.setGravity(Gravity.CENTER);
             m.setSingleLine(true);
-            fitText(m, 8, 11);
+            fitText(m, 7, 9);
             m.setOnClickListener(v -> {
                 Prefs.putBool(prefs, Prefs.PAUSE_MODE, idx > 0);
                 Prefs.putBool(prefs, Prefs.PAUSE_HOLD, idx == 2);
                 paint.run();
             });
             items[i] = m;
-            seg.addView(m, new LinearLayout.LayoutParams(0, dp(30), 1));
+            seg.addView(m, new LinearLayout.LayoutParams(0, dp(23), 1));
         }
         parent.addView(seg);
         paint.run();
