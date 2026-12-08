@@ -322,10 +322,11 @@ public class MainActivity extends Activity {
         set.addView(duckBox);
         addSlider(duckBox, R.string.s_duck_to, R.string.h_duck_to, Prefs.DUCK_PERCENT, 0, 80, 1, false,
                 v -> v == 0 ? t(R.string.val_silence) : v + "%");
-        addSlider(set, R.string.s_hold, R.string.h_hold, Prefs.HOLD_MS, 500, 15000, 250, false,
+        holdBox = addSlider(set, R.string.s_hold, R.string.h_hold, Prefs.HOLD_MS, 500, 15000, 250, false,
                 v -> String.format(Locale.US, "%.1f s", v / 1000f));
-        addSlider(set, R.string.s_fade, R.string.h_fade, Prefs.FADE_MS, 0, 10000, 250, false,
+        fadeBox = addSlider(set, R.string.s_fade, R.string.h_fade, Prefs.FADE_MS, 0, 10000, 250, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
+        applyModeDeps();
         TextView more = hint(t(R.string.more_settings));
         more.setGravity(Gravity.CENTER);
         set.addView(more, lp(-1, -2, 0, 14, 0, 0));
@@ -648,6 +649,7 @@ public class MainActivity extends Activity {
                         ? new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6) : null);
             }
             duckBox.setVisibility(m == 0 ? View.VISIBLE : View.GONE);
+            applyModeDeps();
         };
         for (int i = 0; i < 3; i++) {
             final int idx = i;
@@ -733,9 +735,10 @@ public class MainActivity extends Activity {
         LinearLayout d = card(page, t(R.string.card_detect, prof), null);
         addSlider(d, R.string.s_thresh, R.string.h_thresh,
                 Prefs.THRESH_X10, 30, 300, 5, false, v -> String.format(Locale.US, "%.1f dB", v / 10f));
-        addProfileSwitch(d, R.string.s_noise, R.string.h_noise, Prefs.IMPULSE_FILTER);
-        addSlider(d, R.string.s_noise_strength, R.string.h_noise_strength,
+        Switch noiseSw = addProfileSwitch(d, R.string.s_noise, R.string.h_noise, Prefs.IMPULSE_FILTER);
+        View noiseBox = addSlider(d, R.string.s_noise_strength, R.string.h_noise_strength,
                 Prefs.FILTER_STRENGTH, 1, 10, 1, false, v -> v + "/10");
+        linkSwitch(noiseSw, Prefs.IMPULSE_FILTER, noiseBox);
         addSlider(d, R.string.s_gate, R.string.h_gate,
                 Prefs.GATE_DB, -80, -30, 1, false, v -> v + " dB");
         addSlider(d, R.string.s_adapt, R.string.h_adapt,
@@ -754,13 +757,15 @@ public class MainActivity extends Activity {
 
         // ---- reakcja
         LinearLayout re = card(page, t(R.string.card_reaction, prof), null);
-        addSlider(re, R.string.s_duck_fade, R.string.h_duck_fade,
+        duckFadeBox = addSlider(re, R.string.s_duck_fade, R.string.h_duck_fade,
                 Prefs.DUCK_FADE_MS, 0, 3000, 100, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
         addProfileSwitch(re, R.string.s_vibrate, R.string.h_vibrate, Prefs.VIBRATE);
-        addProfileSwitch(re, R.string.s_passthrough, R.string.h_passthrough, Prefs.PASSTHROUGH);
-        addSlider(re, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
+        Switch passSw = addProfileSwitch(re, R.string.s_passthrough, R.string.h_passthrough, Prefs.PASSTHROUGH);
+        View passBox = addSlider(re, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
                 v -> "+" + v + " dB");
+        linkSwitch(passSw, Prefs.PASSTHROUGH, passBox);
+        applyModeDeps();
 
         // ---- mikrofon
         LinearLayout mic = card(page, t(R.string.card_mic), null);
@@ -1313,8 +1318,10 @@ public class MainActivity extends Activity {
     private interface Fmt { String of(int v); }
 
     /** Suwak z „?” i przyciskami −/+; invert = w prawo maleje zapisana wartość (czułość). */
-    private void addSlider(LinearLayout parent, int nameRes, int helpRes, String key,
+    private LinearLayout addSlider(LinearLayout outer, int nameRes, int helpRes, String key,
                            int min, int max, int step, boolean invert, Fmt fmt) {
+        LinearLayout parent = vbox();
+        outer.addView(parent);
         TextView val = label("", 12, Theme.ACCENT_HOT);
         val.setTypeface(mono);
         parent.addView(labelRow(t(nameRes), t(helpRes), val), lp(-1, -2, 0, 12, 0, 0));
@@ -1363,6 +1370,32 @@ public class MainActivity extends Activity {
         // −/+ działają „wizualnie”: minus zawsze w lewo, plus w prawo
         minus.setOnClickListener(v -> s.setProgress(Math.max(0, s.getProgress() - 1)));
         plus.setOnClickListener(v -> s.setProgress(Math.min(s.getMax(), s.getProgress() + 1)));
+        return parent;
+    }
+
+    /** Wyszarza i blokuje (albo odblokowuje) widok razem z zawartością. */
+    private static void setActive(View v, boolean on) {
+        if (v == null) return;
+        v.setAlpha(on ? 1f : 0.35f);
+        setEnabledDeep(v, on);
+    }
+
+    private static void setEnabledDeep(View v, boolean on) {
+        v.setEnabled(on);
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) setEnabledDeep(g.getChildAt(i), on);
+        }
+    }
+
+    // zależności od trybu reakcji
+    private View holdBox, fadeBox, duckFadeBox;
+
+    private void applyModeDeps() {
+        int m = mode();
+        setActive(duckFadeBox, m == 0);          // płynne ściszanie — tylko ŚCISZ
+        setActive(holdBox, m != 2);              // STOP: wznawiasz ręcznie
+        setActive(fadeBox, m != 2);
     }
 
     private Drawable thumb() {
@@ -1375,10 +1408,20 @@ public class MainActivity extends Activity {
         return th;
     }
 
-    private void addProfileSwitch(LinearLayout parent, int nameRes, int helpRes, String key) {
+    private Switch addProfileSwitch(LinearLayout parent, int nameRes, int helpRes, String key) {
         Switch sw = makeSwitch(parent, nameRes, helpRes);
         sw.setChecked(Prefs.getBool(prefs, key));
         sw.setOnCheckedChangeListener((b, c) -> Prefs.putBool(prefs, key, c));
+        return sw;
+    }
+
+    /** Przełącznik, od którego zależy suwak — wyłączenie wyszarza suwak. */
+    private void linkSwitch(Switch sw, String key, View dependent) {
+        setActive(dependent, sw.isChecked());
+        sw.setOnCheckedChangeListener((b, c) -> {
+            Prefs.putBool(prefs, key, c);
+            setActive(dependent, c);
+        });
     }
 
     private void addCommonSwitch(LinearLayout parent, int nameRes, int helpRes, String key, boolean def) {
