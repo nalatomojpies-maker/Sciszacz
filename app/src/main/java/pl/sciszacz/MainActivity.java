@@ -267,6 +267,11 @@ public class MainActivity extends Activity {
         chipWrap.addView(chipScroll);
         page.addView(chipWrap, lp(-1, -2, 0, 10, 0, 0));
 
+        LinearLayout duckBox = vbox();
+        modeCard = card(page, t(R.string.s_mode).toUpperCase(Locale.getDefault()), t(R.string.h_mode));
+        modeCard.setPadding(dp(16), dp(12), dp(16), dp(12));
+        addModeSelector(modeCard, duckBox);
+
         LinearLayout mon = card(page, t(R.string.card_monitor), t(R.string.h_monitor));
         LinearLayout monHead = (LinearLayout) mon.getChildAt(0);
         TextView cal = label("", 10, Theme.TEXT);
@@ -286,7 +291,7 @@ public class MainActivity extends Activity {
             ListenService.recalibrate = true;
             toast(t(R.string.toast_calibrating));
         });
-        LinearLayout.LayoutParams calLp = new LinearLayout.LayoutParams(dp(27), dp(23));
+        LinearLayout.LayoutParams calLp = new LinearLayout.LayoutParams(dp(28), dp(24));
         calLp.gravity = Gravity.CENTER_VERTICAL;
         monHead.addView(cal, monHead.getChildCount() - 1, calLp);
         meter = new LevelMeter(this);
@@ -304,12 +309,6 @@ public class MainActivity extends Activity {
         // sztywna wysokość w pikselach — znaki z innych krojów (np. ✕) nie zmienią rozmiaru monitora
         mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
 
-        LinearLayout duckBox = vbox();
-        modeCard = vbox();
-        modeCard.setBackground(new Plate(density, Theme.CARD_TOP, Theme.CARD, Theme.CARD_STROKE, 0, 10));
-        modeCard.setPadding(dp(12), dp(4), dp(12), dp(10));
-        addModeSelector(modeCard, duckBox);
-        page.addView(modeCard, lp(-1, -2, 0, 10, 0, 0));
 
         LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), null);
         setCard = set;
@@ -330,7 +329,7 @@ public class MainActivity extends Activity {
         set.addView(more, lp(-1, -2, 0, 14, 0, 0));
 
         makeCollapsible(monCard, "ui_mon_collapsed", null);
-        makeCollapsible(setCard, "ui_set_collapsed", modeCard);
+        makeCollapsible(setCard, "ui_set_collapsed", null);
         applyMainSizes();
     }
 
@@ -382,7 +381,7 @@ public class MainActivity extends Activity {
             chev.setCompoundDrawablesRelative(d, null, null, null);
             chev.setPaddingRelative(dp(5), 0, 0, 0);
         }
-        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(27), dp(23));
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(28), dp(24));
         l.setMarginStart(dp(7));
         l.gravity = Gravity.CENTER_VERTICAL;
         head.addView(chev, l);
@@ -632,7 +631,7 @@ public class MainActivity extends Activity {
 
     /** Tryb reakcji: ŚCISZ / PAUZA / STOP. */
     private void addModeSelector(LinearLayout parent, View duckBox) {
-        parent.addView(labelRow(t(R.string.s_mode), t(R.string.h_mode), null), lp(-1, -2, 0, 6, 0, 4));
+
         int[] names = {R.string.mode_duck, R.string.mode_pause, R.string.mode_stop};
         LinearLayout seg = hbox();
         seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
@@ -664,7 +663,7 @@ public class MainActivity extends Activity {
             items[i] = m;
             seg.addView(m, new LinearLayout.LayoutParams(0, dp(23), 1));
         }
-        parent.addView(seg);
+        parent.addView(seg, lp(-1, -2, 0, 8, 0, 0));
         paint.run();
     }
 
@@ -1311,6 +1310,7 @@ public class MainActivity extends Activity {
         c.setPadding(dp(16), dp(14), dp(16), dp(18));
         LinearLayout head = hbox();
         head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setMinimumHeight(dp(28));
         View mark = new View(this);
         mark.setBackgroundColor(Theme.ACCENT);
         head.addView(mark, new LinearLayout.LayoutParams(dp(3), dp(13)));
@@ -1666,7 +1666,8 @@ public class MainActivity extends Activity {
         boolean paused = on && ListenService.listenPaused;
         boolean voice = on && !paused && ListenService.voiceNow;
         power.set(on, voice, paused);
-        meter.set(on, ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb, voice);
+        boolean monOpen = !prefs.getBoolean("ui_mon_collapsed", false);
+        if (monOpen) meter.set(on, ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb, voice);
 
         int err = ListenService.error;
         int st;
@@ -1701,12 +1702,19 @@ public class MainActivity extends Activity {
             if (volBar.getProgress() != cur) volBar.setProgress(cur);
         }
 
-        readout.setVisibility(prefs.getBoolean(Prefs.MONITOR_TEXT, true) ? View.VISIBLE : View.GONE);
+        boolean showText = monOpen && prefs.getBoolean(Prefs.MONITOR_TEXT, true);
+        readout.setVisibility(showText ? View.VISIBLE : View.GONE);
+        if (showText) {
+            if (on) {
+                boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;
+                String r = String.format(Locale.US, getString(R.string.readout),
+                        ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb, ListenService.voicing);
+                readout.setText(rejected ? r + "\n" + t(R.string.noise_rejected) : r);
+            } else {
+                readout.setText(t(R.string.meter_legend));
+            }
+        }
         if (on) {
-            boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;
-            String r = String.format(Locale.US, getString(R.string.readout),
-                    ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb, ListenService.voicing);
-            readout.setText(rejected ? r + "\n" + t(R.string.noise_rejected) : r);
             setChip(chipMic, t(ListenService.usingHeadsetMic ? R.string.chip_mic_headset
                     : R.string.chip_mic_phone), true);
             setChip(chipPhones, t(ListenService.headphonesOn ? R.string.chip_phones_ok
@@ -1714,7 +1722,6 @@ public class MainActivity extends Activity {
             setChip(chipMusic, t(ListenService.musicOn ? R.string.chip_music_on
                     : R.string.chip_silence), ListenService.musicOn);
         } else {
-            readout.setText(t(R.string.meter_legend));
             setChip(chipMic, t(R.string.chip_mic), false);
             setChip(chipPhones, t(R.string.chip_phones), false);
             setChip(chipMusic, t(R.string.chip_music), false);

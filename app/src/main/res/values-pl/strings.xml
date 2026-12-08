@@ -43,7 +43,7 @@
     <string name="h_sensitivity">Jak łatwo aplikacja uznaje dźwięk za głos. Wyżej = reaguje na cichszą mowę, ale łatwiej o fałszywy alarm. Niżej = tylko wyraźna, głośna mowa.</string>
     <string name="s_reaction">Czas reakcji</string>
     <string name="h_reaction">Ile głosu musi usłyszeć, zanim zareaguje. Krócej = szybciej ścisza; dłużej = ignoruje krótkie dźwięki i rzadziej się myli.</string>
-    <string name="s_mode">Gdy ktoś mówi</string>
+    <string name="s_mode">Po wykryciu dźwięku</string>
     <string name="mode_duck">ŚCISZ</string>
     <string name="mode_pause">PAUZA</string>
     <string name="mode_stop">STOP</string>

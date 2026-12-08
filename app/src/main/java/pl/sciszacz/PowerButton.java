@@ -74,7 +74,8 @@ public class PowerButton extends View {
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
-        float k = heightDp / 82f;                 // skala względem rozmiaru bazowego
+        float k = heightDp / 82f;                 // skala przycisku
+        float kt = 1f + (k - 1f) * 0.3f;          // napis i ikona rosną dużo wolniej niż przycisk
         float pad = 5 * d, rad = 18 * d * Math.min(1.6f, k);
         r.set(pad, pad, w - pad, h - pad);
 
@@ -95,22 +96,22 @@ public class PowerButton extends View {
         ring.setColor(on ? (voice ? Theme.ACCENT_HOT : Theme.ACCENT) : Theme.CTRL_STROKE);
         c.drawRoundRect(r, rad, rad, ring);
 
-        float cy = r.centerY(), ir = 13 * d * k;
-        float cx = r.left + Math.max(42 * d, ir * 3.2f);
-        icon.setStrokeWidth(3f * d * Math.min(1.5f, k));
+        float cy = r.centerY(), ir = 13 * d * kt;
+        float cx = r.left + 42 * d * kt;
+        icon.setStrokeWidth(3f * d * kt);
         icon.setColor(on ? Theme.ACCENT_HOT : Theme.TEXT_DIM);
         c.drawArc(cx - ir, cy - ir, cx + ir, cy + ir, -60, 300, false, icon);
-        c.drawLine(cx, cy - ir - 3 * d * k, cx, cy - 2 * d * k, icon);
+        c.drawLine(cx, cy - ir - 3 * d * kt, cx, cy - 2 * d * kt, icon);
 
         Context x = getContext();
         float tx = r.centerX() + 18 * d;
-        text.setTextSize(26 * d * k);
-        sub.setTextSize(9 * d * Math.min(1.5f, k));
+        text.setTextSize(26 * d * kt);
+        sub.setTextSize(9 * d * kt);
         text.setColor(on ? Theme.TEXT : Theme.TEXT_DIM);
-        c.drawText(x.getString(on ? R.string.power_stop : R.string.power_start), tx, cy + 4 * d * k, text);
+        c.drawText(x.getString(on ? R.string.power_stop : R.string.power_start), tx, cy + 4 * d * kt, text);
         String s = x.getString(!on ? R.string.power_sub_off : paused ? R.string.power_sub_paused
                 : voice ? R.string.power_sub_voice : R.string.power_sub_listen);
         sub.setColor(on && voice ? Theme.ACCENT_HOT : Theme.TEXT_DIM);
-        c.drawText(s, tx, cy + 20 * d * k, sub);
+        c.drawText(s, tx, cy + 20 * d * kt, sub);
     }
 }

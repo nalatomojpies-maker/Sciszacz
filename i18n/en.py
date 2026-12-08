@@ -21,7 +21,7 @@ S = {
 "h_sensitivity": "How easily a sound counts as a voice. Higher = reacts to quieter speech but false alarms are more likely. Lower = only clear, loud speech.",
 "s_reaction": "Reaction time",
 "h_reaction": "How much voice it must hear before reacting. Shorter = lowers faster; longer = ignores short sounds and makes fewer mistakes.",
-"s_mode": "When someone talks", "mode_duck": "LOWER", "mode_pause": "PAUSE", "mode_stop": "STOP",
+"s_mode": "When sound is detected", "mode_duck": "LOWER", "mode_pause": "PAUSE", "mode_stop": "STOP",
 "h_mode": "LOWER — audio gets quieter and smoothly comes back after the conversation.\nPAUSE — the track stops and resumes by itself after silence.\nSTOP — the track stops; you press play yourself.",
 "s_duck_to": "Lower to", "h_duck_to": "What percentage of the current volume to lower the audio to. 0% = complete silence.",
 "val_silence": "silence", "val_instant": "instantly",

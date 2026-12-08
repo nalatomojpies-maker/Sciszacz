@@ -43,7 +43,7 @@
     <string name="h_sensitivity">Avec quelle facilité un son est considéré comme une voix. Plus haut = réagit à une voix plus faible, mais plus de fausses alertes. Plus bas = seulement une voix claire et forte.</string>
     <string name="s_reaction">Temps de réaction</string>
     <string name="h_reaction">Combien de voix il faut entendre avant de réagir. Plus court = baisse plus vite ; plus long = ignore les sons brefs et se trompe moins.</string>
-    <string name="s_mode">Quand quelqu\'un parle</string>
+    <string name="s_mode">Quand un son est détecté</string>
     <string name="mode_duck">BAISSER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOP</string>

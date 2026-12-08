@@ -21,7 +21,7 @@ S = {
 "h_sensitivity": "Wie leicht ein Geräusch als Stimme gilt. Höher = reagiert auf leisere Sprache, aber mehr Fehlalarme. Niedriger = nur klare, laute Sprache.",
 "s_reaction": "Reaktionszeit",
 "h_reaction": "Wie lange eine Stimme zu hören sein muss, bevor reagiert wird. Kürzer = senkt schneller; länger = ignoriert kurze Geräusche und irrt seltener.",
-"s_mode": "Wenn jemand spricht", "mode_duck": "LEISER", "mode_pause": "PAUSE", "mode_stop": "STOPP",
+"s_mode": "Bei erkanntem Ton", "mode_duck": "LEISER", "mode_pause": "PAUSE", "mode_stop": "STOPP",
 "h_mode": "LEISER — die Wiedergabe wird leiser und kommt nach dem Gespräch sanft zurück.\nPAUSE — der Titel stoppt und läuft nach der Stille von selbst weiter.\nSTOPP — der Titel stoppt; du drückst selbst auf Wiedergabe.",
 "s_duck_to": "Leiser auf", "h_duck_to": "Auf wie viel Prozent der aktuellen Lautstärke die Wiedergabe abgesenkt wird. 0% = völlige Stille.",
 "val_silence": "Stille", "val_instant": "sofort",

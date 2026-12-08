@@ -27,7 +27,7 @@ S = {
 "h_sensitivity": "Jak łatwo aplikacja uznaje dźwięk za głos. Wyżej = reaguje na cichszą mowę, ale łatwiej o fałszywy alarm. Niżej = tylko wyraźna, głośna mowa.",
 "s_reaction": "Czas reakcji",
 "h_reaction": "Ile głosu musi usłyszeć, zanim zareaguje. Krócej = szybciej ścisza; dłużej = ignoruje krótkie dźwięki i rzadziej się myli.",
-"s_mode": "Gdy ktoś mówi", "mode_duck": "ŚCISZ", "mode_pause": "PAUZA", "mode_stop": "STOP",
+"s_mode": "Po wykryciu dźwięku", "mode_duck": "ŚCISZ", "mode_pause": "PAUZA", "mode_stop": "STOP",
 "h_mode": "ŚCISZ — odtwarzany dźwięk cichnie i płynnie wraca po rozmowie.\nPAUZA — odtwarzanie zatrzymuje się i samo rusza po ciszy.\nSTOP — odtwarzanie zatrzymuje się; play włączasz ręcznie.",
 "s_duck_to": "Ścisz do", "h_duck_to": "Do ilu procent obecnej głośności ściszyć odtwarzany dźwięk. 0% = całkowita cisza.",
 "val_silence": "cisza", "val_instant": "od razu",

@@ -43,7 +43,7 @@
     <string name="h_sensitivity">Com que facilidade um som é considerado voz. Mais alta = reage a falas mais baixas, mas há mais alarmes falsos. Mais baixa = só fala clara e alta.</string>
     <string name="s_reaction">Tempo de reação</string>
     <string name="h_reaction">Quanta voz precisa ouvir antes de reagir. Menos = abaixa mais rápido; mais = ignora sons curtos e erra menos.</string>
-    <string name="s_mode">Quando alguém fala</string>
+    <string name="s_mode">Ao detectar som</string>
     <string name="mode_duck">ABAIXAR</string>
     <string name="mode_pause">PAUSAR</string>
     <string name="mode_stop">PARAR</string>

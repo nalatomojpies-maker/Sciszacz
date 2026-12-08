@@ -21,7 +21,7 @@ S = {
 "h_sensitivity": "Con qué facilidad un sonido se considera voz. Más alta = reacciona a voces más bajas, pero hay más falsas alarmas. Más baja = solo voz clara y fuerte.",
 "s_reaction": "Tiempo de reacción",
 "h_reaction": "Cuánta voz debe oír antes de reaccionar. Menos = baja antes; más = ignora sonidos cortos y se equivoca menos.",
-"s_mode": "Cuando alguien habla", "mode_duck": "BAJAR", "mode_pause": "PAUSA", "mode_stop": "PARAR",
+"s_mode": "Al detectar sonido", "mode_duck": "BAJAR", "mode_pause": "PAUSA", "mode_stop": "PARAR",
 "h_mode": "BAJAR — el sonido baja y vuelve suavemente tras la conversación.\nPAUSA — la canción se detiene y continúa sola tras el silencio.\nPARAR — la canción se detiene; tú pulsas reproducir.",
 "s_duck_to": "Bajar al", "h_duck_to": "A qué porcentaje del volumen actual bajar el sonido. 0% = silencio total.",
 "val_silence": "silencio", "val_instant": "al instante",

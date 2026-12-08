@@ -44,7 +44,7 @@
     <string name="h_sensitivity">How easily a sound counts as a voice. Higher = reacts to quieter speech but false alarms are more likely. Lower = only clear, loud speech.</string>
     <string name="s_reaction">Reaction time</string>
     <string name="h_reaction">How much voice it must hear before reacting. Shorter = lowers faster; longer = ignores short sounds and makes fewer mistakes.</string>
-    <string name="s_mode">When someone talks</string>
+    <string name="s_mode">When sound is detected</string>
     <string name="mode_duck">LOWER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOP</string>
