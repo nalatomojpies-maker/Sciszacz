@@ -413,8 +413,9 @@ public class MainActivity extends Activity {
         LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), null);
         setCard = set;
         monCard = mon;
-        detectDeps.add(coachSens = addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 5, true,
-                v -> Math.round((300 - v) * 100f / 270f) + "%"));
+        detectDeps.add(coachSens = addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 1, true,
+                v -> String.format(Locale.US, "%d%% · %.1f dB", Math.round((300 - v) * 100f / 270f), v / 10f)));
+        makeExact(lastSliderVal, Prefs.THRESH_X10);
         detectDeps.add((View) addProfileSwitch(set, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE).getParent());
         if (pro) detectDeps.add(addSlider(set, R.string.s_reaction, R.string.h_reaction,
                 Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms"));
@@ -587,7 +588,7 @@ public class MainActivity extends Activity {
             // tryb adaptacyjny: próg = górna granica tła + 0,6 × ustawienie
             diff = (db - ListenService.adaptBase) / 0.6f;
         }
-        int th = Math.round(diff * 10f / 5f) * 5; // krok 0,5 dB
+        int th = Math.round(diff * 10f);          // krok 0,1 dB
         th = Math.max(30, Math.min(300, th));
         Prefs.putInt(prefs, Prefs.THRESH_X10, th);
         List<Runnable> g = sliderSync.get(Prefs.THRESH_X10);
@@ -1067,7 +1068,8 @@ public class MainActivity extends Activity {
         Switch adSw = addProfileSwitch(d, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
         advDetectDeps.add((View) adSw.getParent());
         advDetectDeps.add(addSlider(d, R.string.s_thresh, R.string.h_thresh,
-                Prefs.THRESH_X10, 30, 300, 5, false, v -> String.format(Locale.US, "%.1f dB", v / 10f)));
+                Prefs.THRESH_X10, 30, 300, 1, false, v -> String.format(Locale.US, "%.1f dB", v / 10f)));
+        makeExact(lastSliderVal, Prefs.THRESH_X10);
         Switch noiseSw = addProfileSwitch(d, R.string.s_noise, R.string.h_noise, Prefs.IMPULSE_FILTER);
         View noiseBox = addSlider(d, R.string.s_noise_strength, R.string.h_noise_strength,
                 Prefs.FILTER_STRENGTH, 1, 10, 1, false, v -> v + "/10");
@@ -1986,6 +1988,7 @@ public class MainActivity extends Activity {
         outer.addView(parent);
         TextView val = label("", 12, Theme.ACCENT_HOT);
         val.setTypeface(mono);
+        lastSliderVal = val;
         parent.addView(labelRow(t(nameRes), t(helpRes), val), lp(-1, -2, 0, 12, 0, 0));
 
         LinearLayout row = hbox();
@@ -2032,7 +2035,60 @@ public class MainActivity extends Activity {
         // −/+ działają „wizualnie”: minus zawsze w lewo, plus w prawo
         minus.setOnClickListener(v -> s.setProgress(Math.max(0, s.getProgress() - 1)));
         plus.setOnClickListener(v -> s.setProgress(Math.min(s.getMax(), s.getProgress() + 1)));
+        autoRepeat(minus);
+        autoRepeat(plus);
         return parent;
+    }
+
+    private TextView lastSliderVal;
+
+    /** Przytrzymanie −/+ zmienia wartość seriami (coraz szybciej). */
+    @SuppressWarnings("ClickableViewAccessibility")
+    private void autoRepeat(View b) {
+        android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final int[] n = {0};
+        Runnable[] rep = new Runnable[1];
+        rep[0] = () -> {
+            if (!b.isPressed() || !b.isEnabled()) return;
+            b.performClick();
+            n[0]++;
+            h.postDelayed(rep[0], n[0] < 8 ? 110 : 40);
+        };
+        b.setOnLongClickListener(v -> { n[0] = 0; h.post(rep[0]); return true; });
+    }
+
+    /** Stuknięcie w wartość progu: wpisanie dokładnej liczby dB (co 0,1). */
+    private void makeExact(TextView val, String key) {
+        val.setPadding(dp(8), dp(4), 0, dp(4));
+        val.setPaintFlags(val.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        val.setOnClickListener(v -> {
+            android.widget.EditText in = new android.widget.EditText(this);
+            in.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            in.setText(String.format(Locale.US, "%.1f", Prefs.getInt(prefs, key) / 10f));
+            in.setSelectAllOnFocus(true);
+            in.setTextColor(Theme.TEXT);
+            LinearLayout box = vbox();
+            box.setPadding(dp(20), dp(8), dp(20), 0);
+            box.addView(hint(t(R.string.exact_thresh_hint)));
+            box.addView(in);
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(t(R.string.exact_thresh_title))
+                    .setView(box)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        try {
+                            float db = Float.parseFloat(in.getText().toString().replace(',', '.').trim());
+                            int x = Math.max(30, Math.min(300, Math.round(db * 10f)));
+                            Prefs.putInt(prefs, key, x);
+                            List<Runnable> g = sliderSync.get(key);
+                            if (g != null) for (Runnable r : new ArrayList<>(g)) r.run();
+                        } catch (NumberFormatException e) {
+                            toast(t(R.string.exact_thresh_hint));
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            in.requestFocus();
+        });
     }
 
     /** Wyszarza i blokuje (albo odblokowuje) widok razem z zawartością. */

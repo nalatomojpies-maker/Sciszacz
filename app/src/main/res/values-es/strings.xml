@@ -40,7 +40,7 @@
     <string name="noise_rejected">✕ ruido filtrado</string>
     <string name="card_settings">AJUSTES · %1$s</string>
     <string name="s_sensitivity">Sensibilidad</string>
-    <string name="h_sensitivity">Con qué facilidad un sonido cuenta como voz. Más alto = reacciona a voz más baja, pero más falsas alarmas. Más bajo = solo voz clara y fuerte. Con la calibración adaptativa fija el margen sobre el fondo actual. En modo ENTORNO solo actúa con la alarma activada.</string>
+    <string name="h_sensitivity">Con qué facilidad un sonido cuenta como voz. Más alto = reacciona a voz más baja, pero más falsas alarmas. Más bajo = solo voz clara y fuerte. Con la calibración adaptativa fija el margen sobre el fondo actual. En modo ENTORNO solo actúa con la alarma activada. Ajuste fino: +/− cambian 0,1 dB (mantén pulsado para ir más rápido) y tocar el valor permite escribir un número.</string>
     <string name="s_reaction">Tiempo de reacción</string>
     <string name="h_reaction">Cuánta voz debe oír antes de reaccionar. Más corto = reacción más rápida; más largo = ignora sonidos breves y se equivoca menos.</string>
     <string name="s_mode">Al detectar sonido</string>
@@ -88,7 +88,7 @@
     <string name="btn_reset">Restaurar</string>
     <string name="card_detect">DETECCIÓN · %1$s</string>
     <string name="s_thresh">Umbral sobre el fondo</string>
-    <string name="h_thresh">Igual que la sensibilidad, en decibelios: cuánto más fuerte que el fondo debe ser un sonido. Menos = más sensible. Con calibración adaptativa es el margen sobre el límite superior del fondo.</string>
+    <string name="h_thresh">Igual que la sensibilidad, en decibelios: cuánto más fuerte que el fondo debe ser un sonido. Menos = más sensible. Con calibración adaptativa es el margen sobre el límite superior del fondo. Ajuste fino: +/− cambian 0,1 dB (mantén pulsado para ir más rápido) y tocar el valor permite escribir un número.</string>
     <string name="s_noise">Filtrar ruidos repentinos</string>
     <string name="h_noise">Ignora golpes, tos, estornudos, objetos que caen y crujidos. Solo reacciona a sonidos con tono de voz.</string>
     <string name="s_noise_strength">Fuerza del filtro</string>
@@ -413,4 +413,6 @@
     <string name="h_test_vibrate">Una vibración corta en cada detección en modo prueba — útil si no miras la pantalla.</string>
     <string name="toast_test_start">Pulsa START para empezar la prueba</string>
     <string name="test_hits">detecciones: %1$d</string>
+    <string name="exact_thresh_title">Umbral de activación (dB)</string>
+    <string name="exact_thresh_hint">Introduce un valor de 3,0 a 30,0 dB (pasos de 0,1). Menos = más sensible.</string>
 </resources>

@@ -40,7 +40,7 @@
     <string name="noise_rejected">✕ Geräusch herausgefiltert</string>
     <string name="card_settings">EINSTELLUNGEN · %1$s</string>
     <string name="s_sensitivity">Empfindlichkeit</string>
-    <string name="h_sensitivity">Wie leicht ein Geräusch als Stimme gilt. Höher = reagiert auf leisere Sprache, aber mehr Fehlalarme. Niedriger = nur deutliche, laute Sprache. Mit adaptiver Kalibrierung legt sie den Abstand über dem aktuellen Hintergrund fest. Im Modus UMGEBUNG nur mit eingeschaltetem Alarm wirksam.</string>
+    <string name="h_sensitivity">Wie leicht ein Geräusch als Stimme gilt. Höher = reagiert auf leisere Sprache, aber mehr Fehlalarme. Niedriger = nur deutliche, laute Sprache. Mit adaptiver Kalibrierung legt sie den Abstand über dem aktuellen Hintergrund fest. Im Modus UMGEBUNG nur mit eingeschaltetem Alarm wirksam. Feineinstellung: +/− ändern um 0,1 dB (gedrückt halten für schneller), Tippen auf den Wert erlaubt die Eingabe einer Zahl.</string>
     <string name="s_reaction">Reaktionszeit</string>
     <string name="h_reaction">Wie viel Stimme zu hören sein muss, bevor reagiert wird. Kürzer = schnellere Reaktion; länger = ignoriert kurze Geräusche und irrt seltener.</string>
     <string name="s_mode">Bei erkanntem Ton</string>
@@ -88,7 +88,7 @@
     <string name="btn_reset">Zurücksetzen</string>
     <string name="card_detect">ERKENNUNG · %1$s</string>
     <string name="s_thresh">Schwelle über Hintergrund</string>
-    <string name="h_thresh">Wie Empfindlichkeit, in Dezibel: um wie viel ein Geräusch lauter als der Hintergrund sein muss. Weniger = empfindlicher. Mit adaptiver Kalibrierung der Abstand über der oberen Schwankungsgrenze des Hintergrunds.</string>
+    <string name="h_thresh">Wie Empfindlichkeit, in Dezibel: um wie viel ein Geräusch lauter als der Hintergrund sein muss. Weniger = empfindlicher. Mit adaptiver Kalibrierung der Abstand über der oberen Schwankungsgrenze des Hintergrunds. Feineinstellung: +/− ändern um 0,1 dB (gedrückt halten für schneller), Tippen auf den Wert erlaubt die Eingabe einer Zahl.</string>
     <string name="s_noise">Plötzliche Geräusche filtern</string>
     <string name="h_noise">Ignoriert Schläge, Husten, Niesen, herunterfallende Dinge und Rascheln. Reagiert nur auf Geräusche mit der Tonhöhe einer Stimme.</string>
     <string name="s_noise_strength">Filterstärke</string>
@@ -413,4 +413,6 @@
     <string name="h_test_vibrate">Kurze Vibration bei jeder Erkennung im Testmodus — praktisch, wenn du nicht auf den Bildschirm schaust.</string>
     <string name="toast_test_start">Drücke START, um den Test zu beginnen</string>
     <string name="test_hits">Treffer: %1$d</string>
+    <string name="exact_thresh_title">Auslöseschwelle (dB)</string>
+    <string name="exact_thresh_hint">Wert von 3,0 bis 30,0 dB eingeben (in 0,1-Schritten). Weniger = empfindlicher.</string>
 </resources>

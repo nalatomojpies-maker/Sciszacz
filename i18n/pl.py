@@ -24,7 +24,7 @@ S = {
 # --- ustawienia podstawowe
 "card_settings": "USTAWIENIA · %1$s",
 "s_sensitivity": "Czułość",
-"h_sensitivity": "Jak łatwo aplikacja uznaje dźwięk za głos. Wyżej = reaguje na cichszą mowę, ale łatwiej o fałszywy alarm. Niżej = tylko wyraźna, głośna mowa. Przy włączonej kalibracji adaptacyjnej ustala zapas nad bieżącym tłem. W trybie OTOCZENIE działa tylko z włączonym alarmem.",
+"h_sensitivity": "Jak łatwo aplikacja uznaje dźwięk za głos. Wyżej = reaguje na cichszą mowę, ale łatwiej o fałszywy alarm. Niżej = tylko wyraźna, głośna mowa. Przy włączonej kalibracji adaptacyjnej ustala zapas nad bieżącym tłem. W trybie OTOCZENIE działa tylko z włączonym alarmem. Dokładnie: +/− zmienia o 0,1 dB (przytrzymaj, by zmieniać szybciej), a stuknięcie w wartość pozwala wpisać liczbę.",
 "s_reaction": "Czas reakcji",
 "h_reaction": "Ile głosu musi usłyszeć, zanim zareaguje. Krócej = szybsza reakcja; dłużej = ignoruje krótkie dźwięki i rzadziej się myli.",
 "s_mode": "Po wykryciu dźwięku", "mode_duck": "WYCISZ", "mode_pause": "PAUZA", "mode_stop": "STOP",
@@ -51,7 +51,7 @@ S = {
 "btn_reset": "Przywróć",
 # --- detekcja
 "card_detect": "DETEKCJA · %1$s",
-"s_thresh": "Próg nad tłem", "h_thresh": "To samo co czułość, w decybelach: o ile dźwięk musi być głośniejszy od tła. Mniej = czulej. Przy kalibracji adaptacyjnej to zapas nad górną granicą wahań tła.",
+"s_thresh": "Próg nad tłem", "h_thresh": "To samo co czułość, w decybelach: o ile dźwięk musi być głośniejszy od tła. Mniej = czulej. Przy kalibracji adaptacyjnej to zapas nad górną granicą wahań tła. Dokładnie: +/− zmienia o 0,1 dB (przytrzymaj, by zmieniać szybciej), a stuknięcie w wartość pozwala wpisać liczbę.",
 "s_noise": "Filtruj nagłe hałasy", "h_noise": "Ignoruje uderzenia, kaszel, kichnięcia, upadające rzeczy i szelesty. Reaguje tylko na dźwięki o tonie głosu.",
 "s_noise_strength": "Siła filtra hałasów", "h_noise_strength": "Wyżej = mniej fałszywych alarmów, ale szept lub chrypka mogą zostać pominięte.",
 "s_gate": "Bramka ciszy", "h_gate": "W bardzo cichym pokoju poziom tła liczy się co najmniej od tej wartości — dzięki temu drobne szmery nie wywołują reakcji.",
@@ -337,4 +337,6 @@ S = {
 "h_test_vibrate": "Krótka wibracja przy każdym wykryciu w trybie próby — przydatne, gdy nie patrzysz na ekran.",
 "toast_test_start": "Naciśnij START, żeby rozpocząć próbę",
 "test_hits": "trafień: %1$d",
+"exact_thresh_title": "Próg reakcji (dB)",
+"exact_thresh_hint": "Wpisz wartość od 3,0 do 30,0 dB (co 0,1). Mniej = czulej.",
 }

@@ -40,7 +40,7 @@
     <string name="noise_rejected">✕ ruído filtrado</string>
     <string name="card_settings">AJUSTES · %1$s</string>
     <string name="s_sensitivity">Sensibilidade</string>
-    <string name="h_sensitivity">Com que facilidade um som conta como voz. Mais alto = reage a fala mais baixa, mas mais alarmes falsos. Mais baixo = só fala clara e alta. Com a calibração adaptativa define a margem acima do fundo atual. No modo AMBIENTE só atua com o alarme ligado.</string>
+    <string name="h_sensitivity">Com que facilidade um som conta como voz. Mais alto = reage a fala mais baixa, mas mais alarmes falsos. Mais baixo = só fala clara e alta. Com a calibração adaptativa define a margem acima do fundo atual. No modo AMBIENTE só atua com o alarme ligado. Ajuste fino: +/− mudam 0,1 dB (segure para mudar mais rápido) e tocar no valor permite digitar um número.</string>
     <string name="s_reaction">Tempo de reação</string>
     <string name="h_reaction">Quanta voz precisa ouvir antes de reagir. Mais curto = reação mais rápida; mais longo = ignora sons curtos e erra menos.</string>
     <string name="s_mode">Ao detectar som</string>
@@ -88,7 +88,7 @@
     <string name="btn_reset">Restaurar</string>
     <string name="card_detect">DETECÇÃO · %1$s</string>
     <string name="s_thresh">Limiar acima do fundo</string>
-    <string name="h_thresh">O mesmo que sensibilidade, em decibéis: quanto mais alto que o fundo um som precisa ser. Menos = mais sensível. Com calibração adaptativa é a margem acima do limite superior do fundo.</string>
+    <string name="h_thresh">O mesmo que sensibilidade, em decibéis: quanto mais alto que o fundo um som precisa ser. Menos = mais sensível. Com calibração adaptativa é a margem acima do limite superior do fundo. Ajuste fino: +/− mudam 0,1 dB (segure para mudar mais rápido) e tocar no valor permite digitar um número.</string>
     <string name="s_noise">Filtrar ruídos repentinos</string>
     <string name="h_noise">Ignora batidas, tosse, espirros, objetos caindo e farfalhar. Reage só a sons com tom de voz.</string>
     <string name="s_noise_strength">Força do filtro</string>
@@ -413,4 +413,6 @@
     <string name="h_test_vibrate">Uma vibração curta a cada detecção no modo de teste — útil quando você não olha a tela.</string>
     <string name="toast_test_start">Toque em START para começar o teste</string>
     <string name="test_hits">detecções: %1$d</string>
+    <string name="exact_thresh_title">Limiar de disparo (dB)</string>
+    <string name="exact_thresh_hint">Digite um valor de 3,0 a 30,0 dB (passos de 0,1). Menos = mais sensível.</string>
 </resources>

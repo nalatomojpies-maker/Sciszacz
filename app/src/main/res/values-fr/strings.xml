@@ -40,7 +40,7 @@
     <string name="noise_rejected">✕ bruit filtré</string>
     <string name="card_settings">RÉGLAGES · %1$s</string>
     <string name="s_sensitivity">Sensibilité</string>
-    <string name="h_sensitivity">Facilité avec laquelle un son est pris pour une voix. Plus haut = réagit à une parole plus faible mais plus de fausses alertes. Plus bas = seulement une parole claire et forte. Avec le calibrage adaptatif, règle la marge au-dessus du fond actuel. En mode ENVIRONNEMENT, n\'agit qu\'avec l\'alarme activée.</string>
+    <string name="h_sensitivity">Facilité avec laquelle un son est pris pour une voix. Plus haut = réagit à une parole plus faible mais plus de fausses alertes. Plus bas = seulement une parole claire et forte. Avec le calibrage adaptatif, règle la marge au-dessus du fond actuel. En mode ENVIRONNEMENT, n\'agit qu\'avec l\'alarme activée. Réglage fin : +/− modifient de 0,1 dB (maintenez pour aller plus vite) et toucher la valeur permet de saisir un nombre.</string>
     <string name="s_reaction">Temps de réaction</string>
     <string name="h_reaction">Quantité de voix à entendre avant de réagir. Plus court = réaction plus rapide ; plus long = ignore les sons brefs et se trompe moins.</string>
     <string name="s_mode">Quand un son est détecté</string>
@@ -88,7 +88,7 @@
     <string name="btn_reset">Rétablir</string>
     <string name="card_detect">DÉTECTION · %1$s</string>
     <string name="s_thresh">Seuil au-dessus du fond</string>
-    <string name="h_thresh">Comme la sensibilité, en décibels : de combien un son doit dépasser le fond. Moins = plus sensible. Avec le calibrage adaptatif, c\'est la marge au-dessus de la limite haute du fond.</string>
+    <string name="h_thresh">Comme la sensibilité, en décibels : de combien un son doit dépasser le fond. Moins = plus sensible. Avec le calibrage adaptatif, c\'est la marge au-dessus de la limite haute du fond. Réglage fin : +/− modifient de 0,1 dB (maintenez pour aller plus vite) et toucher la valeur permet de saisir un nombre.</string>
     <string name="s_noise">Filtrer les bruits soudains</string>
     <string name="h_noise">Ignore les coups, la toux, les éternuements, les chutes d\'objets et les froissements. Ne réagit qu\'aux sons ayant la hauteur d\'une voix.</string>
     <string name="s_noise_strength">Force du filtre</string>
@@ -413,4 +413,6 @@
     <string name="h_test_vibrate">Une courte vibration à chaque détection en mode test — pratique quand vous ne regardez pas l\'écran.</string>
     <string name="toast_test_start">Appuyez sur START pour commencer le test</string>
     <string name="test_hits">détections : %1$d</string>
+    <string name="exact_thresh_title">Seuil de déclenchement (dB)</string>
+    <string name="exact_thresh_hint">Saisissez une valeur de 3,0 à 30,0 dB (pas de 0,1). Moins = plus sensible.</string>
 </resources>
