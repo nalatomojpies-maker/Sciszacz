@@ -249,4 +249,17 @@
     <string name="h_bat_stats">Android nie podaje zużycia pojedynczej aplikacji, więc to zużycie całego telefonu mierzone tylko wtedy, gdy nasłuch jest włączony, a telefon się nie ładuje. Wynik zależy też od innych aplikacji i ekranu.</string>
     <string name="card_battery_tips">JAK OSZCZĘDZAĆ BATERIĘ</string>
     <string name="battery_tips">• Wstrzymuj albo wyłączaj nasłuch, gdy go nie potrzebujesz — najszybciej z powiadomienia.\n• Nie włączaj „Nie wygaszaj ekranu” ani „Wybudzaj ekran” — ekran zużywa najwięcej energii.\n• Zamykaj ekran aplikacji — nasłuch i tak działa w tle.\n• Zwiń monitor i wyłącz komunikaty monitora — mniej odświeżania ekranu.\n• Wybierz ciemny motyw — na ekranie AMOLED (jak w Galaxy A56) czarne piksele prawie nie pobierają prądu.\n• Wyłącz „Słyszenie otoczenia”, jeśli go nie potrzebujesz.\n• Wibrację zostaw tylko w profilach, gdzie jest potrzebna.\n• Słuchawki przewodowe zużywają mniej energii niż Bluetooth.</string>
+    <string name="card_env">WARUNKI OTOCZENIA</string>
+    <string name="h_env">Zapisane ustawienia tła dla różnych miejsc. Stuknij, by użyć — bramka ciszy i próg czułości ustawią się w aktywnym profilu. Przytrzymaj, by zmienić nazwę lub usunąć.\nZMIERZ I ZAPISZ — 2 sekundy ciszy w danym miejscu, potem nadajesz nazwę (np. BIURO, POCIĄG).\nZAPISZ OBECNE — zapisuje aktualne ustawienia jako nowe warunki.</string>
+    <string name="env_quiet">CISZA</string>
+    <string name="env_medium">ŚREDNI HAŁAS</string>
+    <string name="env_loud">DUŻY HAŁAS</string>
+    <string name="btn_env_measure">ZMIERZ I ZAPISZ</string>
+    <string name="btn_env_save">ZAPISZ OBECNE</string>
+    <string name="dlg_env_name">Nazwa warunków</string>
+    <string name="env_hint">np. BIURO, POCIĄG, KUCHNIA</string>
+    <string name="toast_env_applied">Zastosowano warunki: %1$s</string>
+    <string name="toast_env_saved">Zapisano warunki: %1$s</string>
+    <string name="toast_env_measuring">Mierzę otoczenie — bądź cicho przez 2 sekundy…</string>
+    <string name="dlg_env_title">Warunki %1$s</string>
 </resources>

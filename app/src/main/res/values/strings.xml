@@ -250,4 +250,17 @@
     <string name="h_bat_stats">Android doesn\'t report a single app\'s usage, so this is the whole phone\'s drain, measured only while listening is on and the phone isn\'t charging. Other apps and the screen affect it too.</string>
     <string name="card_battery_tips">HOW TO SAVE BATTERY</string>
     <string name="battery_tips">• Pause or turn off listening when you don\'t need it — quickest from the notification.\n• Don\'t enable \"Keep the screen on\" or \"Wake the screen\" — the screen uses the most energy.\n• Close the app\'s screen — listening keeps working in the background.\n• Collapse the monitor and turn off monitor messages — less screen refreshing.\n• Pick a dark theme — on an AMOLED screen (like the Galaxy A56) black pixels use almost no power.\n• Turn off \"Hear surroundings\" if you don\'t need it.\n• Keep vibration only in profiles where it\'s needed.\n• Wired headphones use less energy than Bluetooth.</string>
+    <string name="card_env">SURROUNDINGS</string>
+    <string name="h_env">Saved background settings for different places. Tap to use — the silence gate and sensitivity threshold are set in the active profile. Long-press to rename or delete.\nMEASURE &amp; SAVE — 2 seconds of quiet in the place, then you give it a name (e.g. OFFICE, TRAIN).\nSAVE CURRENT — saves the current settings as new surroundings.</string>
+    <string name="env_quiet">QUIET</string>
+    <string name="env_medium">MEDIUM NOISE</string>
+    <string name="env_loud">LOUD NOISE</string>
+    <string name="btn_env_measure">MEASURE &amp; SAVE</string>
+    <string name="btn_env_save">SAVE CURRENT</string>
+    <string name="dlg_env_name">Surroundings name</string>
+    <string name="env_hint">e.g. OFFICE, TRAIN, KITCHEN</string>
+    <string name="toast_env_applied">Surroundings applied: %1$s</string>
+    <string name="toast_env_saved">Surroundings saved: %1$s</string>
+    <string name="toast_env_measuring">Measuring surroundings — stay quiet for 2 seconds…</string>
+    <string name="dlg_env_title">Surroundings %1$s</string>
 </resources>

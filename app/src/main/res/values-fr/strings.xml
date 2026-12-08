@@ -249,4 +249,17 @@
     <string name="h_bat_stats">Android n\'indique pas la consommation d\'une seule app : il s\'agit donc de celle de tout le téléphone, mesurée seulement quand l\'écoute est active et que le téléphone ne charge pas. Les autres apps et l\'écran l\'influencent aussi.</string>
     <string name="card_battery_tips">ÉCONOMISER LA BATTERIE</string>
     <string name="battery_tips">• Mettez en pause ou arrêtez l\'écoute quand vous n\'en avez pas besoin — le plus vite depuis la notification.\n• N\'activez pas « Garder l\'écran allumé » ni « Allumer l\'écran » — l\'écran consomme le plus.\n• Fermez l\'écran de l\'app — l\'écoute continue en arrière-plan.\n• Repliez le moniteur et désactivez ses messages — moins de rafraîchissement.\n• Choisissez un thème sombre — sur un écran AMOLED (comme le Galaxy A56) les pixels noirs ne consomment presque rien.\n• Désactivez « Entendre l\'environnement » si inutile.\n• Gardez la vibration seulement dans les profils où elle sert.\n• Les écouteurs filaires consomment moins que le Bluetooth.</string>
+    <string name="card_env">ENVIRONNEMENT</string>
+    <string name="h_env">Réglages de fond enregistrés pour différents lieux. Touchez pour utiliser — le seuil de silence et la sensibilité sont appliqués au profil actif. Appui long pour renommer ou supprimer.\nMESURER ET ENREGISTRER — 2 secondes de calme sur place, puis vous donnez un nom (ex. BUREAU, TRAIN).\nENREGISTRER L\'ACTUEL — enregistre les réglages actuels comme nouvel environnement.</string>
+    <string name="env_quiet">CALME</string>
+    <string name="env_medium">BRUIT MOYEN</string>
+    <string name="env_loud">BRUIT FORT</string>
+    <string name="btn_env_measure">MESURER ET ENREGISTRER</string>
+    <string name="btn_env_save">ENREGISTRER L\'ACTUEL</string>
+    <string name="dlg_env_name">Nom de l\'environnement</string>
+    <string name="env_hint">ex. BUREAU, TRAIN, CUISINE</string>
+    <string name="toast_env_applied">Environnement appliqué : %1$s</string>
+    <string name="toast_env_saved">Environnement enregistré : %1$s</string>
+    <string name="toast_env_measuring">Mesure en cours — restez silencieux 2 secondes…</string>
+    <string name="dlg_env_title">Environnement %1$s</string>
 </resources>

@@ -249,4 +249,17 @@
     <string name="h_bat_stats">Android no informa del consumo de una sola app, así que es el consumo de todo el teléfono, medido solo cuando la escucha está activa y el teléfono no carga. También influyen otras apps y la pantalla.</string>
     <string name="card_battery_tips">CÓMO AHORRAR BATERÍA</string>
     <string name="battery_tips">• Pausa o apaga la escucha cuando no la necesites — lo más rápido, desde la notificación.\n• No actives «Mantener la pantalla encendida» ni «Encender la pantalla»: la pantalla es lo que más gasta.\n• Cierra la pantalla de la app: la escucha sigue en segundo plano.\n• Contrae el monitor y desactiva sus mensajes: menos refresco de pantalla.\n• Elige un tema oscuro: en una pantalla AMOLED (como la del Galaxy A56) los píxeles negros casi no gastan.\n• Desactiva «Oír el entorno» si no lo necesitas.\n• Deja la vibración solo en los perfiles donde haga falta.\n• Los auriculares con cable gastan menos que los Bluetooth.</string>
+    <string name="card_env">ENTORNO</string>
+    <string name="h_env">Ajustes de fondo guardados para distintos lugares. Toca para usar: la puerta de silencio y el umbral de sensibilidad se aplican al perfil activo. Mantén pulsado para renombrar o eliminar.\nMEDIR Y GUARDAR — 2 segundos de silencio en el lugar y luego le das un nombre (p. ej. OFICINA, TREN).\nGUARDAR ACTUAL — guarda los ajustes actuales como un entorno nuevo.</string>
+    <string name="env_quiet">SILENCIO</string>
+    <string name="env_medium">RUIDO MEDIO</string>
+    <string name="env_loud">MUCHO RUIDO</string>
+    <string name="btn_env_measure">MEDIR Y GUARDAR</string>
+    <string name="btn_env_save">GUARDAR ACTUAL</string>
+    <string name="dlg_env_name">Nombre del entorno</string>
+    <string name="env_hint">p. ej. OFICINA, TREN, COCINA</string>
+    <string name="toast_env_applied">Entorno aplicado: %1$s</string>
+    <string name="toast_env_saved">Entorno guardado: %1$s</string>
+    <string name="toast_env_measuring">Midiendo el entorno — guarda silencio 2 segundos…</string>
+    <string name="dlg_env_title">Entorno %1$s</string>
 </resources>

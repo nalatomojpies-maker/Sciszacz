@@ -706,6 +706,29 @@ public class MainActivity extends Activity {
         r2.addView(del, weighted(5, 0));
         pc.addView(r2, lp(-1, -2, 0, 10, 0, 0));
 
+        // ---- warunki otoczenia
+        LinearLayout env = card(page, t(R.string.card_env), t(R.string.h_env));
+        envRow = hbox();
+        HorizontalScrollView envScroll = new HorizontalScrollView(this);
+        envScroll.setHorizontalScrollBarEnabled(false);
+        envScroll.addView(envRow);
+        env.addView(envScroll, lp(-1, -2, 0, 10, 0, 0));
+        fillEnvRow();
+        LinearLayout er = hbox();
+        TextView measure = button(t(R.string.btn_env_measure), R.drawable.ic_target, false);
+        measure.setOnClickListener(v -> {
+            if (!ListenService.running) { toast(t(R.string.toast_start_first)); return; }
+            pendingEnvSave = true;
+            ListenService.recalibrate = true;
+            toast(t(R.string.toast_env_measuring));
+        });
+        TextView saveEnv = button(t(R.string.btn_env_save), R.drawable.ic_save, false);
+        saveEnv.setOnClickListener(v -> askEnvName(Prefs.getInt(prefs, Prefs.GATE_DB),
+                Prefs.getInt(prefs, Prefs.THRESH_X10)));
+        er.addView(measure, weighted(0, 5));
+        er.addView(saveEnv, weighted(5, 0));
+        env.addView(er, lp(-1, -2, 0, 10, 0, 0));
+
         // ---- detekcja
         LinearLayout d = card(page, t(R.string.card_detect, prof), null);
         addSlider(d, R.string.s_thresh, R.string.h_thresh,
@@ -983,6 +1006,79 @@ public class MainActivity extends Activity {
                 full.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
         lic.addView(showFull, lp(-1, -2, 0, 12, 0, 8));
         lic.addView(full);
+    }
+
+    // ================================================================ warunki otoczenia
+
+    private LinearLayout envRow;
+    private boolean pendingEnvSave;
+
+    private void fillEnvRow() {
+        envRow.removeAllViews();
+        int gate = Prefs.getInt(prefs, Prefs.GATE_DB), th = Prefs.getInt(prefs, Prefs.THRESH_X10);
+        for (Envs.Env e : Envs.list(prefs)) {
+            boolean sel = e.gate == gate && e.thX10 == th;
+            LinearLayout tile = vbox();
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(dp(10), dp(5), dp(10), dp(5));
+            tile.setBackground(sel ? new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, Theme.ACCENT, 6)
+                    : plate(false, 6));
+            TextView n = label(Envs.name(this, e), 11, sel ? Theme.SEL_TEXT : Theme.TEXT);
+            n.setTypeface(condensed);
+            n.setLetterSpacing(0.12f);
+            n.setSingleLine(true);
+            tile.addView(n);
+            TextView v = label(String.format(Locale.US, "%d dB · +%.1f", e.gate, e.thX10 / 10f), 9, Theme.TEXT_FAINT);
+            v.setTypeface(Typeface.MONOSPACE);
+            tile.addView(v);
+            tile.setClickable(true);
+            tile.setOnClickListener(x -> {
+                Envs.apply(prefs, e);
+                for (List<Runnable> g : sliderSync.values()) for (Runnable r : new ArrayList<>(g)) r.run();
+                fillEnvRow();
+                toast(t(R.string.toast_env_applied, Envs.name(this, e)));
+            });
+            tile.setOnLongClickListener(x -> { envMenu(e); return true; });
+            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, dp(44));
+            l.setMarginEnd(dp(6));
+            envRow.addView(tile, l);
+        }
+    }
+
+    private void askEnvName(int gate, int thX10) {
+        EditText in = nameInput("");
+        in.setHint(t(R.string.env_hint));
+        dialog().setTitle(t(R.string.dlg_env_name))
+                .setMessage(String.format(Locale.US, "%d dB · +%.1f dB", gate, thX10 / 10f))
+                .setView(wrap(in))
+                .setPositiveButton(t(R.string.btn_save), (d, w) -> {
+                    String n = cleanName(in.getText().toString());
+                    if (n.isEmpty()) n = String.format(Locale.US, "%d dB", gate);
+                    Envs.add(prefs, n, gate, thX10);
+                    fillEnvRow();
+                    toast(t(R.string.toast_env_saved, n));
+                })
+                .setNegativeButton(t(R.string.btn_cancel), null)
+                .show();
+    }
+
+    private void envMenu(Envs.Env e) {
+        dialog().setTitle(t(R.string.dlg_env_title, Envs.name(this, e)))
+                .setItems(new String[]{t(R.string.menu_rename), t(R.string.btn_delete)}, (d, which) -> {
+                    if (which == 0) {
+                        EditText in = nameInput(Envs.name(this, e));
+                        dialog().setTitle(t(R.string.dlg_rename_title)).setView(wrap(in))
+                                .setPositiveButton(t(R.string.btn_save), (dd, w) -> {
+                                    String n = cleanName(in.getText().toString());
+                                    if (!n.isEmpty()) { Envs.rename(prefs, e.id, n); fillEnvRow(); }
+                                })
+                                .setNegativeButton(t(R.string.btn_cancel), null).show();
+                    } else {
+                        Envs.delete(prefs, e.id);
+                        fillEnvRow();
+                    }
+                })
+                .show();
     }
 
     private View batBar;
@@ -1718,6 +1814,11 @@ public class MainActivity extends Activity {
             for (List<Runnable> g : sliderSync.values()) for (Runnable r : new ArrayList<>(g)) r.run();
             toast(t(R.string.toast_calibrated, String.format(Locale.US, "%.0f", ListenService.calFloorDb),
                     String.format(Locale.US, "%.1f", ListenService.calThreshDb)));
+            if (envRow != null) fillEnvRow();
+            if (pendingEnvSave) {
+                pendingEnvSave = false;
+                askEnvName(Math.round(ListenService.calFloorDb), Math.round(ListenService.calThreshDb * 10f));
+            }
         }
         boolean on = ListenService.running;
         boolean paused = on && ListenService.listenPaused;
