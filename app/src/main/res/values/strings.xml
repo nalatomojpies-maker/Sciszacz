@@ -225,4 +225,6 @@
     <string name="h_monitor_text">Shows the dB levels and filtered-noise notices below the monitor bar. Turn off if you prefer just the bar.</string>
     <string name="status_ducked_cd">Lowered · %1$s s</string>
     <string name="status_paused_cd">Paused · %1$s s</string>
+    <string name="status_label">STATUS: %1$s</string>
+    <string name="h_default_profiles" formatted="false">\nDEFAULT PROFILES:\nWORK — moderate sensitivity, lowers to 25%, returns after 4 s.\nHOME — highest sensitivity and wider band (hears a child calling), lowers to 10%, returns after 6 s, vibration.\nCALM — reacts only to clear, longer speech, gentle lowering to 40%.</string>
 </resources>

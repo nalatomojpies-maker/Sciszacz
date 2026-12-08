@@ -132,4 +132,6 @@ S = {
 "h_monitor_text": "Muestra bajo la barra los niveles en dB y los ruidos filtrados. Desactívalo si prefieres solo la barra.",
 "status_ducked_cd": "Bajado · %1$s s",
 "status_paused_cd": "Pausa · %1$s s",
+"status_label": "ESTADO: %1$s",
+"h_default_profiles": "\nPERFILES PREDETERMINADOS:\nTRABAJO — sensibilidad media, baja al 25%, vuelve tras 4 s.\nCASA — máxima sensibilidad y banda más amplia (oye a un niño que llama), baja al 10%, vuelve tras 6 s, vibración.\nCALMA — solo reacciona a una voz clara y más larga, bajada suave al 40%.",
 }

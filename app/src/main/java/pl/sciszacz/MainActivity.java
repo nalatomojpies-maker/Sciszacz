@@ -221,15 +221,20 @@ public class MainActivity extends Activity {
 
         page.addView(buildProfileRow(), lp(-1, -2, 0, 12, 0, 0));
 
-        power = new PowerButton(this);
-        power.setOnClickListener(v -> onToggle());
-        page.addView(power, lp(-1, -2, 0, 4, 0, 0));
-
-        statusText = label("", 13, Theme.TEXT_DIM);
+        // STAN — nad przyciskiem, jedna linia o stałej wysokości
+        statusText = label("", 11, Theme.TEXT_DIM);
         statusText.setGravity(Gravity.CENTER);
         statusText.setTypeface(condensed);
         statusText.setLetterSpacing(0.12f);
-        page.addView(statusText);
+        statusText.setSingleLine(true);
+        statusText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        page.addView(statusText, new LinearLayout.LayoutParams(-1, dp(22)));
+        ((LinearLayout.LayoutParams) statusText.getLayoutParams()).topMargin = dp(8);
+        statusText.setGravity(Gravity.CENTER);
+
+        power = new PowerButton(this);
+        power.setOnClickListener(v -> onToggle());
+        page.addView(power, lp(-1, -2, 0, 0, 0, 0));
 
         quickRow = hbox();
         TextView prev = iconBtn(R.drawable.ic_prev, t(R.string.cd_prev));
@@ -383,7 +388,7 @@ public class MainActivity extends Activity {
         LinearLayout wrapRow = hbox();
         wrapRow.setGravity(Gravity.CENTER_VERTICAL);
         wrapRow.addView(hs, new LinearLayout.LayoutParams(0, -2, 1));
-        wrapRow.addView(helpIcon(t(R.string.h_buttons)), helpLp());
+        wrapRow.addView(helpIcon(t(R.string.h_buttons) + "\n" + t(R.string.h_default_profiles)), helpLp());
         return wrapRow;
     }
 
@@ -1511,7 +1516,7 @@ public class MainActivity extends Activity {
         } else {
             s = t(st);
         }
-        s = s.toUpperCase(Locale.getDefault());
+        s = t(R.string.status_label, s).toUpperCase(Locale.getDefault());
         if (!s.contentEquals(statusText.getText())) statusText.setText(s);
         statusText.setTextColor(on && ListenService.ducked ? Theme.ACCENT_HOT
                 : (!on && err != 0 ? Theme.ACCENT : Theme.TEXT_DIM));

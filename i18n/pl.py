@@ -148,4 +148,6 @@ S = {
 "h_monitor_text": "Pokazuje pod paskiem monitora poziomy w dB i informację o odfiltrowanych hałasach. Wyłącz, jeśli wolisz sam pasek.",
 "status_ducked_cd": "Ściszono · %1$s s",
 "status_paused_cd": "Pauza · %1$s s",
+"status_label": "STAN: %1$s",
+"h_default_profiles": "\nDOMYŚLNE PROFILE:\nPRACA — umiarkowana czułość, ściszenie do 25%, powrót po 4 s.\nDOM — największa czułość i szersze pasmo (słyszy wołające dziecko), ściszenie do 10%, powrót po 6 s, wibracja.\nSPOKÓJ — reaguje tylko na wyraźną, dłuższą mowę, delikatne ściszenie do 40%.",
 }

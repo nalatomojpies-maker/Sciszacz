@@ -132,4 +132,6 @@ S = {
 "h_monitor_text": "Zeigt unter dem Monitorbalken die dB-Pegel und Hinweise auf gefilterte Geräusche. Ausschalten, wenn dir der Balken allein reicht.",
 "status_ducked_cd": "Leiser · %1$s s",
 "status_paused_cd": "Pause · %1$s s",
+"status_label": "STATUS: %1$s",
+"h_default_profiles": "\nSTANDARDPROFILE:\nARBEIT — mittlere Empfindlichkeit, leiser auf 25%, zurück nach 4 s.\nZUHAUSE — höchste Empfindlichkeit und breiteres Band (hört ein rufendes Kind), leiser auf 10%, zurück nach 6 s, Vibration.\nRUHE — reagiert nur auf klare, längere Sprache, sanftes Absenken auf 40%.",
 }

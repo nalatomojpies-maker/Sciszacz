@@ -224,4 +224,6 @@
     <string name="h_monitor_text">Mostra sob a barra os níveis em dB e os ruídos filtrados. Desative se preferir só a barra.</string>
     <string name="status_ducked_cd">Abaixado · %1$s s</string>
     <string name="status_paused_cd">Pausa · %1$s s</string>
+    <string name="status_label">ESTADO: %1$s</string>
+    <string name="h_default_profiles" formatted="false">\nPERFIS PADRÃO:\nTRABALHO — sensibilidade média, abaixa para 25%, volta após 4 s.\nCASA — sensibilidade máxima e faixa mais ampla (ouve uma criança chamando), abaixa para 10%, volta após 6 s, vibração.\nCALMA — reage só a fala clara e mais longa, abaixamento suave para 40%.</string>
 </resources>

@@ -132,4 +132,6 @@ S = {
 "h_monitor_text": "Shows the dB levels and filtered-noise notices below the monitor bar. Turn off if you prefer just the bar.",
 "status_ducked_cd": "Lowered · %1$s s",
 "status_paused_cd": "Paused · %1$s s",
+"status_label": "STATUS: %1$s",
+"h_default_profiles": "\nDEFAULT PROFILES:\nWORK — moderate sensitivity, lowers to 25%, returns after 4 s.\nHOME — highest sensitivity and wider band (hears a child calling), lowers to 10%, returns after 6 s, vibration.\nCALM — reacts only to clear, longer speech, gentle lowering to 40%.",
 }
