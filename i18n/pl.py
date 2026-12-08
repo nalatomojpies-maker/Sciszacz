@@ -157,4 +157,6 @@ S = {
 "dlg_update_msg": "Jest nowa wersja Breakdown: %1$s (masz %2$s). Zainstalować teraz?",
 "btn_update_now": "Aktualizuj",
 "btn_later": "Później",
+"cd_collapse": "Zwiń / rozwiń",
+"h_collapse": "Zwinięcie monitora lub ustawień powiększa przyciski START/STOP i sterowanie dźwiękiem.",
 }

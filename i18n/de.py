@@ -141,4 +141,6 @@ S = {
 "dlg_update_msg": "Eine neue Version von Breakdown ist da: %1$s (du hast %2$s). Jetzt installieren?",
 "btn_update_now": "Aktualisieren",
 "btn_later": "Später",
+"cd_collapse": "Ein-/ausklappen",
+"h_collapse": "Einklappen von Monitor oder Einstellungen vergrößert START/STOPP und die Wiedergabetasten.",
 }

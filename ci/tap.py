@@ -7,6 +7,7 @@ def dump():
 
 pat = re.compile(sys.argv[1], re.I)
 import os
+nth = int(os.environ.get('NTH', '1'))
 for attempt in range(int(os.environ.get('TRIES', '3'))):
     xml = dump()
     for node in re.finditer(r'<node [^>]*>', xml):
@@ -17,6 +18,8 @@ for attempt in range(int(os.environ.get('TRIES', '3'))):
         text = (t.group(1) if t else "") or (cd.group(1) if cd else "")
         x1, y1, x2, y2 = map(int, b.groups())
         if pat.search(text):
+            nth -= 1
+            if nth > 0: continue
             x, y = (x1 + x2) // 2, (y1 + y2) // 2
             print(f"tap '{text}' at {x},{y}")
             subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)])

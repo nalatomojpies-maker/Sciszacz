@@ -237,11 +237,13 @@ public class MainActivity extends Activity {
         page.addView(power, lp(-1, -2, 0, 0, 0, 0));
 
         quickRow = hbox();
-        TextView prev = iconBtn(R.drawable.ic_prev, t(R.string.cd_prev));
+        prevBtn = iconBtn(R.drawable.ic_prev, t(R.string.cd_prev));
+        TextView prev = prevBtn;
         prev.setOnClickListener(v -> mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
         pauseBtn = button(t(R.string.btn_music_pause), R.drawable.ic_pause, false);
         pauseBtn.setOnClickListener(v -> toggleMusic());
-        TextView next = iconBtn(R.drawable.ic_next, t(R.string.cd_next));
+        nextBtn = iconBtn(R.drawable.ic_next, t(R.string.cd_next));
+        TextView next = nextBtn;
         next.setOnClickListener(v -> mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
         pauseBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         quickRow.addView(prev, new LinearLayout.LayoutParams(dp(76), dp(58)));
@@ -303,13 +305,15 @@ public class MainActivity extends Activity {
         mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
 
         LinearLayout duckBox = vbox();
-        LinearLayout modeCard = vbox();
+        modeCard = vbox();
         modeCard.setBackground(new Plate(density, Theme.CARD_TOP, Theme.CARD, Theme.CARD_STROKE, 0, 10));
         modeCard.setPadding(dp(12), dp(4), dp(12), dp(10));
         addModeSelector(modeCard, duckBox);
         page.addView(modeCard, lp(-1, -2, 0, 10, 0, 0));
 
         LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), null);
+        setCard = set;
+        monCard = mon;
         addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 5, true,
                 v -> Math.round((300 - v) * 100f / 270f) + "%");
         addSlider(set, R.string.s_reaction, R.string.h_reaction,
@@ -324,6 +328,10 @@ public class MainActivity extends Activity {
         TextView more = hint(t(R.string.more_settings));
         more.setGravity(Gravity.CENTER);
         set.addView(more, lp(-1, -2, 0, 14, 0, 0));
+
+        makeCollapsible(monCard, "ui_mon_collapsed", null);
+        makeCollapsible(setCard, "ui_set_collapsed", modeCard);
+        applyMainSizes();
     }
 
     /** Stuknięcie w monitor: próg reakcji = poziom w miejscu stuknięcia. */
@@ -355,6 +363,80 @@ public class MainActivity extends Activity {
         am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
         am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
     }
+
+    private TextView prevBtn, nextBtn;
+    private LinearLayout monCard, setCard, modeCard;
+
+    /** Strzałka w nagłówku karty: zwija/rozwija treść (i opcjonalnie dodatkowy widok). */
+    private void makeCollapsible(LinearLayout card, String key, View extra) {
+        LinearLayout head = (LinearLayout) card.getChildAt(0);
+        TextView chev = label("", 10, Theme.TEXT);
+        chev.setGravity(Gravity.CENTER);
+        chev.setBackground(plate(false, 4));
+        chev.setContentDescription(t(R.string.cd_collapse));
+        Drawable d = getDrawable(R.drawable.ic_chevron);
+        if (d != null) {
+            d = d.mutate();
+            d.setTint(Theme.ACCENT);
+            d.setBounds(0, 0, dp(16), dp(16));
+            chev.setCompoundDrawablesRelative(d, null, null, null);
+            chev.setPaddingRelative(dp(5), 0, 0, 0);
+        }
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(27), dp(23));
+        l.setMarginStart(dp(7));
+        l.gravity = Gravity.CENTER_VERTICAL;
+        head.addView(chev, l);
+        Runnable apply = () -> {
+            boolean col = prefs.getBoolean(key, false);
+            for (int i = 1; i < card.getChildCount(); i++) card.getChildAt(i).setVisibility(col ? View.GONE : View.VISIBLE);
+            if (extra != null) extra.setVisibility(col ? View.GONE : View.VISIBLE);
+            chev.setRotation(col ? -90 : 0);
+            card.setPadding(dp(16), dp(14), dp(16), col ? dp(12) : dp(18));
+        };
+        apply.run();
+        chev.setOnClickListener(v -> {
+            prefs.edit().putBoolean(key, !prefs.getBoolean(key, false)).apply();
+            apply.run();
+            applyMainSizes();
+        });
+        head.setOnClickListener(v -> chev.performClick());
+    }
+
+    /** Im więcej sekcji zwiniętych, tym większe START/STOP i sterowanie dźwiękiem. */
+    private void applyMainSizes() {
+        int n = (prefs.getBoolean("ui_mon_collapsed", false) ? 1 : 0)
+                + (prefs.getBoolean("ui_set_collapsed", false) ? 1 : 0);
+        int[] powerH = {82, 118, 160};
+        int[] mediaH = {58, 72, 92};
+        int[] iconS = {26, 30, 38};
+        int[] sideW = {76, 88, 104};
+        power.setHeightDp(powerH[n]);
+        for (TextView b : new TextView[]{prevBtn, nextBtn}) {
+            LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) b.getLayoutParams();
+            l.height = dp(mediaH[n]);
+            l.width = dp(sideW[n]);
+            b.setLayoutParams(l);
+            Drawable d = b.getCompoundDrawablesRelative()[0];
+            if (d != null) {
+                d.setBounds(0, 0, dp(iconS[n]), dp(iconS[n]));
+                b.setCompoundDrawablesRelative(d, null, null, null);
+                b.setPaddingRelative((dp(sideW[n]) - dp(iconS[n])) / 2, 0, 0, 0);
+            }
+        }
+        LinearLayout.LayoutParams pl = (LinearLayout.LayoutParams) pauseBtn.getLayoutParams();
+        pl.height = dp(mediaH[n]);
+        pauseBtn.setLayoutParams(pl);
+        pauseBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14 + n * 2);
+        pauseBtn.setTag(null); // odśwież ikonę w nowym rozmiarze
+        playIconSize = 22 + n * 4;
+        if (volBar != null) {
+            LinearLayout.LayoutParams vl = (LinearLayout.LayoutParams) volBar.getLayoutParams();
+            vl.height = dp(32 + n * 6);
+            volBar.setLayoutParams(vl);
+        }
+    }
+
+    private int playIconSize = 22;
 
     private SeekBar volBar;
     private TextView volVal;
@@ -453,7 +535,7 @@ public class MainActivity extends Activity {
         LinearLayout wrapRow = hbox();
         wrapRow.setGravity(Gravity.CENTER_VERTICAL);
         wrapRow.addView(hs, new LinearLayout.LayoutParams(0, -2, 1));
-        wrapRow.addView(helpIcon(t(R.string.h_buttons) + "\n" + t(R.string.h_default_profiles)), helpLp());
+        wrapRow.addView(helpIcon(t(R.string.h_buttons) + "\n" + t(R.string.h_collapse) + "\n" + t(R.string.h_default_profiles)), helpLp());
         return wrapRow;
     }
 
@@ -1612,7 +1694,7 @@ public class MainActivity extends Activity {
             lastPaused = playing;
             pauseBtn.setTag(Boolean.TRUE);
             pauseBtn.setText(t(playing ? R.string.btn_music_pause : R.string.btn_music_play));
-            setIcon(pauseBtn, playing ? R.drawable.ic_pause : R.drawable.ic_play, Theme.ACCENT, 22);
+            setIcon(pauseBtn, playing ? R.drawable.ic_pause : R.drawable.ic_play, Theme.ACCENT, playIconSize);
         }
         if (volBar != null && !volTouching && am != null) {
             int cur = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);

@@ -28,6 +28,9 @@ python3 ci/tap.py "^INFO$" ; shot 12_info
 python3 ci/tap.py "^MAIN$" ; shot 13_main_top
 python3 ci/tap.py "Turn listening" ; shot 14_listening 5
 python3 ci/tap.py "^Calibrate background$" ; shot 14b_calibrating 1; shot 14c_calibrated 3
+python3 ci/tap.py "^Collapse / expand$" ; shot 14d_mon_collapsed 2
+NTH=2 python3 ci/tap.py "^Collapse / expand$" ; shot 14e_both_collapsed 2
+python3 ci/tap.py "^Collapse / expand$" ; NTH=2 python3 ci/tap.py "^Collapse / expand$" ; shot 14f_expanded 2
 adb shell dumpsys activity services pl.sciszacz > out/services.txt
 adb shell dumpsys notification --noredact | grep -A3 "pl.sciszacz" > out/notification.txt || true
 python3 ci/tap.py "PROFILES" ; shot 15_help 2

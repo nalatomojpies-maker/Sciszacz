@@ -233,4 +233,6 @@
     <string name="dlg_update_msg">Há uma nova versão do Breakdown: %1$s (você tem %2$s). Instalar agora?</string>
     <string name="btn_update_now">Atualizar</string>
     <string name="btn_later">Depois</string>
+    <string name="cd_collapse">Recolher / expandir</string>
+    <string name="h_collapse">Recolher o monitor ou os ajustes aumenta INICIAR/PARAR e os botões de reprodução.</string>
 </resources>
