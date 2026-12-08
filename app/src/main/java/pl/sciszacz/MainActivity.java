@@ -237,10 +237,22 @@ public class MainActivity extends Activity {
             tb.setCompoundDrawablePadding(dp(6));
             setIcon(tb, icons[i], Theme.TEXT_DIM, 14);
             tb.setOnClickListener(v -> selectTab(idx));
+            // ikona przy napisie, a całość na środku (zamiast ikony przy krawędzi przycisku)
+            tb.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> centerTabContent(tb));
             tabButtons[i] = tb;
             bar.addView(tb, new LinearLayout.LayoutParams(0, dp(34), 1));
         }
         return bar;
+    }
+
+    private void centerTabContent(TextView tb) {
+        android.graphics.drawable.Drawable ic = tb.getCompoundDrawablesRelative()[0];
+        int iw = ic != null ? ic.getBounds().width() + tb.getCompoundDrawablePadding() : 0;
+        float tw = tb.getPaint().measureText(tb.getText().toString());
+        int side = Math.max(dp(4), (int) ((tb.getWidth() - iw - tw) / 2f) - dp(1));
+        if (Math.abs(tb.getPaddingStart() - side) > 1) {
+            tb.post(() -> tb.setPaddingRelative(side, 0, side, 0));
+        }
     }
 
     private void selectTab(int idx) {
