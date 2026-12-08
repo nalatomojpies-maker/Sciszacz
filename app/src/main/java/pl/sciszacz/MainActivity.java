@@ -342,7 +342,12 @@ public class MainActivity extends Activity {
         float base = ListenService.running
                 ? Math.max(ListenService.floorDb, Prefs.getInt(prefs, Prefs.GATE_DB))
                 : Prefs.getInt(prefs, Prefs.GATE_DB);
-        int th = Math.round((db - base) * 10f / 5f) * 5; // krok 0,5 dB
+        float diff = db - base;
+        if (ListenService.running && ListenService.adaptiveOn && !Float.isNaN(ListenService.adaptBase)) {
+            // tryb adaptacyjny: próg = górna granica tła + 0,6 × ustawienie
+            diff = (db - ListenService.adaptBase) / 0.6f;
+        }
+        int th = Math.round(diff * 10f / 5f) * 5; // krok 0,5 dB
         th = Math.max(30, Math.min(300, th));
         Prefs.putInt(prefs, Prefs.THRESH_X10, th);
         List<Runnable> g = sliderSync.get(Prefs.THRESH_X10);
@@ -733,6 +738,7 @@ public class MainActivity extends Activity {
 
         // ---- detekcja
         LinearLayout d = card(page, t(R.string.card_detect, prof), null);
+        addProfileSwitch(d, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
         addSlider(d, R.string.s_thresh, R.string.h_thresh,
                 Prefs.THRESH_X10, 30, 300, 5, false, v -> String.format(Locale.US, "%.1f dB", v / 10f));
         Switch noiseSw = addProfileSwitch(d, R.string.s_noise, R.string.h_noise, Prefs.IMPULSE_FILTER);
@@ -1910,7 +1916,9 @@ public class MainActivity extends Activity {
                 boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;
                 String r = String.format(Locale.US, getString(R.string.readout),
                         ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb, ListenService.voicing);
-                readout.setText(rejected ? r + "\n" + t(R.string.noise_rejected) : r);
+                String l2 = (ListenService.adaptiveOn ? "≈ " + t(R.string.adaptive_flag) : "")
+                        + (rejected ? (ListenService.adaptiveOn ? "   " : "") + t(R.string.noise_rejected) : "");
+                readout.setText(l2.isEmpty() ? r : r + "\n" + l2);
             } else {
                 readout.setText(t(R.string.meter_legend));
             }

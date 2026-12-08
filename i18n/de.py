@@ -170,4 +170,7 @@ S = {
 "toast_env_saved": "Umgebung gespeichert: %1$s",
 "toast_env_measuring": "Messe Umgebung — 2 Sekunden still sein…",
 "dlg_env_title": "Umgebung %1$s",
+"s_adaptive": "Adaptive Kalibrierung",
+"h_adaptive": "Die Auslöseschwelle folgt dem Hintergrund live. Die App sammelt Pegel der letzten 5 Sekunden ohne Sprache, berechnet den Median des Hintergrunds und die Obergrenze seiner Schwankungen (90. Perzentil) und setzt die Schwelle darüber — mit einem Abstand je nach Empfindlichkeit. Bei gleichmäßigem Rauschen (Lüfter, Straße, Büro) passt sie sich sanft an, bei wechselndem steigt sie, in Ruhe sinkt sie. Die Geschwindigkeit stellt der Regler „Anpassung an Hintergrund“ ein. Während eines Gesprächs und 1,5 s danach wird nicht gemessen.",
+"adaptive_flag": "adaptiv",
 }

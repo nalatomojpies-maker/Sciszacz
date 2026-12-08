@@ -170,4 +170,7 @@ S = {
 "toast_env_saved": "Surroundings saved: %1$s",
 "toast_env_measuring": "Measuring surroundings — stay quiet for 2 seconds…",
 "dlg_env_title": "Surroundings %1$s",
+"s_adaptive": "Adaptive calibration",
+"h_adaptive": "The trigger threshold follows the background live. The app collects levels from the last 5 seconds without speech, computes the background median and the upper edge of its fluctuations (90th percentile) and sets the threshold above the loud part of the background — with a margin based on sensitivity. With steady noise (fan, street, office) the threshold adjusts smoothly, with changing noise it rises, in silence it drops. Speed is set by the \"Background adaptation\" slider. Measuring pauses during a conversation and for 1.5 s after it.",
+"adaptive_flag": "adaptive",
 }

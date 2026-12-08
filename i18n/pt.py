@@ -170,4 +170,7 @@ S = {
 "toast_env_saved": "Ambiente salvo: %1$s",
 "toast_env_measuring": "Medindo o ambiente — fique em silêncio por 2 segundos…",
 "dlg_env_title": "Ambiente %1$s",
+"s_adaptive": "Calibração adaptativa",
+"h_adaptive": "O limiar acompanha o fundo ao vivo. O app coleta níveis dos últimos 5 segundos sem fala, calcula a mediana do fundo e o limite superior das suas variações (percentil 90) e coloca o limiar acima — com uma margem conforme a sensibilidade. Com ruído estável (ventilador, rua, escritório) ajusta-se suavemente; com ruído variável sobe; no silêncio desce. A velocidade é definida pelo controle \"Adaptação ao fundo\". A medição pausa durante uma conversa e 1,5 s depois.",
+"adaptive_flag": "adaptativo",
 }

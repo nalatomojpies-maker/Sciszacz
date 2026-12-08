@@ -262,4 +262,7 @@
     <string name="toast_env_saved">Zapisano warunki: %1$s</string>
     <string name="toast_env_measuring">Mierzę otoczenie — bądź cicho przez 2 sekundy…</string>
     <string name="dlg_env_title">Warunki %1$s</string>
+    <string name="s_adaptive">Kalibracja adaptacyjna</string>
+    <string name="h_adaptive">Próg reakcji dopasowuje się na bieżąco do tła. Aplikacja zbiera poziomy z ostatnich 5 sekund bez mowy, liczy medianę tła i górną granicę jego wahań (90. percentyl) i ustawia próg nad tym, co głośne w tle — z zapasem zależnym od czułości. Przy stałym szumie (wentylator, ulica, biuro) próg płynnie się dopasowuje, przy zmiennym tle sam się podnosi, w ciszy obniża. Szybkość ustawia suwak „Adaptacja do tła”. Podczas rozmowy i 1,5 s po niej pomiar jest wstrzymany.</string>
+    <string name="adaptive_flag">adaptacja</string>
 </resources>

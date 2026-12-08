@@ -78,6 +78,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile boolean wakeScreen;
     private volatile boolean passEnabled;
     private volatile int passGainDb;
+    private volatile boolean adaptive;
+    private volatile int adaptSpeed = 5;
+    static volatile boolean adaptiveOn;
+    static volatile float adaptBase = Float.NaN;        // górna granica tła (p90) dla ekranu                 // dla ekranu (oznaczenie w monitorze)
     private volatile boolean impulseFilter;
     private volatile float voicingMin;   // próg dźwięczności
     private volatile int impulseHoldFrames;
@@ -123,6 +127,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         wakeScreen = p.getBoolean(Prefs.WAKE_SCREEN, false);
         passEnabled = Prefs.getBool(p, Prefs.PASSTHROUGH);
         passGainDb = Prefs.getInt(p, Prefs.PASS_GAIN_DB);
+        adaptive = Prefs.getBool(p, Prefs.ADAPTIVE);
+        adaptSpeed = Prefs.getInt(p, Prefs.FLOOR_SPEED);
+        adaptiveOn = adaptive;
         impulseFilter = Prefs.getBool(p, Prefs.IMPULSE_FILTER);
         int fs = Prefs.getInt(p, Prefs.FILTER_STRENGTH);
         voicingMin = 0.25f + 0.05f * fs;          // 1 -> 0.30, 10 -> 0.75
@@ -329,6 +336,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             if (recalibrate) {
                 recalibrate = false;
                 warmup = 0;
+                adaptN = 0;
+                adaptTrig = Float.NaN;
                 warmupLen = 100; // 2 s
                 calPeak = -200f;
             }
@@ -376,6 +385,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 if (newMicId != currentMicId) {
                     currentMicId = newMicId;
                     warmup = 0;
+                adaptN = 0;
+                adaptTrig = Float.NaN;
                     continue;
                 }
                 if (!voiceActive && !listenPaused) {
@@ -383,7 +394,32 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 }
             }
 
-            float trig = Math.max(floor, gateDb) + thresholdDb;
+            // ---- kalibracja adaptacyjna: statystyka tła z ostatnich 5 s bez mowy
+            if (adaptive) {
+                if (!voiceActive && now - lastVoice > 1500) {
+                    adaptBuf[adaptIdx] = db;
+                    adaptIdx = (adaptIdx + 1) % adaptBuf.length;
+                    if (adaptN < adaptBuf.length) adaptN++;
+                }
+                if (adaptN >= 50 && (frameCount % 25) == 0) {
+                    float[] tmp = java.util.Arrays.copyOf(adaptBuf, adaptN);
+                    java.util.Arrays.sort(tmp);
+                    float p50 = tmp[adaptN / 2];
+                    float p90 = tmp[Math.min(adaptN - 1, Math.round(adaptN * 0.9f))];
+                    float margin = Math.max(3f, thresholdDb * 0.6f);        // czułość = zapas nad tłem
+                    float target = Math.max(p90, gateDb) + margin;
+                    float a = 0.03f * adaptSpeed;                            // 1 → wolno, 10 → szybko
+                    adaptTrig = Float.isNaN(adaptTrig) ? target : adaptTrig + (target - adaptTrig) * a;
+                    adaptFloor = p50;
+                    adaptBase = Math.max(p90, gateDb);
+                }
+            } else {
+                adaptN = 0;
+                adaptTrig = Float.NaN;
+            }
+
+            float trig = (adaptive && !Float.isNaN(adaptTrig)) ? adaptTrig
+                    : Math.max(floor, gateDb) + thresholdDb;
             triggerDb = trig;
             boolean loud = db > trig;
 
@@ -392,7 +428,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             else if (!voiceActive && !loud) rate = floorRise;
             else rate = floorRise * 0.25f;
             floor += (db - floor) * rate;
-            floorDb = floor;
+            floorDb = (adaptive && !Float.isNaN(adaptTrig)) ? adaptFloor : floor;
 
             // ---- filtr nagłych hałasów
             boolean counts = loud;
@@ -482,6 +518,11 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     }
 
     private float calPeak = -200f;
+
+    // kalibracja adaptacyjna
+    private final float[] adaptBuf = new float[250];   // 5 s ramek po 20 ms
+    private int adaptN, adaptIdx;
+    private float adaptTrig = Float.NaN, adaptFloor = -90f;
 
     // ================================================================ słyszenie otoczenia
 

@@ -170,4 +170,7 @@ S = {
 "toast_env_saved": "Environnement enregistré : %1$s",
 "toast_env_measuring": "Mesure en cours — restez silencieux 2 secondes…",
 "dlg_env_title": "Environnement %1$s",
+"s_adaptive": "Calibrage adaptatif",
+"h_adaptive": "Le seuil suit le fond en direct. L'app collecte les niveaux des 5 dernières secondes sans parole, calcule la médiane du fond et le haut de ses fluctuations (90e centile) et place le seuil au-dessus — avec une marge selon la sensibilité. Avec un bruit stable (ventilateur, rue, bureau) le seuil s'ajuste en douceur, avec un bruit variable il monte, au calme il baisse. La vitesse se règle avec le curseur « Adaptation au fond ». La mesure s'arrête pendant une conversation et 1,5 s après.",
+"adaptive_flag": "adaptatif",
 }

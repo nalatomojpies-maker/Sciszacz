@@ -170,4 +170,7 @@ S = {
 "toast_env_saved": "Entorno guardado: %1$s",
 "toast_env_measuring": "Midiendo el entorno — guarda silencio 2 segundos…",
 "dlg_env_title": "Entorno %1$s",
+"s_adaptive": "Calibración adaptativa",
+"h_adaptive": "El umbral sigue al fondo en directo. La app recoge niveles de los últimos 5 segundos sin voz, calcula la mediana del fondo y el borde superior de sus fluctuaciones (percentil 90) y coloca el umbral por encima, con un margen según la sensibilidad. Con ruido estable (ventilador, calle, oficina) se ajusta suavemente; con ruido cambiante sube; en silencio baja. La velocidad la fija el control «Adaptación al fondo». La medición se pausa durante una conversación y 1,5 s después.",
+"adaptive_flag": "adaptativo",
 }
