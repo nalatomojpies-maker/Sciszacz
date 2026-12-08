@@ -505,7 +505,6 @@ public class MainActivity extends Activity {
             addSlider(c, R.string.s_amb_low, R.string.h_amb_low, Prefs.AMB_LOW, 50, 600, 25, false, v -> v + " Hz");
             addSlider(c, R.string.s_amb_high, R.string.h_amb_high, Prefs.AMB_HIGH, 2000, 8000, 250, false, v -> v + " Hz");
         }
-    });
     }
 
     private boolean hasFlash() {
