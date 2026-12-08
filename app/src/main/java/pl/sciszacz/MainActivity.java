@@ -28,156 +28,169 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class MainActivity extends Activity {
 
     private static final int REQ_PERMS = 10;
+    private static final String ADV_OPEN = "ui_advanced_open";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private SharedPreferences prefs;
-    private Typeface condensed;
+    private Typeface condensed, mono;
 
     private PowerButton power;
     private LevelMeter meter;
     private TextView statusText, readout, chipMic, chipPhones, chipMusic, batteryBtn;
     private final TextView[] profileTabs = new TextView[2];
-    private LinearLayout tuning; // sekcje zależne od profilu
+    private LinearLayout basicHolder, advTuningHolder, advanced;
+    private TextView advToggle;
     private TextView updateBanner, updateInfo, updateBtn;
     private Updater.Release pendingRelease;
     private boolean installing;
+    private final Map<String, List<Runnable>> sliderSync = new HashMap<>();
 
-    // ================================================================ budowa ekranu
+    // ================================================================ ekran
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = Prefs.get(this);
         condensed = Typeface.create("sans-serif-condensed", Typeface.BOLD);
+        mono = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
-        scroll.setBackgroundColor(Theme.BG);
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF22070A, 0xFF0E0A0B, Theme.BG, Theme.BG});
+        scroll.setBackground(bg);
         LinearLayout root = vbox();
-        root.setPadding(dp(16), dp(14), dp(16), dp(28));
+        root.setPadding(dp(18), dp(18), dp(18), dp(32));
         scroll.addView(root);
 
         // ---- nagłówek
-        TextView title = label("BREAKDOWN", 26, Theme.TEXT);
+        TextView title = label("BREAKDOWN", 32, Theme.TEXT);
         title.setTypeface(condensed);
-        title.setLetterSpacing(0.25f);
+        title.setLetterSpacing(0.32f);
+        title.setShadowLayer(dp(12), 0, 0, 0xAAE53935);
         root.addView(title);
-        TextView sub = label("MUZYKA SIĘ ŁAMIE, GDY KTOŚ DO CIEBIE MÓWI", 10, Theme.TEXT_DIM);
-        sub.setLetterSpacing(0.12f);
+        View blood = new View(this);
+        blood.setBackground(rounded(Theme.ACCENT, Theme.ACCENT, 2));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(56), dp(3));
+        bl.setMargins(0, dp(4), 0, dp(6));
+        root.addView(blood, bl);
+        TextView sub = label("MUZYKA MILKNIE, GDY KTOŚ DO CIEBIE MÓWI", 10, Theme.TEXT_DIM);
+        sub.setTypeface(condensed);
+        sub.setLetterSpacing(0.14f);
         root.addView(sub);
 
-        // ---- baner aktualizacji (ukryty, dopóki nie ma nowej wersji)
-        updateBanner = button("");
-        updateBanner.setBackground(rounded(0xFF3A1214, Theme.ACCENT, 10));
+        updateBanner = button("", true);
         updateBanner.setVisibility(View.GONE);
         updateBanner.setOnClickListener(v -> startUpdate());
-        root.addView(updateBanner, margins(0, 12, 0, 0));
+        root.addView(updateBanner, margins(0, 14, 0, 0));
 
         // ---- profile
         LinearLayout tabs = hbox();
-        tabs.setBackground(rounded(0xFF111114, Theme.CARD_STROKE, 12));
-        tabs.setPadding(dp(3), dp(3), dp(3), dp(3));
+        tabs.setBackground(rounded(0xCC111114, Theme.CARD_STROKE, 14));
+        tabs.setPadding(dp(4), dp(4), dp(4), dp(4));
         for (int i = 0; i < 2; i++) {
             final int prof = i;
-            TextView t = label(Prefs.PROFILE_NAMES[i], 12, Theme.TEXT_DIM);
+            TextView t = label(Prefs.PROFILE_NAMES[i], 14, Theme.TEXT_DIM);
             t.setTypeface(condensed);
-            t.setLetterSpacing(0.2f);
+            t.setLetterSpacing(0.25f);
             t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(8), 0, dp(8));
+            t.setMinHeight(dp(44));
             t.setOnClickListener(v -> selectProfile(prof));
             profileTabs[i] = t;
             tabs.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         }
-        root.addView(tabs, margins(0, 14, 0, 0));
+        root.addView(tabs, margins(0, 16, 0, 0));
 
-        // ---- przycisk i status
+        // ---- przycisk + status
         power = new PowerButton(this);
         power.setOnClickListener(v -> onToggle());
-        root.addView(power, margins(0, 8, 0, 0));
+        root.addView(power, margins(0, 10, 0, 0));
 
-        statusText = label("", 13, Theme.TEXT);
+        statusText = label("", 14, Theme.TEXT);
         statusText.setGravity(Gravity.CENTER);
         statusText.setTypeface(condensed);
-        statusText.setLetterSpacing(0.08f);
+        statusText.setLetterSpacing(0.12f);
         root.addView(statusText);
 
         LinearLayout chips = hbox();
         chips.setGravity(Gravity.CENTER);
         chipMic = chip(); chipPhones = chip(); chipMusic = chip();
         chips.addView(chipMic); chips.addView(chipPhones); chips.addView(chipMusic);
-        root.addView(chips, margins(0, 8, 0, 4));
+        root.addView(chips, margins(0, 10, 0, 0));
 
         // ---- monitor
         LinearLayout mon = card(root, "MONITOR");
         meter = new LevelMeter(this);
-        mon.addView(meter);
+        mon.addView(meter, margins(0, 6, 0, 0));
         readout = label("", 11, Theme.TEXT_DIM);
         readout.setTypeface(Typeface.MONOSPACE);
         mon.addView(readout, margins(0, 2, 0, 0));
-        TextView legend = label("szara kreska = tło · czerwona = próg reakcji. "
-                + "Mowa powinna przekraczać czerwoną, cisza i szum — nie.", 10, Theme.TEXT_FAINT);
-        mon.addView(legend, margins(0, 4, 0, 0));
-        TextView calib = button("KALIBRUJ TŁO (2 s ciszy)");
+        mon.addView(hint("Szara kreska to tło, czerwona to próg. Mowa ma ją przekraczać, cisza — nie."));
+        TextView calib = button("KALIBRUJ TŁO", false);
         calib.setOnClickListener(v -> {
-            if (!ListenService.running) {
-                toast("Najpierw włącz nasłuch");
-                return;
-            }
+            if (!ListenService.running) { toast("Najpierw włącz nasłuch"); return; }
             ListenService.recalibrate = true;
-            toast("Kalibracja… bądź cicho przez 2 sekundy");
+            toast("Bądź cicho przez 2 sekundy…");
         });
-        mon.addView(calib, margins(0, 10, 0, 0));
+        mon.addView(calib, margins(0, 12, 0, 0));
 
-        // ---- sekcje profilu
-        tuning = vbox();
-        root.addView(tuning);
-        buildTuning();
+        // ---- ustawienia podstawowe (profilowe)
+        basicHolder = vbox();
+        root.addView(basicHolder);
 
-        // ---- mikrofon i system (wspólne)
-        LinearLayout sys = card(root, "MIKROFON I SYSTEM");
+        // ---- zaawansowane (zwijane)
+        advToggle = button("", false);
+        advToggle.setOnClickListener(v -> setAdvanced(advanced.getVisibility() != View.VISIBLE));
+        root.addView(advToggle, margins(0, 16, 0, 0));
+
+        advanced = vbox();
+        root.addView(advanced);
+        advTuningHolder = vbox();
+        advanced.addView(advTuningHolder);
+
+        LinearLayout sys = card(advanced, "MIKROFON I SYSTEM");
         addMicChooser(sys);
-        addCommonSwitch(sys, "Działaj tylko z podłączonymi słuchawkami",
+        addCommonSwitch(sys, "Tylko z podłączonymi słuchawkami",
                 "Bez słuchawek muzyka z głośnika ściszałaby samą siebie.",
                 Prefs.HEADPHONES_ONLY, true);
-        addCommonSwitch(sys, "Pamiętaj, że nasłuch był włączony",
-                "Po otwarciu aplikacji nasłuch włączy się sam, jeśli był włączony.",
+        addCommonSwitch(sys, "Pamiętaj włączony nasłuch",
+                "Po otwarciu aplikacji nasłuch wróci, jeśli był włączony.",
                 Prefs.AUTO_RESUME, true);
-        batteryBtn = button("POZWÓL DZIAŁAĆ W TLE BEZ OGRANICZEŃ");
+        batteryBtn = button("POZWÓL DZIAŁAĆ W TLE BEZ OGRANICZEŃ", false);
         batteryBtn.setOnClickListener(v -> askBatteryExemption());
-        sys.addView(batteryBtn, margins(0, 12, 0, 0));
+        sys.addView(batteryBtn, margins(0, 14, 0, 0));
 
-        // ---- aktualizacje
-        LinearLayout upd = card(root, "AKTUALIZACJE");
+        LinearLayout upd = card(advanced, "AKTUALIZACJE");
         updateInfo = label("Zainstalowana wersja " + Updater.installedName(this), 12, Theme.TEXT_DIM);
-        upd.addView(updateInfo, margins(0, 4, 0, 0));
-        updateBtn = button("SPRAWDŹ AKTUALIZACJE");
+        upd.addView(updateInfo, margins(0, 6, 0, 0));
+        updateBtn = button("SPRAWDŹ AKTUALIZACJE", false);
         updateBtn.setOnClickListener(v -> {
             if (pendingRelease != null) startUpdate();
             else checkUpdates(true);
         });
-        upd.addView(updateBtn, margins(0, 10, 0, 0));
+        upd.addView(updateBtn, margins(0, 12, 0, 0));
 
-        // ---- stopka
-        TextView tips = label("Działa w tle: możesz zgasić ekran i używać innych aplikacji. "
-                + "Póki w powiadomieniach widać „Breakdown nasłuchuje”, wszystko działa. "
-                + "Zielona kropka w rogu ekranu oznacza używany mikrofon — to normalne.",
-                10, Theme.TEXT_FAINT);
-        root.addView(tips, margins(2, 16, 2, 0));
+        TextView foot = hint("Działa w tle — możesz zgasić ekran i używać innych aplikacji. "
+                + "Dopóki w powiadomieniach widać „Breakdown nasłuchuje”, wszystko działa.");
+        foot.setGravity(Gravity.CENTER);
+        root.addView(foot, margins(8, 20, 8, 0));
 
         setContentView(scroll);
+        buildProfileSections();
         updateProfileTabs();
+        setAdvanced(prefs.getBoolean(ADV_OPEN, false));
 
-        // Automatyczne sprawdzanie aktualizacji co najwyżej raz na 6 godzin.
         long last = prefs.getLong("last_update_check", 0);
         if (System.currentTimeMillis() - last > 6 * 3600_000L) checkUpdates(false);
 
-        // Wznów nasłuch, jeśli był włączony.
         if (prefs.getBoolean(Prefs.AUTO_RESUME, true) && prefs.getBoolean(Prefs.WAS_RUNNING, false)
                 && !ListenService.running
                 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -185,57 +198,119 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void buildTuning() {
-        tuning.removeAllViews();
+    private String profName() {
+        return Prefs.PROFILE_NAMES[Prefs.profile(prefs)];
+    }
 
-        LinearLayout det = card(tuning, "DETEKCJA · " + Prefs.PROFILE_NAMES[Prefs.profile(prefs)]);
-        addSlider(det, "Próg nad tłem", "Mniej = czulej. Ile głośniejszy od tła musi być dźwięk.",
-                Prefs.THRESH_X10, 30, 300, 5, v -> String.format(Locale.US, "%.1f dB", v / 10f));
-        addSlider(det, "Minimalny czas głosu", "Krótsze dźwięki (stuknięcia, trzaski) są ignorowane.",
-                Prefs.MIN_VOICE_MS, 40, 800, 20, v -> v + " ms");
-        addSlider(det, "Bramka ciszy", "W bardzo cichym miejscu tło liczy się co najmniej od tej wartości.",
-                Prefs.GATE_DB, -80, -30, 1, v -> v + " dB");
-        addSlider(det, "Adaptacja do tła", "Jak szybko aplikacja przyzwyczaja się do stałego hałasu.",
-                Prefs.FLOOR_SPEED, 1, 10, 1, v -> v + " / 10");
-        addProfileSwitch(det, "Filtruj nagłe hałasy",
-                "Ignoruje uderzenia, kaszel, kichnięcia, upadające przedmioty — reaguje tylko na głos.",
-                Prefs.IMPULSE_FILTER);
-        addSlider(det, "Siła filtra hałasów", "Wyżej = mniej fałszywych alarmów, ale cichszy "
-                + "lub szepczący głos może zostać pominięty.",
-                Prefs.FILTER_STRENGTH, 1, 10, 1, v -> v + " / 10");
-        addSlider(det, "Filtr: dolna granica", "Wycina buczenie, kroki, bas z otoczenia.",
-                Prefs.LOW_CUT, 100, 800, 50, v -> v + " Hz");
-        addSlider(det, "Filtr: górna granica", "Wyżej = lepiej słyszy wysokie głosy, np. dzieci.",
-                Prefs.HIGH_CUT, 2000, 6000, 100, v -> v + " Hz");
+    /** Sekcje zależne od profilu: podstawowe i zaawansowana detekcja. */
+    private void buildProfileSections() {
+        basicHolder.removeAllViews();
+        advTuningHolder.removeAllViews();
+        sliderSync.clear();
 
-        LinearLayout re = card(tuning, "REAKCJA · " + Prefs.PROFILE_NAMES[Prefs.profile(prefs)]);
-        addSlider(re, "Ścisz do", null, Prefs.DUCK_PERCENT, 0, 80, 1,
-                v -> v == 0 ? "cisza" : v + " %");
-        addSlider(re, "Powrót po ciszy", "Ile czasu bez głosu, zanim muzyka wróci.",
-                Prefs.HOLD_MS, 500, 15000, 250, v -> String.format(Locale.US, "%.2f s", v / 1000f));
-        addSlider(re, "Płynny powrót", "Przez ile sekund głośność narasta do poprzedniej (także po pauzie).",
-                Prefs.FADE_MS, 0, 10000, 250, v -> v == 0 ? "od razu" : String.format(Locale.US, "%.1f s", v / 1000f));
-        addProfileSwitch(re, "Pauzuj zamiast ściszać", "Zatrzymuje utwór i wznawia go po rozmowie.",
-                Prefs.PAUSE_MODE);
-        addProfileSwitch(re, "Pauza na stałe", "Działa z pauzą: po rozmowie muzyka nie wraca sama — "
-                + "włączasz play ręcznie (głośność zostaje taka jak przed pauzą).", Prefs.PAUSE_HOLD);
-        addProfileSwitch(re, "Wibracja, gdy ktoś woła", "Telefon zawibruje, nawet gdy nic nie gra.",
-                Prefs.VIBRATE);
+        // ---- podstawowe
+        LinearLayout b = card(basicHolder, "USTAWIENIA · " + profName());
 
-        TextView reset = button("PRZYWRÓĆ DOMYŚLNE DLA PROFILU " + Prefs.PROFILE_NAMES[Prefs.profile(prefs)]);
+        // Czułość = odwrócony próg: 3,0 dB (max czułość) .. 30,0 dB (min)
+        addSlider(b, "Czułość", null, Prefs.THRESH_X10, 30, 300, 5, true,
+                v -> Math.round((300 - v) * 100f / 270f) + "%");
+
+        LinearLayout duckBox = vbox();
+        addModeSelector(b, duckBox);
+        b.addView(duckBox);
+        addSlider(duckBox, "Ścisz do", null, Prefs.DUCK_PERCENT, 0, 80, 1, false,
+                v -> v == 0 ? "cisza" : v + "%");
+        duckBox.setVisibility(Prefs.getBool(prefs, Prefs.PAUSE_MODE) ? View.GONE : View.VISIBLE);
+
+        addSlider(b, "Powrót po ciszy", null, Prefs.HOLD_MS, 500, 15000, 250, false,
+                v -> String.format(Locale.US, "%.1f s", v / 1000f));
+        addSlider(b, "Płynny powrót głośności", null, Prefs.FADE_MS, 0, 10000, 250, false,
+                v -> v == 0 ? "od razu" : String.format(Locale.US, "%.1f s", v / 1000f));
+        addProfileSwitch(b, "Filtruj nagłe hałasy",
+                "Uderzenia, kaszel, kichnięcia, upadające rzeczy — ignorowane.", Prefs.IMPULSE_FILTER);
+        addProfileSwitch(b, "Wibracja, gdy ktoś woła",
+                "Telefon zawibruje, nawet gdy nic nie gra.", Prefs.VIBRATE);
+
+        // ---- zaawansowana detekcja
+        LinearLayout d = card(advTuningHolder, "DETEKCJA · " + profName());
+        addSlider(d, "Próg nad tłem", "To samo co czułość, w decybelach. Mniej = czulej.",
+                Prefs.THRESH_X10, 30, 300, 5, false, v -> String.format(Locale.US, "%.1f dB", v / 10f));
+        addSlider(d, "Siła filtra hałasów", "Wyżej = mniej fałszywych alarmów, ale szept może umknąć.",
+                Prefs.FILTER_STRENGTH, 1, 10, 1, false, v -> v + "/10");
+        addSlider(d, "Minimalny czas głosu", "Krótsze dźwięki są ignorowane.",
+                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
+        addSlider(d, "Bramka ciszy", "W cichym pokoju tło liczy się co najmniej od tej wartości.",
+                Prefs.GATE_DB, -80, -30, 1, false, v -> v + " dB");
+        addSlider(d, "Adaptacja do tła", "Jak szybko przyzwyczaja się do stałego hałasu.",
+                Prefs.FLOOR_SPEED, 1, 10, 1, false, v -> v + "/10");
+        addSlider(d, "Filtr — dolna granica", "Wycina buczenie, kroki, bas.",
+                Prefs.LOW_CUT, 100, 800, 50, false, v -> v + " Hz");
+        addSlider(d, "Filtr — górna granica", "Wyżej = lepiej słychać wysokie głosy (dzieci).",
+                Prefs.HIGH_CUT, 2000, 6000, 100, false, v -> v + " Hz");
+
+        TextView reset = button("PRZYWRÓĆ DOMYŚLNE · " + profName(), false);
         reset.setOnClickListener(v -> {
             Prefs.resetProfile(prefs);
-            buildTuning();
+            buildProfileSections();
             toast("Przywrócono ustawienia domyślne");
         });
-        tuning.addView(reset, margins(0, 12, 0, 0));
+        advTuningHolder.addView(reset, margins(0, 14, 0, 0));
+    }
+
+    /** Tryb reakcji: ŚCISZ / PAUZA / PAUZA NA STAŁE. */
+    private void addModeSelector(LinearLayout parent, View duckBox) {
+        parent.addView(label("Gdy ktoś mówi", 13, Theme.TEXT), margins(0, 18, 0, 6));
+        String[] names = {"ŚCISZ", "PAUZA", "STOP"};
+        LinearLayout seg = hbox();
+        seg.setBackground(rounded(0xFF0F0F12, Theme.CARD_STROKE, 12));
+        seg.setPadding(dp(3), dp(3), dp(3), dp(3));
+        TextView[] items = new TextView[3];
+        Runnable paint = () -> {
+            int m = mode();
+            for (int i = 0; i < 3; i++) {
+                boolean sel = i == m;
+                items[i].setTextColor(sel ? 0xFFFFFFFF : Theme.TEXT_DIM);
+                items[i].setBackground(sel ? rounded(0xFF3A1214, Theme.ACCENT, 10) : null);
+            }
+            duckBox.setVisibility(m == 0 ? View.VISIBLE : View.GONE);
+        };
+        for (int i = 0; i < 3; i++) {
+            final int idx = i;
+            TextView t = label(names[i], 13, Theme.TEXT_DIM);
+            t.setTypeface(condensed);
+            t.setLetterSpacing(0.18f);
+            t.setGravity(Gravity.CENTER);
+            t.setMinHeight(dp(40));
+            t.setOnClickListener(v -> {
+                Prefs.putBool(prefs, Prefs.PAUSE_MODE, idx > 0);
+                Prefs.putBool(prefs, Prefs.PAUSE_HOLD, idx == 2);
+                paint.run();
+            });
+            items[i] = t;
+            seg.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        }
+        parent.addView(seg);
+        parent.addView(hint("Ścisz — muzyka cichnie i płynnie wraca.  Pauza — utwór staje i sam rusza po "
+                + "ciszy.  Stop — pauza, a play włączasz ręcznie."));
+        paint.run();
+    }
+
+    private int mode() {
+        if (!Prefs.getBool(prefs, Prefs.PAUSE_MODE)) return 0;
+        return Prefs.getBool(prefs, Prefs.PAUSE_HOLD) ? 2 : 1;
+    }
+
+    private void setAdvanced(boolean open) {
+        advanced.setVisibility(open ? View.VISIBLE : View.GONE);
+        advToggle.setText(open ? "ZAAWANSOWANE  ▴" : "ZAAWANSOWANE  ▾");
+        prefs.edit().putBoolean(ADV_OPEN, open).apply();
     }
 
     private void selectProfile(int prof) {
         if (Prefs.profile(prefs) == prof) return;
         prefs.edit().putInt(Prefs.ACTIVE_PROFILE, prof).apply();
         updateProfileTabs();
-        buildTuning();
+        buildProfileSections();
     }
 
     private void updateProfileTabs() {
@@ -243,7 +318,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < 2; i++) {
             boolean sel = i == cur;
             profileTabs[i].setTextColor(sel ? 0xFFFFFFFF : Theme.TEXT_DIM);
-            profileTabs[i].setBackground(sel ? rounded(0xFF3A1214, Theme.ACCENT, 10) : null);
+            profileTabs[i].setBackground(sel ? rounded(0xFF3A1214, Theme.ACCENT, 11) : null);
         }
     }
 
@@ -251,16 +326,18 @@ public class MainActivity extends Activity {
 
     private interface Fmt { String of(int v); }
 
+    /** Suwak z przyciskami −/+ do precyzyjnego ustawiania; invert = w prawo maleje wartość. */
     private void addSlider(LinearLayout parent, String name, String hint, String key,
-                           int min, int max, int step, Fmt fmt) {
+                           int min, int max, int step, boolean invert, Fmt fmt) {
         LinearLayout head = hbox();
+        head.setGravity(Gravity.BOTTOM);
         TextView n = label(name, 13, Theme.TEXT);
         head.addView(n, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        TextView val = label("", 13, Theme.ACCENT_HOT);
-        val.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        TextView val = label("", 14, Theme.ACCENT_HOT);
+        val.setTypeface(mono);
         head.addView(val);
-        parent.addView(head, margins(0, 12, 0, 0));
-        if (hint != null) parent.addView(label(hint, 10, Theme.TEXT_FAINT));
+        parent.addView(head, margins(0, 18, 0, 0));
+        if (hint != null) parent.addView(hint(hint));
 
         LinearLayout row = hbox();
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -268,29 +345,52 @@ public class MainActivity extends Activity {
         SeekBar s = new SeekBar(this);
         s.setMax((max - min) / step);
         s.setProgressTintList(ColorStateList.valueOf(Theme.ACCENT));
-        s.setThumbTintList(ColorStateList.valueOf(Theme.ACCENT_HOT));
         s.setProgressBackgroundTintList(ColorStateList.valueOf(0xFF3A3A42));
+        s.setThumb(thumb());
+        s.setSplitTrack(false);
+        s.setMinimumHeight(dp(40));
         TextView plus = stepBtn("+");
         row.addView(minus);
-        row.addView(s, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(s, new LinearLayout.LayoutParams(0, dp(40), 1));
         row.addView(plus);
-        parent.addView(row, margins(0, 2, 0, 0));
+        parent.addView(row, margins(0, 4, 0, 0));
 
         int v0 = Math.max(min, Math.min(max, Prefs.getInt(prefs, key)));
-        s.setProgress((v0 - min) / step);
+        s.setProgress(invert ? (max - v0) / step : (v0 - min) / step);
         val.setText(fmt.of(v0));
+
+        Runnable sync = () -> {
+            int cur = Math.max(min, Math.min(max, Prefs.getInt(prefs, key)));
+            int p = invert ? (max - cur) / step : (cur - min) / step;
+            if (s.getProgress() != p) s.setProgress(p);
+        };
+        List<Runnable> group = sliderSync.get(key);
+        if (group == null) { group = new ArrayList<>(); sliderSync.put(key, group); }
+        group.add(sync);
 
         s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
-                int v = min + p * step;
+                int v = invert ? max - p * step : min + p * step;
                 val.setText(fmt.of(v));
-                Prefs.putInt(prefs, key, v);
+                if (Prefs.getInt(prefs, key) != v) {
+                    Prefs.putInt(prefs, key, v);
+                    for (Runnable r : sliderSync.get(key)) if (r != sync) r.run();
+                }
             }
             @Override public void onStartTrackingTouch(SeekBar sb) { }
             @Override public void onStopTrackingTouch(SeekBar sb) { }
         });
         minus.setOnClickListener(v -> s.setProgress(Math.max(0, s.getProgress() - 1)));
         plus.setOnClickListener(v -> s.setProgress(Math.min(s.getMax(), s.getProgress() + 1)));
+    }
+
+    private GradientDrawable thumb() {
+        GradientDrawable t = new GradientDrawable();
+        t.setShape(GradientDrawable.OVAL);
+        t.setColor(Theme.ACCENT_HOT);
+        t.setStroke(dp(3), 0xFF1A0607);
+        t.setSize(dp(22), dp(22));
+        return t;
     }
 
     private void addProfileSwitch(LinearLayout parent, String name, String hint, String key) {
@@ -310,16 +410,17 @@ public class MainActivity extends Activity {
         sw.setText(name);
         sw.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         sw.setTextColor(Theme.TEXT);
+        sw.setMinHeight(dp(44));
         int[][] st = {{android.R.attr.state_checked}, {}};
         sw.setThumbTintList(new ColorStateList(st, new int[]{Theme.ACCENT_HOT, 0xFF8A8F98}));
         sw.setTrackTintList(new ColorStateList(st, new int[]{0xFF7A2020, 0xFF3A3A42}));
-        parent.addView(sw, margins(0, 14, 0, 0));
-        if (hint != null) parent.addView(label(hint, 10, Theme.TEXT_FAINT));
+        parent.addView(sw, margins(0, 12, 0, 0));
+        if (hint != null) parent.addView(hint(hint));
         return sw;
     }
 
     private void addMicChooser(LinearLayout parent) {
-        parent.addView(label("Który mikrofon słucha", 13, Theme.TEXT), margins(0, 4, 0, 0));
+        parent.addView(label("Który mikrofon słucha", 13, Theme.TEXT), margins(0, 8, 0, 2));
         RadioGroup g = new RadioGroup(this);
         RadioButton phone = radio("Mikrofon telefonu");
         RadioButton headset = radio("Mikrofon słuchawek (przewodowe / USB-C)");
@@ -330,9 +431,8 @@ public class MainActivity extends Activity {
         g.setOnCheckedChangeListener((grp, id) -> prefs.edit().putInt(Prefs.MIC_SOURCE,
                 id == headset.getId() ? Prefs.MIC_HEADSET : Prefs.MIC_PHONE).apply());
         parent.addView(g);
-        parent.addView(label("Mikrofon słuchawek Bluetooth nie jest obsługiwany — przełącza je w tryb "
-                + "rozmowy i muzyka gra wtedy dużo gorzej. Gdy słuchawki nie mają mikrofonu, "
-                + "aplikacja sama użyje mikrofonu telefonu.", 10, Theme.TEXT_FAINT));
+        parent.addView(hint("Mikrofon słuchawek Bluetooth nie jest obsługiwany (przełącza je w tryb "
+                + "rozmowy i psuje dźwięk). Bez mikrofonu w słuchawkach używany jest mikrofon telefonu."));
     }
 
     private RadioButton radio(String text) {
@@ -341,6 +441,7 @@ public class MainActivity extends Activity {
         r.setText(text);
         r.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         r.setTextColor(Theme.TEXT);
+        r.setMinHeight(dp(44));
         r.setButtonTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
                 new int[]{Theme.ACCENT_HOT, 0xFF6E737C}));
         return r;
@@ -350,21 +451,39 @@ public class MainActivity extends Activity {
 
     private LinearLayout card(LinearLayout parent, String title) {
         LinearLayout c = vbox();
-        c.setBackground(rounded(Theme.CARD, Theme.CARD_STROKE, 16));
-        c.setPadding(dp(14), dp(12), dp(14), dp(14));
-        TextView t = label(title, 11, Theme.ACCENT);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1A1418, Theme.CARD});
+        g.setCornerRadius(dp(18));
+        g.setStroke(Math.max(1, dp(1)), Theme.CARD_STROKE);
+        c.setBackground(g);
+        c.setPadding(dp(16), dp(14), dp(16), dp(18));
+        LinearLayout head = hbox();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        View dot = new View(this);
+        dot.setBackground(rounded(Theme.ACCENT, Theme.ACCENT, 2));
+        head.addView(dot, new LinearLayout.LayoutParams(dp(3), dp(14)));
+        TextView t = label(title, 12, Theme.TEXT);
         t.setTypeface(condensed);
-        t.setLetterSpacing(0.22f);
-        c.addView(t);
-        parent.addView(c, margins(0, 14, 0, 0));
+        t.setLetterSpacing(0.24f);
+        t.setPadding(dp(8), 0, 0, 0);
+        head.addView(t);
+        c.addView(head);
+        parent.addView(c, margins(0, 16, 0, 0));
         return c;
+    }
+
+    private TextView hint(String s) {
+        TextView t = label(s, 11, Theme.TEXT_FAINT);
+        t.setLineSpacing(0, 1.1f);
+        t.setPadding(0, dp(2), 0, 0);
+        return t;
     }
 
     private TextView chip() {
         TextView t = label("", 10, Theme.TEXT_DIM);
         t.setTypeface(condensed);
-        t.setLetterSpacing(0.1f);
-        t.setPadding(dp(9), dp(4), dp(9), dp(4));
+        t.setLetterSpacing(0.12f);
+        t.setPadding(dp(10), dp(5), dp(10), dp(5));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(dp(3), 0, dp(3), 0);
@@ -375,25 +494,27 @@ public class MainActivity extends Activity {
     private void setChip(TextView t, String text, boolean ok) {
         t.setText(text);
         t.setTextColor(ok ? Theme.OK : Theme.TEXT_DIM);
-        t.setBackground(rounded(0xFF111114, ok ? 0xFF24513A : Theme.CARD_STROKE, 20));
+        t.setBackground(rounded(0xCC111114, ok ? 0xFF24513A : Theme.CARD_STROKE, 20));
     }
 
-    private TextView button(String text) {
-        TextView b = label(text, 11, Theme.TEXT);
+    private TextView button(String text, boolean accent) {
+        TextView b = label(text, 12, Theme.TEXT);
         b.setTypeface(condensed);
-        b.setLetterSpacing(0.15f);
+        b.setLetterSpacing(0.18f);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(12), dp(11), dp(12), dp(11));
-        b.setBackground(rounded(0xFF1C1C22, 0xFF3A3A42, 10));
+        b.setMinHeight(dp(46));
+        b.setPadding(dp(12), dp(8), dp(12), dp(8));
+        b.setBackground(accent ? rounded(0xFF3A1214, Theme.ACCENT, 12)
+                : rounded(0xFF17171C, 0xFF34343C, 12));
         b.setClickable(true);
         return b;
     }
 
     private TextView stepBtn(String s) {
-        TextView b = label(s, 16, Theme.TEXT);
+        TextView b = label(s, 18, Theme.TEXT);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(rounded(0xFF1C1C22, 0xFF3A3A42, 8));
-        b.setLayoutParams(new LinearLayout.LayoutParams(dp(34), dp(30)));
+        b.setBackground(rounded(0xFF17171C, 0xFF34343C, 10));
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(38)));
         b.setClickable(true);
         return b;
     }
@@ -481,12 +602,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void askBatteryExemption() {
+        try {
+            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (RuntimeException e) {
+            startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+        }
+    }
+
     // ================================================================ aktualizacje
 
     private void checkUpdates(boolean manual) {
-        if (manual) {
-            updateBtn.setText("SPRAWDZAM…");
-        }
+        if (manual) updateBtn.setText("SPRAWDZAM…");
         Updater.check(this, (newer, error) -> {
             if (isFinishing()) return;
             if (error != null) {
@@ -500,12 +628,12 @@ public class MainActivity extends Activity {
                 return;
             }
             pendingRelease = newer;
-            String txt = "NOWA WERSJA (" + newer.versionCode + ") — ZAINSTALUJ";
+            String txt = "NOWA WERSJA 1." + newer.versionCode + " — ZAINSTALUJ";
             updateBanner.setText(txt);
             updateBanner.setVisibility(View.VISIBLE);
             updateBtn.setText(txt);
-            updateInfo.setText("Zainstalowana wersja " + Updater.installedName(this)
-                    + ", dostępna kompilacja " + newer.versionCode);
+            updateInfo.setText("Zainstalowana " + Updater.installedName(this)
+                    + ", dostępna 1." + newer.versionCode);
         });
     }
 
@@ -526,25 +654,12 @@ public class MainActivity extends Activity {
             }
             @Override public void done(String error) {
                 installing = false;
-                if (error != null) {
-                    toast(error);
-                    updateBanner.setText("SPRÓBUJ PONOWNIE");
-                    updateBtn.setText("SPRÓBUJ PONOWNIE");
-                } else {
-                    updateBanner.setText("POTWIERDŹ INSTALACJĘ");
-                    updateBtn.setText("POTWIERDŹ INSTALACJĘ");
-                }
+                String t = error != null ? "SPRÓBUJ PONOWNIE" : "POTWIERDŹ INSTALACJĘ";
+                if (error != null) toast(error);
+                updateBanner.setText(t);
+                updateBtn.setText(t);
             }
         });
-    }
-
-    private void askBatteryExemption() {
-        try {
-            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    Uri.parse("package:" + getPackageName())));
-        } catch (RuntimeException e) {
-            startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-        }
     }
 
     // ================================================================ odświeżanie
@@ -569,12 +684,12 @@ public class MainActivity extends Activity {
         else st = ListenService.status;
         statusText.setText(st == null ? "" : st.toUpperCase(Locale.ROOT));
         statusText.setTextColor(ListenService.ducked && on ? Theme.ACCENT_HOT
-                : (!on && err != null ? Theme.ACCENT : Theme.TEXT));
+                : (!on && err != null ? Theme.ACCENT : Theme.TEXT_DIM));
 
         if (on) {
             boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;
             readout.setText(String.format(Locale.US,
-                    "poziom %6.1f dB   tło %6.1f   próg %6.1f\ngłos (dźwięczność) %4.2f%s",
+                    "poziom %6.1f dB  tło %6.1f  próg %6.1f\ngłos %4.2f%s",
                     ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb,
                     ListenService.voicing, rejected ? "   ✕ odfiltrowano hałas" : ""));
             setChip(chipMic, ListenService.usingHeadsetMic ? "MIC: SŁUCHAWKI" : "MIC: TELEFON", true);
@@ -582,7 +697,7 @@ public class MainActivity extends Activity {
                     ListenService.headphonesOn);
             setChip(chipMusic, ListenService.musicOn ? "MUZYKA GRA" : "CISZA", ListenService.musicOn);
         } else {
-            readout.setText("włącz nasłuch, aby zobaczyć poziomy");
+            readout.setText("włącz nasłuch, żeby zobaczyć poziomy");
             setChip(chipMic, "MIC", false);
             setChip(chipPhones, "SŁUCHAWKI", false);
             setChip(chipMusic, "MUZYKA", false);
