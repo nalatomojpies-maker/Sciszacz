@@ -251,7 +251,7 @@ public class MainActivity extends Activity {
         float tw = tb.getPaint().measureText(tb.getText().toString());
         int side = Math.max(dp(4), (int) ((tb.getWidth() - iw - tw) / 2f) - dp(1));
         if (Math.abs(tb.getPaddingStart() - side) > 1) {
-            tb.post(() -> tb.setPaddingRelative(side, 0, side, 0));
+            tb.post(() -> tb.setPaddingRelative(side, tb.getPaddingTop(), side, tb.getPaddingBottom()));
         }
     }
 
@@ -311,6 +311,7 @@ public class MainActivity extends Activity {
         TextView next = nextBtn;
         next.setOnClickListener(v -> mediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
         pauseBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        pauseBtn.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> centerTabContent(pauseBtn));
         quickRow.addView(prev, new LinearLayout.LayoutParams(dp(76), dp(58)));
         LinearLayout.LayoutParams mid = new LinearLayout.LayoutParams(0, dp(58), 1);
         mid.setMarginStart(dp(8));
@@ -2606,6 +2607,7 @@ public class MainActivity extends Activity {
             lastPaused = playing;
             pauseBtn.setTag(Boolean.TRUE);
             pauseBtn.setText(t(playing ? R.string.btn_music_pause : R.string.btn_music_play));
+            centerTabContent(pauseBtn);
             setIcon(pauseBtn, playing ? R.drawable.ic_pause : R.drawable.ic_play, Theme.ACCENT, playIconSize);
         }
         if (volBar != null && !volTouching && am != null) {
