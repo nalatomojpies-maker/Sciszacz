@@ -47,7 +47,7 @@
     <string name="mode_duck">BAJAR</string>
     <string name="mode_pause">PAUSA</string>
     <string name="mode_stop">PARAR</string>
-    <string name="h_mode">BAJAR — el sonido baja y vuelve suavemente tras la conversación.\nPAUSA — la canción se detiene y continúa sola tras el silencio.\nPARAR — la canción se detiene; tú pulsas reproducir.\nALARMA — amplifica el sonido del micrófono en los auriculares, suena una señal de alarma, vibra, enciende la pantalla y muestra una notificación; la reproducción se detiene (p. ej. para vigilar a un niño dormido).</string>
+    <string name="h_mode">BAJAR — el sonido baja y vuelve suavemente tras la conversación.\nPAUSA — la canción se detiene y continúa sola tras el silencio.\nPARAR — la canción se detiene; tú pulsas reproducir.\nALARMA — la reproducción se detiene y la alarma sigue (vibración, señal, tono, aviso a pantalla completa, linterna — se eligen en la tarjeta Opciones de alarma) hasta que la apagues.</string>
     <string name="s_duck_to">Bajar al</string>
     <string name="h_duck_to" formatted="false">A qué porcentaje del volumen actual bajar el sonido. 0% = silencio total.</string>
     <string name="val_silence">silencio</string>
@@ -279,7 +279,7 @@
     <string name="notif_alarm_channel">Alarma</string>
     <string name="notif_alarm_channel_desc">Notificaciones de alarma de Breakdown</string>
     <string name="notif_alarm_title">ALARMA — sonido detectado</string>
-    <string name="notif_alarm_text">Toca para abrir Breakdown</string>
+    <string name="notif_alarm_text">Toca para ver y apagar la alarma</string>
     <string name="status_alarm">ALARMA — sonido detectado</string>
     <string name="s_alarm_flash">Parpadeo de linterna en alarma</string>
     <string name="h_alarm_flash">En modo ALARMA la linterna del teléfono parpadea unos 3 s, visible aunque el teléfono esté en silencio. No requiere permiso de cámara.</string>
@@ -394,4 +394,19 @@
     <string name="co8_b">Modo FÁCIL o PRO, aspecto, idioma, pantalla principal, burbujas de ayuda. En PRO, todos los filtros y parámetros.</string>
     <string name="co9_t">INFO</string>
     <string name="co9_b">Descripción, batería, historial, permisos. Aquí vuelves a abrir este tutorial.</string>
+    <string name="card_alarm">OPCIONES DE ALARMA</string>
+    <string name="h_alarm_card">Qué pasa cuando salta la alarma. Se repite cada pocos segundos hasta que la apagues: en el aviso a pantalla completa, con el botón de la notificación o deslizándola. Para cuidar la batería se apaga sola a los 15 minutos.</string>
+    <string name="s_alarm_vibrate">Vibración</string>
+    <string name="h_alarm_vibrate">El teléfono vibra cada pocos segundos hasta que apagas la alarma.</string>
+    <string name="s_alarm_beep">Señal en los auriculares</string>
+    <string name="h_alarm_beep">Pitidos cortos en los auriculares cada pocos segundos. Funciona con los auriculares conectados.</string>
+    <string name="s_alarm_ring">Tono de alarma</string>
+    <string name="h_alarm_ring">Reproduce el sonido de alarma predeterminado (volumen de alarma) en bucle hasta que la apagues. Puede oírse también por el altavoz — piensa en quien está cerca.</string>
+    <string name="s_alarm_fullscreen">Aviso a pantalla completa</string>
+    <string name="h_alarm_fullscreen">Al detectar un sonido muestra una gran pantalla «SONIDO DETECTADO» — también en la pantalla de bloqueo — con un botón para apagar la alarma. Android 14+ puede pedir un permiso aparte.</string>
+    <string name="toast_fullscreen_perm">Permite a Breakdown mostrar notificaciones a pantalla completa</string>
+    <string name="alarm_screen_title">SONIDO DETECTADO</string>
+    <string name="alarm_screen_text">Breakdown oyó una voz o un sonido fuerte cerca.</string>
+    <string name="alarm_screen_ok">APAGAR ALARMA</string>
+    <string name="alarm_screen_stop">APAGAR ESCUCHA</string>
 </resources>

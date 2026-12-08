@@ -41,6 +41,10 @@ final class Prefs {
     static final String ADAPTIVE = "adaptive";            // kalibracja adaptacyjna
     static final String ALARM_MODE = "alarm_mode";        // tryb ALARM
     static final String ALARM_FLASH = "alarm_flash";      // miganie latarką przy alarmie
+    static final String ALARM_VIBRATE = "alarm_vibrate";  // wibracja przy alarmie
+    static final String ALARM_BEEP = "alarm_beep";        // sygnał w słuchawkach
+    static final String ALARM_RING = "alarm_ring";        // dzwonek alarmu telefonu
+    static final String ALARM_FULLSCREEN = "alarm_fullscreen"; // pełnoekranowy monit
 
     static final String AMB_GAIN = "amb_gain";           // 0..30 dB
     static final String AMB_LOW = "amb_low";             // 50..600 Hz
@@ -52,7 +56,8 @@ final class Prefs {
     private static final String[] INT_KEYS = {THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED,
             LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB,
             AMB_GAIN, AMB_LOW, AMB_HIGH, AMB_LIMIT, AMB_GATE};
-    private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE, ALARM_MODE, ALARM_FLASH, AMB_ALARM};
+    private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE, ALARM_MODE, ALARM_FLASH, AMB_ALARM,
+            ALARM_VIBRATE, ALARM_BEEP, ALARM_RING, ALARM_FULLSCREEN};
 
     // ---- wspólne
     static final String MIC_SOURCE = "mic_source";
@@ -204,6 +209,7 @@ final class Prefs {
         if (IMPULSE_FILTER.equals(k)) return true;
         if (ADAPTIVE.equals(k)) return true;
         if (ALARM_FLASH.equals(k)) return true;
+        if (ALARM_VIBRATE.equals(k) || ALARM_BEEP.equals(k)) return true;
         return false;
     }
 

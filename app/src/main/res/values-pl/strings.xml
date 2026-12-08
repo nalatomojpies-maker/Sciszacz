@@ -47,7 +47,7 @@
     <string name="mode_duck">WYCISZ</string>
     <string name="mode_pause">PAUZA</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">WYCISZ — odtwarzany dźwięk cichnie i płynnie wraca po rozmowie.\nPAUZA — odtwarzanie zatrzymuje się i samo rusza po ciszy.\nSTOP — odtwarzanie zatrzymuje się; play włączasz ręcznie.\nALARM — wzmacnia dźwięk z mikrofonu w słuchawkach, gra sygnał alarmowy, wibruje, wybudza ekran i pokazuje powiadomienie; odtwarzanie się zatrzymuje (np. do pilnowania śpiącego dziecka).</string>
+    <string name="h_mode">WYCISZ — odtwarzany dźwięk cichnie i płynnie wraca po rozmowie.\nPAUZA — odtwarzanie zatrzymuje się i samo rusza po ciszy.\nSTOP — odtwarzanie zatrzymuje się; play włączasz ręcznie.\nALARM — odtwarzanie się zatrzymuje, a alarm trwa (wibracja, sygnał, dzwonek, monit, latarka — wybierasz w karcie Opcje alarmu), aż go wyłączysz.</string>
     <string name="s_duck_to">Wycisz do</string>
     <string name="h_duck_to" formatted="false">Do ilu procent obecnej głośności wyciszyć odtwarzany dźwięk. 0% = całkowita cisza.</string>
     <string name="val_silence">cisza</string>
@@ -279,7 +279,7 @@
     <string name="notif_alarm_channel">Alarm</string>
     <string name="notif_alarm_channel_desc">Powiadomienia alarmowe Breakdown</string>
     <string name="notif_alarm_title">ALARM — wykryto dźwięk</string>
-    <string name="notif_alarm_text">Stuknij, by otworzyć Breakdown</string>
+    <string name="notif_alarm_text">Stuknij, aby zobaczyć i wyłączyć alarm</string>
     <string name="status_alarm">ALARM — wykryto dźwięk</string>
     <string name="s_alarm_flash">Miganie latarką przy alarmie</string>
     <string name="h_alarm_flash">W trybie ALARM lampa błyskowa telefonu miga przez ok. 3 s — widać to nawet przy wyciszonym telefonie. Nie wymaga zgody na aparat.</string>
@@ -394,4 +394,19 @@
     <string name="co8_b">Tryb ŁATWY lub PRO, wygląd, język, ekran główny, dymki z opisami. W PRO wszystkie filtry i parametry.</string>
     <string name="co9_t">INFO</string>
     <string name="co9_b">Opis, bateria, historia zdarzeń, zgody. Tutaj otworzysz ten samouczek ponownie.</string>
+    <string name="card_alarm">OPCJE ALARMU</string>
+    <string name="h_alarm_card">Co ma się dziać, gdy alarm się włączy. Alarm powtarza się co kilka sekund, aż go wyłączysz: na pełnoekranowym monicie, przyciskiem w powiadomieniu albo odsuwając powiadomienie. Dla bezpieczeństwa baterii sam wyłącza się po 15 minutach.</string>
+    <string name="s_alarm_vibrate">Wibracja</string>
+    <string name="h_alarm_vibrate">Telefon wibruje co kilka sekund, aż wyłączysz alarm.</string>
+    <string name="s_alarm_beep">Sygnał w słuchawkach</string>
+    <string name="h_alarm_beep">Krótkie piski w słuchawkach co kilka sekund. Działa, gdy słuchawki są podłączone.</string>
+    <string name="s_alarm_ring">Dzwonek alarmu</string>
+    <string name="h_alarm_ring">Gra domyślny dźwięk budzika telefonu (głośność budzika) w pętli, aż wyłączysz alarm. Może być słyszalny także z głośnika — uwaga na otoczenie.</string>
+    <string name="s_alarm_fullscreen">Monit na cały ekran</string>
+    <string name="h_alarm_fullscreen">Po wykryciu dźwięku pokazuje duży ekran „WYKRYTO DŹWIĘK” — także na ekranie blokady — z przyciskiem wyłączenia alarmu. Android 14+ może poprosić o osobną zgodę.</string>
+    <string name="toast_fullscreen_perm">Zezwól Breakdown na powiadomienia pełnoekranowe</string>
+    <string name="alarm_screen_title">WYKRYTO DŹWIĘK</string>
+    <string name="alarm_screen_text">Breakdown usłyszał głos lub głośny dźwięk w pobliżu.</string>
+    <string name="alarm_screen_ok">WYŁĄCZ ALARM</string>
+    <string name="alarm_screen_stop">WYŁĄCZ NASŁUCH</string>
 </resources>

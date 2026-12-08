@@ -47,7 +47,7 @@
     <string name="mode_duck">ABAIXAR</string>
     <string name="mode_pause">PAUSAR</string>
     <string name="mode_stop">PARAR</string>
-    <string name="h_mode">ABAIXAR — o som abaixa e volta suavemente após a conversa.\nPAUSAR — a faixa para e continua sozinha após o silêncio.\nPARAR — a faixa para; você aperta play.\nALARME — amplifica o som do microfone nos fones, toca um sinal de alarme, vibra, acende a tela e mostra uma notificação; a reprodução para (ex. para vigiar uma criança dormindo).</string>
+    <string name="h_mode">ABAIXAR — o som abaixa e volta suavemente após a conversa.\nPAUSAR — a faixa para e continua sozinha após o silêncio.\nPARAR — a faixa para; você aperta play.\nALARME — a reprodução para e o alarme continua (vibração, sinal, toque, alerta em tela cheia, lanterna — escolhidos no cartão Opções de alarme) até você desligar.</string>
     <string name="s_duck_to">Abaixar para</string>
     <string name="h_duck_to" formatted="false">Para qual porcentagem do volume atual abaixar o som. 0% = silêncio total.</string>
     <string name="val_silence">silêncio</string>
@@ -279,7 +279,7 @@
     <string name="notif_alarm_channel">Alarme</string>
     <string name="notif_alarm_channel_desc">Notificações de alarme do Breakdown</string>
     <string name="notif_alarm_title">ALARME — som detectado</string>
-    <string name="notif_alarm_text">Toque para abrir o Breakdown</string>
+    <string name="notif_alarm_text">Toque para ver e desligar o alarme</string>
     <string name="status_alarm">ALARME — som detectado</string>
     <string name="s_alarm_flash">Piscar a lanterna no alarme</string>
     <string name="h_alarm_flash">No modo ALARME a lanterna do celular pisca por cerca de 3 s — visível mesmo com o celular no silencioso. Não precisa de permissão da câmera.</string>
@@ -394,4 +394,19 @@
     <string name="co8_b">Modo FÁCIL ou PRO, aparência, idioma, tela principal, balões de ajuda. No PRO, todos os filtros e parâmetros.</string>
     <string name="co9_t">INFO</string>
     <string name="co9_b">Descrição, bateria, histórico, permissões. Reabra este tutorial aqui.</string>
+    <string name="card_alarm">OPÇÕES DE ALARME</string>
+    <string name="h_alarm_card">O que acontece quando o alarme dispara. Ele se repete a cada poucos segundos até você desligar: no alerta em tela cheia, pelo botão da notificação ou deslizando-a. Para poupar bateria, desliga sozinho após 15 minutos.</string>
+    <string name="s_alarm_vibrate">Vibração</string>
+    <string name="h_alarm_vibrate">O celular vibra a cada poucos segundos até você desligar o alarme.</string>
+    <string name="s_alarm_beep">Sinal nos fones</string>
+    <string name="h_alarm_beep">Bipes curtos nos fones a cada poucos segundos. Funciona com fones conectados.</string>
+    <string name="s_alarm_ring">Toque de alarme</string>
+    <string name="h_alarm_ring">Toca o som de alarme padrão (volume do alarme) em loop até você desligar. Pode sair também pelo alto-falante — atenção a quem está por perto.</string>
+    <string name="s_alarm_fullscreen">Alerta em tela cheia</string>
+    <string name="h_alarm_fullscreen">Ao detectar um som, mostra uma tela grande «SOM DETECTADO» — também na tela de bloqueio — com botão para desligar o alarme. O Android 14+ pode pedir uma permissão separada.</string>
+    <string name="toast_fullscreen_perm">Permita que o Breakdown mostre notificações em tela cheia</string>
+    <string name="alarm_screen_title">SOM DETECTADO</string>
+    <string name="alarm_screen_text">O Breakdown ouviu uma voz ou um som alto por perto.</string>
+    <string name="alarm_screen_ok">DESLIGAR ALARME</string>
+    <string name="alarm_screen_stop">DESLIGAR ESCUTA</string>
 </resources>

@@ -42,6 +42,8 @@ python3 ci/tap.py "^Calibrate background$" ; shot 14b_calibrating 1; shot 14c_ca
 python3 ci/tap.py "^Collapse / expand$" ; shot 14d_mon_collapsed 2
 NTH=2 python3 ci/tap.py "^Collapse / expand$" ; shot 14e_both_collapsed 2
 python3 ci/tap.py "^Collapse / expand$" ; NTH=2 python3 ci/tap.py "^Collapse / expand$" ; shot 14f_expanded 2
+python3 ci/tap.py "^ALARM$" ; sleep 1; swipe_up; shot 14g_alarm_options 1
+adb shell input swipe 500 600 500 1800 300; sleep 1; python3 ci/tap.py "^LOWER$" ; sleep 1
 adb shell dumpsys activity services pl.sciszacz > out/services.txt
 adb shell dumpsys notification --noredact | grep -A3 "pl.sciszacz" > out/notification.txt || true
 python3 ci/tap.py "PROFILES" ; shot 15_help 2

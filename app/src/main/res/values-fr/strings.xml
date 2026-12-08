@@ -47,7 +47,7 @@
     <string name="mode_duck">BAISSER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">BAISSER — le son baisse puis revient en douceur après la conversation.\nPAUSE — le morceau s\'arrête et reprend seul après le silence.\nSTOP — le morceau s\'arrête ; vous relancez la lecture vous-même.\nALARME — amplifie le son du micro dans les écouteurs, joue un signal d\'alarme, vibre, allume l\'écran et affiche une notification ; la lecture s\'arrête (ex. pour surveiller un enfant qui dort).</string>
+    <string name="h_mode">BAISSER — le son baisse puis revient en douceur après la conversation.\nPAUSE — le morceau s\'arrête et reprend seul après le silence.\nSTOP — le morceau s\'arrête ; vous relancez la lecture vous-même.\nALARME — la lecture s\'arrête et l\'alarme continue (vibration, signal, sonnerie, alerte plein écran, lampe — à choisir dans la carte Options d\'alarme) jusqu\'à ce que vous l\'arrêtiez.</string>
     <string name="s_duck_to">Baisser à</string>
     <string name="h_duck_to" formatted="false">À quel pourcentage du volume actuel baisser le son. 0 % = silence total.</string>
     <string name="val_silence">silence</string>
@@ -279,7 +279,7 @@
     <string name="notif_alarm_channel">Alarme</string>
     <string name="notif_alarm_channel_desc">Notifications d\'alarme Breakdown</string>
     <string name="notif_alarm_title">ALARME — son détecté</string>
-    <string name="notif_alarm_text">Touchez pour ouvrir Breakdown</string>
+    <string name="notif_alarm_text">Touchez pour voir et arrêter l\'alarme</string>
     <string name="status_alarm">ALARME — son détecté</string>
     <string name="s_alarm_flash">Faire clignoter la lampe en alarme</string>
     <string name="h_alarm_flash">En mode ALARME, la lampe du téléphone clignote environ 3 s — visible même téléphone en silencieux. Aucune autorisation de caméra requise.</string>
@@ -394,4 +394,19 @@
     <string name="co8_b">Mode FACILE ou PRO, apparence, langue, écran principal, bulles d\'aide. En PRO, tous les filtres et paramètres.</string>
     <string name="co9_t">INFO</string>
     <string name="co9_b">Présentation, batterie, historique, autorisations. Rouvrez ce tutoriel ici.</string>
+    <string name="card_alarm">OPTIONS D\'ALARME</string>
+    <string name="h_alarm_card">Ce qui se passe quand l\'alarme se déclenche. Elle se répète toutes les quelques secondes jusqu\'à ce que vous l\'arrêtiez : sur l\'alerte plein écran, avec le bouton de la notification ou en la balayant. Pour la batterie, elle s\'arrête seule après 15 minutes.</string>
+    <string name="s_alarm_vibrate">Vibration</string>
+    <string name="h_alarm_vibrate">Le téléphone vibre toutes les quelques secondes jusqu\'à l\'arrêt de l\'alarme.</string>
+    <string name="s_alarm_beep">Signal dans les écouteurs</string>
+    <string name="h_alarm_beep">Bips courts dans les écouteurs toutes les quelques secondes. Fonctionne avec les écouteurs branchés.</string>
+    <string name="s_alarm_ring">Sonnerie d\'alarme</string>
+    <string name="h_alarm_ring">Joue le son de réveil par défaut (volume de l\'alarme) en boucle jusqu\'à l\'arrêt. Peut aussi sortir du haut-parleur — pensez à votre entourage.</string>
+    <string name="s_alarm_fullscreen">Alerte plein écran</string>
+    <string name="h_alarm_fullscreen">À la détection d\'un son, affiche un grand écran « SON DÉTECTÉ » — aussi sur l\'écran verrouillé — avec un bouton pour arrêter l\'alarme. Android 14+ peut demander une autorisation séparée.</string>
+    <string name="toast_fullscreen_perm">Autorisez Breakdown à afficher des notifications plein écran</string>
+    <string name="alarm_screen_title">SON DÉTECTÉ</string>
+    <string name="alarm_screen_text">Breakdown a entendu une voix ou un son fort à proximité.</string>
+    <string name="alarm_screen_ok">ARRÊTER L\'ALARME</string>
+    <string name="alarm_screen_stop">ARRÊTER L\'ÉCOUTE</string>
 </resources>

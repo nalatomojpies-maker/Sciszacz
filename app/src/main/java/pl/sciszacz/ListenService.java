@@ -32,6 +32,7 @@ import android.view.KeyEvent;
 public class ListenService extends Service implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     static final String ACTION_STOP = "pl.sciszacz.STOP";
+    static final String ACTION_STOP_RING = "pl.sciszacz.STOP_RING";
     static final String ACTION_TOGGLE = "pl.sciszacz.TOGGLE";   // wstrzymaj / wznów nasłuch
     static final String ACTION_RESTORE = "pl.sciszacz.RESTORE"; // przywróć muzykę teraz
     private static final String CHANNEL_ID = "listen";
@@ -88,7 +89,55 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile int beepSamples;                    // ile próbek sygnału alarmowego zostało
     private int beepPhase;
     private static final String ALARM_CHANNEL = "alarm";
-    private static final int ALARM_NOTIF_ID = 2;
+    static final int ALARM_NOTIF_ID = 2;
+    private volatile boolean alarmVibrate = true, alarmBeep = true, alarmRing, alarmFullscreen;
+    private static android.media.Ringtone ring;
+    private static final android.os.Handler ringHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** Alarm trwa (wibracja i dźwięk powtarzają się), dopóki ktoś nie wyłączy monitu. */
+    static volatile boolean alarmActive;
+    private static final long ALARM_MAX_MS = 15 * 60_000L;   // bezpiecznik: najwyżej 15 min
+
+    /** Wyłącza trwający alarm: dzwonek, powtarzane wibracje i sygnały. */
+    static void stopRing() {
+        alarmActive = false;
+        ringHandler.removeCallbacksAndMessages(null);
+        try { if (ring != null) ring.stop(); } catch (Exception ignored) { }
+        ring = null;
+    }
+
+    private void startRing() {
+        ringHandler.post(() -> {
+            try {
+                stopRing();
+                android.net.Uri u = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM);
+                if (u == null) u = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+                ring = android.media.RingtoneManager.getRingtone(this, u);
+                if (ring == null) return;
+                ring.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                if (Build.VERSION.SDK_INT >= 28) ring.setLooping(true);
+                ring.play();
+            } catch (Exception ignored) { }
+        });
+    }
+
+    /** Co kilka sekund: wibracja i sygnał w słuchawkach, aż do wyłączenia monitu. */
+    private void scheduleAlarmRepeat(long startedAt) {
+        ringHandler.postDelayed(() -> {
+            if (!alarmActive || !running) return;
+            if (SystemClock.elapsedRealtime() - startedAt > ALARM_MAX_MS) { stopRing(); return; }
+            if (alarmVibrate && vibrator != null && vibrator.hasVibrator()) {
+                vibrator.vibrate(VibrationEffect.createWaveform(new long[]{0, 500, 250, 500, 250, 800}, -1));
+            }
+            if (alarmBeep) beepSamples = SAMPLE_RATE * 2;
+            if (alarmRing && Build.VERSION.SDK_INT < 28 && ring != null && !ring.isPlaying()) {
+                try { ring.play(); } catch (Exception ignored) { }
+            }
+            scheduleAlarmRepeat(startedAt);
+        }, 6_000);
+    }
     private long unpluggedSince;
     private volatile int passGainDb;
     private volatile boolean adaptive;
@@ -144,6 +193,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
         alarmMode = Prefs.getBool(p, Prefs.ALARM_MODE);
         alarmFlash = Prefs.getBool(p, Prefs.ALARM_FLASH);
+        alarmVibrate = Prefs.getBool(p, Prefs.ALARM_VIBRATE);
+        alarmBeep = Prefs.getBool(p, Prefs.ALARM_BEEP);
+        alarmRing = Prefs.getBool(p, Prefs.ALARM_RING);
+        alarmFullscreen = Prefs.getBool(p, Prefs.ALARM_FULLSCREEN);
         ambientMode = p.getInt(Prefs.APP_MODE, 0) == 1;
         ambientOn = ambientMode;
         ambAlarm = Prefs.getBool(p, Prefs.AMB_ALARM);
@@ -183,6 +236,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
+        if (ACTION_STOP_RING.equals(action)) {
+            stopRing();
+            getSystemService(NotificationManager.class).cancel(ALARM_NOTIF_ID);
+            if (!running) { stopSelf(); return START_NOT_STICKY; }
+            return START_STICKY;
+        }
         if (ACTION_STOP.equals(action)) {
             Prefs.get(this).edit().putBoolean(Prefs.WAS_RUNNING, false).apply();
             stopSelf();
@@ -594,15 +653,18 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             pausedByUs = true;
         }
         long now = SystemClock.elapsedRealtime();
-        if (now - lastAlarmMs < 10_000) {   // nie powtarzaj alarmu częściej niż co 10 s
+        if (alarmActive || now - lastAlarmMs < 10_000) {   // alarm już trwa — czeka na wyłączenie
             updateNotification();
             return;
         }
         lastAlarmMs = now;
-        beepSamples = SAMPLE_RATE * 2;      // 2 s pisków w słuchawkach
+        alarmActive = true;
+        scheduleAlarmRepeat(now);
+        if (alarmBeep) beepSamples = SAMPLE_RATE * 2;      // 2 s pisków w słuchawkach
         wakeUp();
         if (alarmFlash) blinkTorch(24);
-        if (vibrator != null && vibrator.hasVibrator()) {
+        if (alarmRing) startRing();
+        if (alarmVibrate && vibrator != null && vibrator.hasVibrator()) {
             vibrator.vibrate(VibrationEffect.createWaveform(
                     new long[]{0, 400, 200, 400, 200, 400, 200, 800}, -1));
         }
@@ -618,14 +680,28 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         PendingIntent open = PendingIntent.getActivity(this, 5,
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        nm.notify(ALARM_NOTIF_ID, new Notification.Builder(this, ALARM_CHANNEL)
+        Intent full = new Intent(this, AlarmActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        PendingIntent fullPi = PendingIntent.getActivity(this, 6, full,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        if (alarmFullscreen && MainActivity.visible) {
+            try { startActivity(full); } catch (Exception ignored) { }   // aplikacja na wierzchu — pokaż od razu
+        }
+        Notification.Builder ab = new Notification.Builder(this, ALARM_CHANNEL);
+        if (alarmFullscreen) ab.setFullScreenIntent(fullPi, true);
+        nm.notify(ALARM_NOTIF_ID, ab
                 .setSmallIcon(R.drawable.ic_notif)
                 .setColor(0xFFE53935)
                 .setContentTitle(Lang.s(this, R.string.notif_alarm_title))
                 .setContentText(Lang.s(this, R.string.notif_alarm_text))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setContentIntent(open)
+                .setContentIntent(alarmFullscreen ? fullPi : open)
+                .setDeleteIntent(PendingIntent.getService(this, 7,
+                        new Intent(this, ListenService.class).setAction(ACTION_STOP_RING), PendingIntent.FLAG_IMMUTABLE))
+                .addAction(act(Lang.s(this, R.string.alarm_screen_ok), PendingIntent.getService(this, 8,
+                        new Intent(this, ListenService.class).setAction(ACTION_STOP_RING), PendingIntent.FLAG_IMMUTABLE)))
+                .setOngoing(true)
                 .setAutoCancel(true)
                 .build());
         updateNotification();
@@ -1056,6 +1132,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     @Override
     public void onDestroy() {
         stopFlag = true;
+        stopRing();
+        getSystemService(NotificationManager.class).cancel(ALARM_NOTIF_ID);
         Prefs.get(this).unregisterOnSharedPreferenceChangeListener(this);
         if (worker != null) {
             try { worker.join(500); } catch (InterruptedException ignored) { }

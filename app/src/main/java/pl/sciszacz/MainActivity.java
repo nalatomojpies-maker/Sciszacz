@@ -71,6 +71,9 @@ public class MainActivity extends Activity {
 
     // zakładka główna
     private PowerButton power;
+    /** Czy ekran aplikacji jest na wierzchu (wtedy monit alarmu można otworzyć od razu). */
+    static volatile boolean visible;
+    private View alarmCard;
     private LevelMeter meter;
     private TextView statusText, readout, chipMic, chipPhones, chipMusic, pauseBtn, restoreBtn;
     private LinearLayout quickRow;
@@ -186,6 +189,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
+        if (ListenService.alarmActive) startActivity(new Intent(this, AlarmActivity.class));
         if (prefs == null) return;
         if (batteryBtn != null) ((View) batteryBtn.getParent()).setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
         for (Runnable r : onboardingRefresh) r.run();
@@ -196,6 +201,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        visible = false;
         ui.removeCallbacks(tick);
         if (helpPopup != null) helpPopup.dismiss();
     }
@@ -316,6 +322,7 @@ public class MainActivity extends Activity {
         addModeSelector(modeCard, duckBox);
         modeCard.setVisibility(ambient ? View.GONE : View.VISIBLE);
         if (ambient) buildAmbientCard(page, pro);
+        buildAlarmCard(page);
 
         LinearLayout sleepCard = card(page, t(R.string.card_sleep), t(R.string.h_sleep));
         coachSleep = sleepCard;
@@ -489,13 +496,56 @@ public class MainActivity extends Activity {
             addSlider(c, R.string.s_amb_high, R.string.h_amb_high, Prefs.AMB_HIGH, 2000, 8000, 250, false, v -> v + " Hz");
         }
         Switch al = addProfileSwitch(c, R.string.s_amb_alarm, R.string.h_amb_alarm, Prefs.AMB_ALARM);
-        View flash = pro ? (View) addProfileSwitch(c, R.string.s_alarm_flash, R.string.h_alarm_flash, Prefs.ALARM_FLASH).getParent() : null;
-        if (flash != null) setActive(flash, al.isChecked());
         al.setOnCheckedChangeListener((b, on) -> {
             Prefs.putBool(prefs, Prefs.AMB_ALARM, on);
-            if (flash != null) setActive(flash, on);
             applyDetectDeps();
+            updateAlarmCard();
         });
+    }
+
+    private boolean alarmOn() {
+        return prefs.getInt(Prefs.APP_MODE, 0) == 1 ? Prefs.getBool(prefs, Prefs.AMB_ALARM) : mode() == 3;
+    }
+
+    /** Karta „Opcje alarmu” — widoczna tylko, gdy alarm jest włączony (tryb ALARM albo alarm w OTOCZENIU). */
+    private void buildAlarmCard(LinearLayout page) {
+        LinearLayout c = card(page, t(R.string.card_alarm), t(R.string.h_alarm_card));
+        alarmCard = c;
+        addProfileSwitch(c, R.string.s_alarm_vibrate, R.string.h_alarm_vibrate, Prefs.ALARM_VIBRATE);
+        addProfileSwitch(c, R.string.s_alarm_beep, R.string.h_alarm_beep, Prefs.ALARM_BEEP);
+        addProfileSwitch(c, R.string.s_alarm_ring, R.string.h_alarm_ring, Prefs.ALARM_RING);
+        Switch fs = addProfileSwitch(c, R.string.s_alarm_fullscreen, R.string.h_alarm_fullscreen, Prefs.ALARM_FULLSCREEN);
+        fs.setOnCheckedChangeListener((b, on) -> {
+            Prefs.putBool(prefs, Prefs.ALARM_FULLSCREEN, on);
+            if (on) ensureFullScreenAllowed();
+        });
+        if (hasFlash()) addProfileSwitch(c, R.string.s_alarm_flash, R.string.h_alarm_flash, Prefs.ALARM_FLASH);
+        updateAlarmCard();
+    }
+
+    private void updateAlarmCard() {
+        if (alarmCard != null) alarmCard.setVisibility(alarmOn() ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean hasFlash() {
+        return getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_FLASH);
+    }
+
+    /** Android 14+: monit pełnoekranowy wymaga osobnej zgody — otwórz ustawienia, jeśli jej brak. */
+    private void ensureFullScreenAllowed() {
+        if (Build.VERSION.SDK_INT < 34) return;
+        android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+        if (nm == null || nm.canUseFullScreenIntent()) return;
+        toast(t(R.string.toast_fullscreen_perm));
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    android.net.Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            } catch (Exception ignored) { }
+        }
     }
 
     /** Stuknięcie w monitor: próg reakcji = poziom w miejscu stuknięcia. */
@@ -1015,7 +1065,6 @@ public class MainActivity extends Activity {
                 Prefs.DUCK_FADE_MS, 0, 3000, 100, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
         addProfileSwitch(re, R.string.s_vibrate, R.string.h_vibrate, Prefs.VIBRATE);
-        alarmFlashBox = (View) addProfileSwitch(re, R.string.s_alarm_flash, R.string.h_alarm_flash, Prefs.ALARM_FLASH).getParent();
         Switch passSw = addProfileSwitch(re, R.string.s_passthrough, R.string.h_passthrough, Prefs.PASSTHROUGH);
         View passBox = addSlider(re, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
                 v -> "+" + v + " dB");
@@ -1992,7 +2041,7 @@ public class MainActivity extends Activity {
         setActive(duckFadeBox, m == 0 && !ambient);   // płynne ściszanie — tylko ŚCISZ w MULTIMEDIACH
         setActive(holdBox, m != 2);              // STOP: wznawiasz ręcznie
         setActive(fadeBox, m != 2);
-        setActive(alarmFlashBox, m == 3);        // latarka — tylko w trybie ALARM
+        updateAlarmCard();
     }
 
     private Drawable thumb() {

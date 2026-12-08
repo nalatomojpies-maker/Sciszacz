@@ -48,7 +48,7 @@
     <string name="mode_duck">LOWER</string>
     <string name="mode_pause">PAUSE</string>
     <string name="mode_stop">STOP</string>
-    <string name="h_mode">LOWER — audio gets quieter and smoothly comes back after the conversation.\nPAUSE — the track stops and resumes by itself after silence.\nSTOP — the track stops; you press play yourself.\nALARM — amplifies the microphone sound in your headphones, plays an alarm tone, vibrates, wakes the screen and shows a notification; playback stops (e.g. for keeping an ear on a sleeping child).</string>
+    <string name="h_mode">LOWER — audio gets quieter and smoothly comes back after the conversation.\nPAUSE — the track stops and resumes by itself after silence.\nSTOP — the track stops; you press play yourself.\nALARM — playback stops and the alarm keeps going (vibration, tone, ringtone, full-screen alert, flashlight — chosen in the Alarm options card) until you dismiss it.</string>
     <string name="s_duck_to">Lower to</string>
     <string name="h_duck_to" formatted="false">What percentage of the current volume to lower the audio to. 0% = complete silence.</string>
     <string name="val_silence">silence</string>
@@ -280,7 +280,7 @@
     <string name="notif_alarm_channel">Alarm</string>
     <string name="notif_alarm_channel_desc">Breakdown alarm notifications</string>
     <string name="notif_alarm_title">ALARM — sound detected</string>
-    <string name="notif_alarm_text">Tap to open Breakdown</string>
+    <string name="notif_alarm_text">Tap to see and dismiss the alarm</string>
     <string name="status_alarm">ALARM — sound detected</string>
     <string name="s_alarm_flash">Flash the torch on alarm</string>
     <string name="h_alarm_flash">In ALARM mode the phone\'s flashlight blinks for about 3 s — visible even when the phone is muted. No camera permission needed.</string>
@@ -395,4 +395,19 @@
     <string name="co8_b">EASY or PRO mode, look, language, main screen, description bubbles. PRO has all filters and parameters.</string>
     <string name="co9_t">INFO</string>
     <string name="co9_b">About, battery, event history, permissions. Reopen this tutorial here.</string>
+    <string name="card_alarm">ALARM OPTIONS</string>
+    <string name="h_alarm_card">What happens when the alarm goes off. It repeats every few seconds until you dismiss it: on the full-screen alert, with the notification button or by swiping the notification away. To protect the battery it turns itself off after 15 minutes.</string>
+    <string name="s_alarm_vibrate">Vibration</string>
+    <string name="h_alarm_vibrate">The phone vibrates every few seconds until you dismiss the alarm.</string>
+    <string name="s_alarm_beep">Tone in headphones</string>
+    <string name="h_alarm_beep">Short beeps in the headphones every few seconds. Works when headphones are connected.</string>
+    <string name="s_alarm_ring">Alarm ringtone</string>
+    <string name="h_alarm_ring">Plays the phone\'s default alarm sound (alarm volume) in a loop until you dismiss it. May also be heard from the speaker — mind those around you.</string>
+    <string name="s_alarm_fullscreen">Full-screen alert</string>
+    <string name="h_alarm_fullscreen">When a sound is detected, shows a big “SOUND DETECTED” screen — also on the lock screen — with a button to dismiss the alarm. Android 14+ may ask for a separate permission.</string>
+    <string name="toast_fullscreen_perm">Allow Breakdown to show full-screen notifications</string>
+    <string name="alarm_screen_title">SOUND DETECTED</string>
+    <string name="alarm_screen_text">Breakdown heard a voice or a loud sound nearby.</string>
+    <string name="alarm_screen_ok">DISMISS ALARM</string>
+    <string name="alarm_screen_stop">TURN OFF LISTENING</string>
 </resources>
