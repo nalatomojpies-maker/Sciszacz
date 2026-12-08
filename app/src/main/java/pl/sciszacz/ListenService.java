@@ -587,11 +587,11 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             triggerDb = trig;
             boolean loud = db > trig;
 
-            float rate;
-            if (db < floor) rate = 0.05f;
-            else if (!voiceActive && !loud) rate = floorRise;
-            else rate = floorRise * 0.25f;
-            floor += (db - floor) * rate;
+            float fRate;
+            if (db < floor) fRate = 0.05f;
+            else if (!voiceActive && !loud) fRate = floorRise;
+            else fRate = floorRise * 0.25f;
+            floor += (db - floor) * fRate;
             floorDb = (adaptive && !Float.isNaN(adaptTrig)) ? adaptFloor : floor;
 
             // ---- filtr nagłych hałasów
