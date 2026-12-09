@@ -118,7 +118,7 @@
     <string name="s_phones_only">Só com fones conectados</string>
     <string name="h_phones_only">Sem fones, o som do alto-falante abaixaria a si mesma; por isso o app não reage sem eles.</string>
     <string name="card_system">TELA E SISTEMA</string>
-    <string name="s_wake">Acender a tela quando alguém fala</string>
+    <string name="s_wake">Acender a tela</string>
     <string name="h_wake">A tela acende por alguns segundos para mostrar a notificação com Pausar / Restaurar / Desligar. Aumenta o consumo de bateria.</string>
     <string name="s_keep_on">Manter a tela ligada</string>
     <string name="h_keep_on">Com o app aberto, a tela não apaga nem bloqueia. Aumenta muito o consumo de bateria.</string>

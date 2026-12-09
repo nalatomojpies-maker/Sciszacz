@@ -118,7 +118,7 @@
     <string name="s_phones_only">Nur mit angeschlossenen Kopfhörern</string>
     <string name="h_phones_only">Ohne Kopfhörer würde Ton aus dem Lautsprecher sich selbst leiser machen, daher reagiert die App ohne sie nicht.</string>
     <string name="card_system">BILDSCHIRM &amp; SYSTEM</string>
-    <string name="s_wake">Bildschirm wecken, wenn jemand spricht</string>
+    <string name="s_wake">Bildschirm wecken</string>
     <string name="h_wake">Der Bildschirm leuchtet einige Sekunden auf, damit du die Benachrichtigung mit Pause / Zurück / Aus siehst. Erhöht den Akkuverbrauch.</string>
     <string name="s_keep_on">Bildschirm anlassen</string>
     <string name="h_keep_on">Solange die App offen ist, geht der Bildschirm nicht aus und sperrt nicht. Erhöht den Akkuverbrauch stark.</string>

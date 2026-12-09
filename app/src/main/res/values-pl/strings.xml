@@ -118,7 +118,7 @@
     <string name="s_phones_only">Tylko z podłączonymi słuchawkami</string>
     <string name="h_phones_only">Bez słuchawek dźwięk z głośnika wyciszałby sam siebie, dlatego bez nich aplikacja nie reaguje.</string>
     <string name="card_system">EKRAN I SYSTEM</string>
-    <string name="s_wake">Wybudzaj ekran, gdy ktoś mówi</string>
+    <string name="s_wake">Wybudź ekran</string>
     <string name="h_wake">Ekran zaświeci się na kilka sekund — zobaczysz powiadomienie z przyciskami Wstrzymaj / Przywróć / Wyłącz. Zwiększa zużycie baterii.</string>
     <string name="s_keep_on">Nie wygaszaj ekranu</string>
     <string name="h_keep_on">Gdy aplikacja jest otwarta, ekran nie gaśnie i się nie blokuje. Mocno zwiększa zużycie baterii.</string>

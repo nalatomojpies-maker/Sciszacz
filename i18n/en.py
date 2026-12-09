@@ -60,7 +60,7 @@ S = {
 "h_mic": "A wired or USB-C headset microphone is closer to your mouth and hears you better. Bluetooth headset microphones are not supported — using them switches the headphones to call mode and ruins sound quality. If the headphones have no microphone, the phone microphone is used.",
 "s_phones_only": "Only with headphones connected", "h_phones_only": "Without headphones, sound from the speaker would lower itself, so the app doesn't react without them.",
 "card_system": "SCREEN & SYSTEM",
-"s_wake": "Wake the screen when someone talks", "h_wake": "The screen lights up for a few seconds so you can see the notification with Pause / Restore / Turn off buttons. Increases battery use.",
+"s_wake": "Wake the screen", "h_wake": "The screen lights up for a few seconds so you can see the notification with Pause / Restore / Turn off buttons. Increases battery use.",
 "s_keep_on": "Keep the screen on", "h_keep_on": "While the app is open, the screen doesn't turn off or lock. Greatly increases battery use.",
 "s_lock": "Show on the lock screen", "h_lock": "The app opens over the lock screen, so the buttons are at hand without unlocking the phone.",
 "s_remember": "Remember listening state", "h_remember": "When you open the app, listening turns on by itself if it was on before.",

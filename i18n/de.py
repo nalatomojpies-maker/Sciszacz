@@ -60,7 +60,7 @@ S = {
 "h_mic": "Das Mikrofon eines Kabel- oder USB-C-Headsets ist näher am Mund und hört dich besser. Bluetooth-Headset-Mikrofone werden nicht unterstützt — sie schalten die Kopfhörer in den Anrufmodus und verschlechtern den Klang. Ohne Mikrofon im Kopfhörer wird das Handy-Mikrofon genutzt.",
 "s_phones_only": "Nur mit angeschlossenen Kopfhörern", "h_phones_only": "Ohne Kopfhörer würde Ton aus dem Lautsprecher sich selbst leiser machen, daher reagiert die App ohne sie nicht.",
 "card_system": "BILDSCHIRM & SYSTEM",
-"s_wake": "Bildschirm wecken, wenn jemand spricht", "h_wake": "Der Bildschirm leuchtet einige Sekunden auf, damit du die Benachrichtigung mit Pause / Zurück / Aus siehst. Erhöht den Akkuverbrauch.",
+"s_wake": "Bildschirm wecken", "h_wake": "Der Bildschirm leuchtet einige Sekunden auf, damit du die Benachrichtigung mit Pause / Zurück / Aus siehst. Erhöht den Akkuverbrauch.",
 "s_keep_on": "Bildschirm anlassen", "h_keep_on": "Solange die App offen ist, geht der Bildschirm nicht aus und sperrt nicht. Erhöht den Akkuverbrauch stark.",
 "s_lock": "Auf dem Sperrbildschirm zeigen", "h_lock": "Die App öffnet sich über dem Sperrbildschirm — die Tasten sind ohne Entsperren erreichbar.",
 "s_remember": "Zuhören merken", "h_remember": "Beim Öffnen der App startet das Zuhören von selbst, wenn es vorher an war.",

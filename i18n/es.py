@@ -60,7 +60,7 @@ S = {
 "h_mic": "El micrófono de unos auriculares con cable o USB-C está más cerca de tu boca y te oye mejor. Los micrófonos Bluetooth no son compatibles: ponen los auriculares en modo llamada y estropean el sonido. Si los auriculares no tienen micrófono, se usa el del teléfono.",
 "s_phones_only": "Solo con auriculares conectados", "h_phones_only": "Sin auriculares, el sonido del altavoz se bajaría a sí misma, así que la app no reacciona sin ellos.",
 "card_system": "PANTALLA Y SISTEMA",
-"s_wake": "Encender la pantalla al oír voz", "h_wake": "La pantalla se enciende unos segundos para que veas la notificación con los botones Pausar / Restaurar / Apagar. Aumenta el consumo de batería.",
+"s_wake": "Encender la pantalla", "h_wake": "La pantalla se enciende unos segundos para que veas la notificación con los botones Pausar / Restaurar / Apagar. Aumenta el consumo de batería.",
 "s_keep_on": "Mantener la pantalla encendida", "h_keep_on": "Con la app abierta, la pantalla no se apaga ni se bloquea. Aumenta mucho el consumo de batería.",
 "s_lock": "Mostrar en la pantalla de bloqueo", "h_lock": "La app se abre sobre la pantalla de bloqueo: tienes los botones a mano sin desbloquear.",
 "s_remember": "Recordar la escucha activa", "h_remember": "Al abrir la app, la escucha se activa sola si estaba activa.",

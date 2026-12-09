@@ -119,7 +119,7 @@
     <string name="s_phones_only">Only with headphones connected</string>
     <string name="h_phones_only">Without headphones, sound from the speaker would lower itself, so the app doesn\'t react without them.</string>
     <string name="card_system">SCREEN &amp; SYSTEM</string>
-    <string name="s_wake">Wake the screen when someone talks</string>
+    <string name="s_wake">Wake the screen</string>
     <string name="h_wake">The screen lights up for a few seconds so you can see the notification with Pause / Restore / Turn off buttons. Increases battery use.</string>
     <string name="s_keep_on">Keep the screen on</string>
     <string name="h_keep_on">While the app is open, the screen doesn\'t turn off or lock. Greatly increases battery use.</string>

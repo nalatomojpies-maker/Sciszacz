@@ -60,7 +60,7 @@ S = {
 "h_mic": "Le micro d'un casque filaire ou USB-C est plus près de la bouche et vous entend mieux. Les micros Bluetooth ne sont pas pris en charge : ils passent le casque en mode appel et dégradent le son. Sans micro sur le casque, celui du téléphone est utilisé.",
 "s_phones_only": "Seulement avec écouteurs branchés", "h_phones_only": "Sans écouteurs, le son du haut-parleur se baisserait elle-même ; l'app ne réagit donc pas sans eux.",
 "card_system": "ÉCRAN ET SYSTÈME",
-"s_wake": "Allumer l'écran quand on parle", "h_wake": "L'écran s'allume quelques secondes pour afficher la notification avec Pause / Rétablir / Arrêter. Augmente la consommation de batterie.",
+"s_wake": "Allumer l'écran", "h_wake": "L'écran s'allume quelques secondes pour afficher la notification avec Pause / Rétablir / Arrêter. Augmente la consommation de batterie.",
 "s_keep_on": "Garder l'écran allumé", "h_keep_on": "Tant que l'app est ouverte, l'écran ne s'éteint pas et ne se verrouille pas. Augmente fortement la consommation de batterie.",
 "s_lock": "Afficher sur l'écran de verrouillage", "h_lock": "L'app s'ouvre par-dessus l'écran de verrouillage : les boutons sont accessibles sans déverrouiller.",
 "s_remember": "Mémoriser l'écoute active", "h_remember": "À l'ouverture, l'écoute se relance seule si elle était active.",

@@ -118,7 +118,7 @@
     <string name="s_phones_only">Solo con auriculares conectados</string>
     <string name="h_phones_only">Sin auriculares, el sonido del altavoz se bajaría a sí misma, así que la app no reacciona sin ellos.</string>
     <string name="card_system">PANTALLA Y SISTEMA</string>
-    <string name="s_wake">Encender la pantalla al oír voz</string>
+    <string name="s_wake">Encender la pantalla</string>
     <string name="h_wake">La pantalla se enciende unos segundos para que veas la notificación con los botones Pausar / Restaurar / Apagar. Aumenta el consumo de batería.</string>
     <string name="s_keep_on">Mantener la pantalla encendida</string>
     <string name="h_keep_on">Con la app abierta, la pantalla no se apaga ni se bloquea. Aumenta mucho el consumo de batería.</string>

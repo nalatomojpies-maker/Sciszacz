@@ -71,7 +71,7 @@ S = {
 "s_phones_only": "Tylko z podłączonymi słuchawkami", "h_phones_only": "Bez słuchawek dźwięk z głośnika wyciszałby sam siebie, dlatego bez nich aplikacja nie reaguje.",
 # --- ekran i system
 "card_system": "EKRAN I SYSTEM",
-"s_wake": "Wybudzaj ekran, gdy ktoś mówi", "h_wake": "Ekran zaświeci się na kilka sekund — zobaczysz powiadomienie z przyciskami Wstrzymaj / Przywróć / Wyłącz. Zwiększa zużycie baterii.",
+"s_wake": "Wybudź ekran", "h_wake": "Ekran zaświeci się na kilka sekund — zobaczysz powiadomienie z przyciskami Wstrzymaj / Przywróć / Wyłącz. Zwiększa zużycie baterii.",
 "s_keep_on": "Nie wygaszaj ekranu", "h_keep_on": "Gdy aplikacja jest otwarta, ekran nie gaśnie i się nie blokuje. Mocno zwiększa zużycie baterii.",
 "s_lock": "Pokazuj na ekranie blokady", "h_lock": "Aplikacja otwiera się nad ekranem blokady, więc przyciski masz pod ręką bez odblokowywania telefonu.",
 "s_remember": "Pamiętaj włączony nasłuch", "h_remember": "Po otwarciu aplikacji nasłuch włączy się sam, jeśli był włączony.",

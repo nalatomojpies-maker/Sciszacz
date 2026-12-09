@@ -118,7 +118,7 @@
     <string name="s_phones_only">Seulement avec écouteurs branchés</string>
     <string name="h_phones_only">Sans écouteurs, le son du haut-parleur se baisserait elle-même ; l\'app ne réagit donc pas sans eux.</string>
     <string name="card_system">ÉCRAN ET SYSTÈME</string>
-    <string name="s_wake">Allumer l\'écran quand on parle</string>
+    <string name="s_wake">Allumer l\'écran</string>
     <string name="h_wake">L\'écran s\'allume quelques secondes pour afficher la notification avec Pause / Rétablir / Arrêter. Augmente la consommation de batterie.</string>
     <string name="s_keep_on">Garder l\'écran allumé</string>
     <string name="h_keep_on">Tant que l\'app est ouverte, l\'écran ne s\'éteint pas et ne se verrouille pas. Augmente fortement la consommation de batterie.</string>

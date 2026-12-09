@@ -60,7 +60,7 @@ S = {
 "h_mic": "O microfone de fones com fio ou USB-C fica mais perto da boca e ouve você melhor. Microfones Bluetooth não são suportados — colocam os fones em modo chamada e estragam o som. Se os fones não tiverem microfone, usa-se o do celular.",
 "s_phones_only": "Só com fones conectados", "h_phones_only": "Sem fones, o som do alto-falante abaixaria a si mesma; por isso o app não reage sem eles.",
 "card_system": "TELA E SISTEMA",
-"s_wake": "Acender a tela quando alguém fala", "h_wake": "A tela acende por alguns segundos para mostrar a notificação com Pausar / Restaurar / Desligar. Aumenta o consumo de bateria.",
+"s_wake": "Acender a tela", "h_wake": "A tela acende por alguns segundos para mostrar a notificação com Pausar / Restaurar / Desligar. Aumenta o consumo de bateria.",
 "s_keep_on": "Manter a tela ligada", "h_keep_on": "Com o app aberto, a tela não apaga nem bloqueia. Aumenta muito o consumo de bateria.",
 "s_lock": "Mostrar na tela de bloqueio", "h_lock": "O app abre sobre a tela de bloqueio: os botões ficam à mão sem desbloquear.",
 "s_remember": "Lembrar escuta ativa", "h_remember": "Ao abrir o app, a escuta liga sozinha se estava ligada.",
