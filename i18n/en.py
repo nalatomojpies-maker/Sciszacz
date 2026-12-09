@@ -376,4 +376,6 @@ S = {
 "scale_high": "high",
 "settings_advanced": "ADVANCED",
 "player_label": "PLAYER",
+"widget_amb_label": "Breakdown · surroundings",
+"widget_amb_desc": "Turn ambient listening on / off with one tap",
 }

@@ -376,4 +376,6 @@ S = {
 "scale_high": "alto",
 "settings_advanced": "AVANÇADO",
 "player_label": "PLAYER",
+"widget_amb_label": "Breakdown · ambiente",
+"widget_amb_desc": "Liga / desliga a escuta do ambiente com um toque",
 }

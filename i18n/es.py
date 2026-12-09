@@ -376,4 +376,6 @@ S = {
 "scale_high": "alto",
 "settings_advanced": "AVANZADO",
 "player_label": "REPRODUCTOR",
+"widget_amb_label": "Breakdown · entorno",
+"widget_amb_desc": "Activa / apaga la escucha del entorno con un toque",
 }

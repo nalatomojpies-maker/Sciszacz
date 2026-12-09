@@ -392,4 +392,6 @@ S = {
 "scale_high": "wysoka",
 "settings_advanced": "ZAAWANSOWANE",
 "player_label": "ODTWARZACZ",
+"widget_amb_label": "Breakdown · otoczenie",
+"widget_amb_desc": "Włącz / wyłącz nasłuch otoczenia jednym stuknięciem",
 }

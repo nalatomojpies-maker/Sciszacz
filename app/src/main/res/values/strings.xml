@@ -469,4 +469,6 @@
     <string name="scale_high">high</string>
     <string name="settings_advanced">ADVANCED</string>
     <string name="player_label">PLAYER</string>
+    <string name="widget_amb_label">Breakdown · surroundings</string>
+    <string name="widget_amb_desc">Turn ambient listening on / off with one tap</string>
 </resources>

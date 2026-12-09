@@ -468,4 +468,6 @@
     <string name="scale_high">haut</string>
     <string name="settings_advanced">AVANCÉ</string>
     <string name="player_label">LECTEUR</string>
+    <string name="widget_amb_label">Breakdown · environnement</string>
+    <string name="widget_amb_desc">Activer / arrêter l\'écoute de l\'environnement d\'un geste</string>
 </resources>

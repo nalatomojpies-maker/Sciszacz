@@ -468,4 +468,6 @@
     <string name="scale_high">hoch</string>
     <string name="settings_advanced">ERWEITERT</string>
     <string name="player_label">PLAYER</string>
+    <string name="widget_amb_label">Breakdown · Umgebung</string>
+    <string name="widget_amb_desc">Umgebungs-Mithören mit einem Tipp ein / aus</string>
 </resources>

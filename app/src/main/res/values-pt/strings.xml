@@ -468,4 +468,6 @@
     <string name="scale_high">alto</string>
     <string name="settings_advanced">AVANÇADO</string>
     <string name="player_label">PLAYER</string>
+    <string name="widget_amb_label">Breakdown · ambiente</string>
+    <string name="widget_amb_desc">Liga / desliga a escuta do ambiente com um toque</string>
 </resources>

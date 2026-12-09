@@ -468,4 +468,6 @@
     <string name="scale_high">wysoka</string>
     <string name="settings_advanced">ZAAWANSOWANE</string>
     <string name="player_label">ODTWARZACZ</string>
+    <string name="widget_amb_label">Breakdown · otoczenie</string>
+    <string name="widget_amb_desc">Włącz / wyłącz nasłuch otoczenia jednym stuknięciem</string>
 </resources>

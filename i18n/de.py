@@ -376,4 +376,6 @@ S = {
 "scale_high": "hoch",
 "settings_advanced": "ERWEITERT",
 "player_label": "PLAYER",
+"widget_amb_label": "Breakdown · Umgebung",
+"widget_amb_desc": "Umgebungs-Mithören mit einem Tipp ein / aus",
 }

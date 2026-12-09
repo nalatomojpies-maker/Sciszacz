@@ -376,4 +376,6 @@ S = {
 "scale_high": "haut",
 "settings_advanced": "AVANCÉ",
 "player_label": "LECTEUR",
+"widget_amb_label": "Breakdown · environnement",
+"widget_amb_desc": "Activer / arrêter l'écoute de l'environnement d'un geste",
 }

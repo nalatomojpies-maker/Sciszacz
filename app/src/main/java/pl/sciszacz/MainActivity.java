@@ -189,6 +189,21 @@ public class MainActivity extends Activity {
                 return;   // potrzebna zgoda — zostań w aplikacji
             }
             ui.postDelayed(() -> moveTaskToBack(true), 500);
+        } else if (AmbientWidget.ACTION_TOGGLE_AMB.equals(intent.getAction())) {
+            intent.setAction(null);
+            boolean amb = prefs.getInt(Prefs.APP_MODE, 0) == 1;
+            if (ListenService.running && amb) {
+                startService(new Intent(this, ListenService.class).setAction(ListenService.ACTION_STOP));
+            } else {
+                prefs.edit().putInt(Prefs.APP_MODE, 1).apply();     // przełącz na OTOCZENIE
+                rebuildProfileViews();
+                if (!ListenService.running) {
+                    if (!hasMic()) { onToggle(); return; }
+                    startListening();
+                }
+                BreakdownWidget.update(this);
+            }
+            ui.postDelayed(() -> moveTaskToBack(true), 500);
         } else if (intent.getBooleanExtra(PlugReceiver.EXTRA_AUTOSTART, false)) {
             intent.removeExtra(PlugReceiver.EXTRA_AUTOSTART);
             getSystemService(android.app.NotificationManager.class).cancel(PlugReceiver.NOTIF_ID);
@@ -366,6 +381,8 @@ public class MainActivity extends Activity {
         monCard = null;
         volLowHint = null;
         ambLatency = null;
+        volLowHint2 = null;
+        ambLatency2 = null;
 
         // 1. CZUŁOŚĆ — z monitorem (ŁATWY: przyciski poziomów, PRO: suwaki)
         coachSens = null;
@@ -380,9 +397,13 @@ public class MainActivity extends Activity {
             modeCard = card(page, t(R.string.s_mode).toUpperCase(Locale.getDefault()),
                     t(ambient ? R.string.h_mode_ambient : R.string.h_mode));
             modeCard.setPadding(dp(16), dp(12), dp(16), dp(14));
-            View detail = addReactionSelector(modeCard, ambient, pro);
-            if (!ambient) addPassthroughOption(modeCard, pro);
-            if (!pro) addExpander(modeCard, "ui_react_open", false, open -> keepGone(detail, !open));
+            View detail = addReactionSelector(modeCard, ambient, true);
+            LinearLayout passExtra = vbox();
+            if (!ambient) addPassthroughOption(modeCard, passExtra);
+            if (!pro) addExpander(modeCard, "ui_react_open", false, open -> {
+                keepGone(detail, !open);
+                keepGone(passExtra, !open);
+            });
             if (ambient) buildAmbientCard(page, true);
         }
 
@@ -479,8 +500,17 @@ public class MainActivity extends Activity {
                 v -> String.format(Locale.US, "%d%% · %.1f dB", Math.round((300 - v) * 100f / 270f), v / 10f));
         makeExact(lastSliderVal, Prefs.THRESH_X10);
         Switch ad = addProfileSwitch(sliders, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
-        if (pro) addSlider(sliders, R.string.s_reaction, R.string.h_reaction,
+        addSlider(sliders, R.string.s_reaction, R.string.h_reaction,
                 Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
+        if (!pro) {                       // PRO ma ikonę kalibracji w nagłówku
+            TextView calB = button(t(R.string.btn_calibrate), R.drawable.ic_target, false);
+            calB.setOnClickListener(v -> {
+                if (!ListenService.running) { toast(t(R.string.toast_start_first)); return; }
+                ListenService.recalibrate = true;
+                toast(t(R.string.toast_calibrating));
+            });
+            sliders.addView(withHelp(calB, t(R.string.h_calibrate)), lp(-1, -2, 0, 14, 0, 0));
+        }
 
         if (pro) {
             body.addView(sliders);
@@ -546,19 +576,20 @@ public class MainActivity extends Activity {
     private Runnable sensPaint, sensFix;
 
     /** MULTIMEDIA: „Wzmocnij otoczenie” — gdy muzyka cichnie, słyszysz otoczenie w słuchawkach. */
-    private void addPassthroughOption(LinearLayout card, boolean pro) {
+    private void addPassthroughOption(LinearLayout card, LinearLayout extra) {
         Switch pass = addProfileSwitch(card, R.string.s_passthrough, R.string.h_passthrough, Prefs.PASSTHROUGH);
-        if (pro) {
-            View gain = addSlider(card, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
-                    v -> "+" + v + " dB");
-            linkSwitch(pass, Prefs.PASSTHROUGH, gain);
-        }
+        card.addView(extra);
+        View gain = addSlider(extra, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
+                v -> "+" + v + " dB");
+        linkSwitch(pass, Prefs.PASSTHROUGH, gain);
     }
 
     /** ŁATWY + OTOCZENIE: jedna karta „Opcje nasłuchu” z najlepszymi ustawieniami. */
     private void buildListenOptionsEasy(LinearLayout page) {
-        LinearLayout c = card(page, t(R.string.card_listen_opts), t(R.string.h_listen_opts));
-        modeCard = c;
+        LinearLayout outer = card(page, t(R.string.card_listen_opts), t(R.string.h_listen_opts));
+        modeCard = outer;
+        LinearLayout c = vbox();                 // proste opcje
+        outer.addView(c);
         c.addView(labelRow(t(R.string.s_amb_level), t(R.string.h_amb_level), null), lp(-1, -2, 0, 10, 0, 4));
         LinearLayout seg = hbox();
         seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
@@ -615,6 +646,24 @@ public class MainActivity extends Activity {
             keepGone(opts, !on);
             applyDetectDeps();
         });
+
+        // po rozwinięciu: te same funkcje co w PRO (proste przyciski wyszarzone)
+        LinearLayout adv = vbox();
+        outer.addView(adv);
+        TextView advH = label(t(R.string.s_mode).toUpperCase(Locale.getDefault()), 11, Theme.TEXT);
+        advH.setTypeface(condensed);
+        advH.setLetterSpacing(0.18f);
+        adv.addView(advH, lp(-1, -2, 0, 18, 0, 0));
+        addReactionSelector(adv, true, true);
+        TextView advH2 = label(t(R.string.card_ambient), 11, Theme.TEXT);
+        advH2.setTypeface(condensed);
+        advH2.setLetterSpacing(0.18f);
+        adv.addView(advH2, lp(-1, -2, 0, 22, 0, 0));
+        fillAmbient(adv, true);
+        addExpander(outer, "ui_listen_open", false, open -> {
+            setActive(c, !open);
+            keepGone(adv, !open);
+        });
     }
 
     /** PRO: pełny monitor (z kalibracją i odczytami) na górze karty CZUŁOŚĆ. */
@@ -657,7 +706,7 @@ public class MainActivity extends Activity {
         monCard = card;
     }
 
-    private TextView volLowHint;
+    private TextView volLowHint, volLowHint2, ambLatency2;
 
     /** Dwie duże płytki: MULTIMEDIA (ściszanie odtwarzania) i OTOCZENIE (wzmacnianie dźwięków wokół). */
     private View buildAppModeRow(boolean ambient) {
@@ -695,6 +744,7 @@ public class MainActivity extends Activity {
                 if ((m == 1) == (prefs.getInt(Prefs.APP_MODE, 0) == 1)) return;
                 prefs.edit().putInt(Prefs.APP_MODE, m).apply();
                 rebuildProfileViews();
+                BreakdownWidget.update(this);
             });
             row.addView(tile, weighted(i == 0 ? 0 : 5, i == 0 ? 5 : 0));
             ((LinearLayout.LayoutParams) tile.getLayoutParams()).height = dp(54);
@@ -708,7 +758,11 @@ public class MainActivity extends Activity {
 
     /** Karta trybu OTOCZENIE: barwa, wzmocnienie, ogranicznik, redukcja szumu, alarm. */
     private void buildAmbientCard(LinearLayout page, boolean pro) {
-        LinearLayout c = card(page, t(R.string.card_ambient), t(R.string.h_ambient));
+        fillAmbient(card(page, t(R.string.card_ambient), t(R.string.h_ambient)), pro);
+    }
+
+    /** Pełne ustawienia wzmacniania otoczenia (PRO; w ŁATWYM po rozwinięciu „Opcji nasłuchu”). */
+    private void fillAmbient(LinearLayout c, boolean pro) {
         // gotowe barwy
         c.addView(labelRow(t(R.string.s_amb_preset), t(R.string.h_amb_preset), null), lp(-1, -2, 0, 10, 0, 4));
         LinearLayout seg = hbox();
@@ -761,11 +815,13 @@ public class MainActivity extends Activity {
             lseg.addView(b, new LinearLayout.LayoutParams(0, dp(28), 1));
         }
         c.addView(lseg);
-        volLowHint = label("", 10, Theme.ACCENT_HOT);
-        c.addView(volLowHint, lp(-1, -2, 0, 4, 0, 0));
-        ambLatency = label("", 10, Theme.TEXT_FAINT);
-        ambLatency.setTypeface(mono);
-        c.addView(ambLatency, lp(-1, -2, 0, 2, 0, 0));
+        TextView vh = label("", 10, Theme.ACCENT_HOT);
+        c.addView(vh, lp(-1, -2, 0, 4, 0, 0));
+        if (volLowHint == null) volLowHint = vh; else volLowHint2 = vh;
+        TextView al2 = label("", 10, Theme.TEXT_FAINT);
+        al2.setTypeface(mono);
+        c.addView(al2, lp(-1, -2, 0, 2, 0, 0));
+        if (ambLatency == null) ambLatency = al2; else ambLatency2 = al2;
         addSlider(c, R.string.s_amb_limit, R.string.h_amb_limit, Prefs.AMB_LIMIT, -30, -1, 1, false, v -> v + " dB");
         if (pro) {
             addSlider(c, R.string.s_amb_gate, R.string.h_amb_gate, Prefs.AMB_GATE, 0, 10, 1, false, v -> v + "/10");
@@ -1181,6 +1237,7 @@ public class MainActivity extends Activity {
         if (!ambient) {
             if (m == 0) addSlider(d, R.string.s_duck_to, R.string.h_duck_to, Prefs.DUCK_PERCENT, 0, 80, 1, false,
                     v -> v == 0 ? t(R.string.val_silence) : v + "%");
+            addCommonSwitch(d, R.string.s_wake, R.string.h_wake, Prefs.WAKE_SCREEN, false);
             if (m == 2) {
                 d.addView(hint(t(R.string.react_stop_hint)), lp(-1, -2, 0, 10, 0, 0));
                 return;
@@ -3128,12 +3185,18 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         if (power == null) return;
-        if (volLowHint != null && volLowHint.isShown()) {
+        for (TextView hintV : new TextView[]{volLowHint, volLowHint2}) {
+            if (hintV == null || !hintV.isShown()) continue;
             android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
             int mx = Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
             String vh = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100 / mx < 35
                     ? t(R.string.amb_vol_low) : "";
-            if (!vh.contentEquals(volLowHint.getText())) volLowHint.setText(vh);
+            if (!vh.contentEquals(hintV.getText())) hintV.setText(vh);
+        }
+        if (ambLatency2 != null && ambLatency2.isShown()) {
+            String lt2 = ListenService.running && ListenService.passLatencyMs > 0f
+                    ? t(R.string.amb_latency, Math.round(ListenService.passLatencyMs)) : "";
+            if (!lt2.contentEquals(ambLatency2.getText())) ambLatency2.setText(lt2);
         }
         if (ambLatency != null && ambLatency.isShown()) {
             String lt = "";

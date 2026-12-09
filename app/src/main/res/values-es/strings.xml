@@ -468,4 +468,6 @@
     <string name="scale_high">alto</string>
     <string name="settings_advanced">AVANZADO</string>
     <string name="player_label">REPRODUCTOR</string>
+    <string name="widget_amb_label">Breakdown · entorno</string>
+    <string name="widget_amb_desc">Activa / apaga la escucha del entorno con un toque</string>
 </resources>
