@@ -456,11 +456,15 @@
     <string name="lat_quality">JAKOŚĆ</string>
     <string name="amb_vol_low">Głośność telefonu jest niska — podgłośnij suwakiem, żeby lepiej słyszeć otoczenie.</string>
     <string name="sc_more">WIĘCEJ SCENARIUSZY</string>
-    <string name="btn_back_settings">USTAWIENIA</string>
+    <string name="btn_back_settings">WRÓĆ DO USTAWIEŃ</string>
     <string name="btn_history_open">POKAŻ CAŁĄ HISTORIĘ</string>
     <string name="level_q_title">JAK CHCESZ KORZYSTAĆ?</string>
     <string name="level_q_sub">Wybierz wygląd aplikacji. Wybór zostanie zapamiętany.</string>
     <string name="level_easy_desc">Proste i gotowe do użycia: kilka przycisków, najlepsze ustawienia dobrane automatycznie. Krótki samouczek na start.</string>
     <string name="level_pro_desc">Pełna kontrola: wszystkie suwaki, filtry, parametry wzmacniania i opóźnienia, szczegółowy monitor.</string>
     <string name="level_q_note">Zmienisz to w każdej chwili w USTAWIENIACH.</string>
+    <string name="scale_low">niska</string>
+    <string name="scale_mid">głośność dźwięku</string>
+    <string name="scale_high">wysoka</string>
+    <string name="settings_advanced">ZAAWANSOWANE</string>
 </resources>

@@ -287,8 +287,11 @@ public class MainActivity extends Activity {
         sensFix = null;
         coachAppMode = buildAppModeRow(ambient);
         page.addView(coachAppMode, lp(-1, -2, 0, 12, 0, 0));
-        coachProfiles = buildProfileRow();
-        page.addView(coachProfiles, lp(-1, -2, 0, 10, 0, 0));
+        coachProfiles = null;
+        if (!ambient) {                       // w OTOCZENIU profile i czułość są ukryte
+            coachProfiles = buildProfileRow();
+            page.addView(coachProfiles, lp(-1, -2, 0, 10, 0, 0));
+        }
 
         // STAN — nad przyciskiem, jedna linia o stałej wysokości
         statusText = label("", 11, Theme.TEXT_DIM);
@@ -347,7 +350,10 @@ public class MainActivity extends Activity {
         ambLatency = null;
 
         // 1. CZUŁOŚĆ — z monitorem (ŁATWY: przyciski poziomów, PRO: suwaki)
-        buildSensitivityCard(page, pro);
+        coachSens = null;
+        coachCal = null;
+        setCard = null;
+        if (!ambient) buildSensitivityCard(page, pro);
 
         // 2. reakcja / opcje nasłuchu
         if (ambient && !pro) {
@@ -363,7 +369,6 @@ public class MainActivity extends Activity {
         }
 
         // 3. PRO: pełny monitor
-        if (pro) buildMonitorCard(page);
 
         // 4. tryb snu — zawsze na końcu
         LinearLayout sleepCard = card(page, t(R.string.card_sleep), t(R.string.h_sleep));
@@ -432,8 +437,10 @@ public class MainActivity extends Activity {
         c.addView(body);
         detectDeps.add(body);
 
-        if (!pro) {                       // ŁATWY: uproszczony monitor w karcie czułości (PRO ma pełny niżej)
+        if (pro) addProMonitor(c, body);
+        if (!pro) {                       // ŁATWY: uproszczony monitor — podziałka bez dB
             meter = new LevelMeter(this);
+            meter.setSimpleScale(t(R.string.scale_low), t(R.string.scale_mid), t(R.string.scale_high));
             meter.setClickable(true);
             meter.setOnTouchListener((v, e) -> {
                 if (e.getAction() == android.view.MotionEvent.ACTION_UP) {
@@ -460,6 +467,7 @@ public class MainActivity extends Activity {
         if (pro) {
             body.addView(sliders);
             sensPaint = null;
+            makeCollapsible(c, "ui_mon_collapsed", null);
             return;
         }
 
@@ -591,10 +599,9 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** PRO: pełny monitor z kalibracją i odczytami. */
-    private void buildMonitorCard(LinearLayout page) {
-        LinearLayout mon = card(page, t(R.string.card_monitor), t(R.string.h_monitor));
-        LinearLayout monHead = (LinearLayout) mon.getChildAt(0);
+    /** PRO: pełny monitor (z kalibracją i odczytami) na górze karty CZUŁOŚĆ. */
+    private void addProMonitor(LinearLayout card, LinearLayout body) {
+        LinearLayout head = (LinearLayout) card.getChildAt(0);
         TextView cal = label("", 10, Theme.TEXT);
         cal.setGravity(Gravity.CENTER);
         cal.setBackground(plate(false, 4));
@@ -614,25 +621,22 @@ public class MainActivity extends Activity {
         });
         LinearLayout.LayoutParams calLp = new LinearLayout.LayoutParams(dp(28), dp(24));
         calLp.gravity = Gravity.CENTER_VERTICAL;
-        monHead.addView(cal, monHead.getChildCount() - 1, calLp);
-        // drugi miernik: w PRO szczegółowy, z odczytami
-        LevelMeter m2 = new LevelMeter(this);
-        m2.setClickable(true);
-        m2.setOnTouchListener((v, e) -> {
+        head.addView(cal, head.getChildCount() - 1, calLp);
+        meter = new LevelMeter(this);
+        meter.setClickable(true);
+        meter.setOnTouchListener((v, e) -> {
             if (e.getAction() == android.view.MotionEvent.ACTION_UP) setThresholdFromMeter(e.getX());
             return true;
         });
-        mon.addView(m2, lp(-1, -2, 0, 6, 0, 0));
-        meter = m2;
-        coachCal = m2;
+        body.addView(meter, lp(-1, -2, 0, 6, 0, 0));
+        coachCal = meter;
         readout = label("", 9, Theme.TEXT_FAINT);
         readout.setTypeface(Typeface.MONOSPACE);
         readout.setMaxLines(2);
         readout.setIncludeFontPadding(false);
         readout.setLineSpacing(0, 1f);
-        mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
-        monCard = mon;
-        makeCollapsible(monCard, "ui_mon_collapsed", null);
+        body.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
+        monCard = card;
     }
 
     private TextView volLowHint;
@@ -1203,7 +1207,8 @@ public class MainActivity extends Activity {
         boolean pro = prefs.getBoolean(Prefs.UI_PRO, false);
         advDetectDeps.clear();
         mediaDeps.clear();
-        LinearLayout proPage = pro ? page : vbox();   // w trybie ŁATWYM karty PRO nie trafiają na ekran
+        LinearLayout proPage = page;          // karty PRO są też w ŁATWYM — pod „Zaawansowane”
+        proCards.clear();
 
         // ---- poziom ustawień
         LinearLayout lvl = card(page, t(R.string.card_ui_level), t(R.string.h_ui_level));
@@ -1247,6 +1252,7 @@ public class MainActivity extends Activity {
 
         // ---- profil
         LinearLayout pc = card(page, t(R.string.card_profile, prof), t(R.string.h_profile));
+        pc.addView(buildProfileRow(), lp(-1, -2, 0, 12, 0, 0));
         LinearLayout r1 = hbox();
         TextView save = button(t(R.string.btn_save_new), R.drawable.ic_save, false);
         save.setOnClickListener(v -> askNewProfile());
@@ -1271,7 +1277,7 @@ public class MainActivity extends Activity {
         pc.addView(r2, lp(-1, -2, 0, 10, 0, 0));
 
         // ---- detekcja
-        LinearLayout d = card(proPage, t(R.string.card_detect, prof), null);
+        LinearLayout d = proCard(page, t(R.string.card_detect, prof), null);
         Switch adSw = addProfileSwitch(d, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
         advDetectDeps.add((View) adSw.getParent());
         advDetectDeps.add(addSlider(d, R.string.s_thresh, R.string.h_thresh,
@@ -1301,7 +1307,7 @@ public class MainActivity extends Activity {
         // tryb próby — do dostrajania czułości
         Switch testSw = makeSwitch(d, R.string.s_test_mode, R.string.h_test_mode);
         testSw.setChecked(ListenService.testMode);
-        testSwitch = pro ? testSw : null;   // licznik trafień dopisywany do nazwy przełącznika
+        testSwitch = testSw;   // licznik trafień dopisywany do nazwy przełącznika
         Switch testVib = makeSwitch(d, R.string.s_test_vibrate, R.string.h_test_vibrate);
         testVib.setChecked(prefs.getBoolean(Prefs.TEST_VIBRATE, true));
         testVib.setOnCheckedChangeListener((b, c) -> prefs.edit().putBoolean(Prefs.TEST_VIBRATE, c).apply());
@@ -1315,7 +1321,7 @@ public class MainActivity extends Activity {
         });
 
         // ---- reakcja
-        LinearLayout re = card(proPage, t(R.string.card_reaction, prof), t(R.string.h_card_reaction));
+        LinearLayout re = proCard(page, t(R.string.card_reaction, prof), t(R.string.h_card_reaction));
         duckFadeBox = addSlider(re, R.string.s_duck_fade, R.string.h_duck_fade,
                 Prefs.DUCK_FADE_MS, 0, 3000, 100, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
@@ -1330,7 +1336,7 @@ public class MainActivity extends Activity {
         applyDetectDeps();
 
         // ---- warunki otoczenia
-        LinearLayout env = card(proPage, t(R.string.card_env), t(R.string.h_env));
+        LinearLayout env = proCard(page, t(R.string.card_env), t(R.string.h_env));
         envRow = hbox();
         HorizontalScrollView envScroll = new HorizontalScrollView(this);
         envScroll.setHorizontalScrollBarEnabled(false);
@@ -1353,12 +1359,13 @@ public class MainActivity extends Activity {
         env.addView(er, lp(-1, -2, 0, 10, 0, 0));
 
         // ---- mikrofon
-        LinearLayout mic = card(proPage, t(R.string.card_mic), null);
+        LinearLayout mic = proCard(page, t(R.string.card_mic), null);
         addMicChooser(mic);
         addCommonSwitch(mic, R.string.s_phones_only, R.string.h_phones_only, Prefs.HEADPHONES_ONLY, true);
 
         // ---- wygląd i język
         LinearLayout look = card(page, t(R.string.card_look), null);
+        lookCard = look;
         look.addView(labelRow(t(R.string.s_colors), t(R.string.h_colors), null), lp(-1, -2, 0, 10, 0, 6));
         look.addView(themeRow());
 
@@ -1368,9 +1375,10 @@ public class MainActivity extends Activity {
 
         // ---- ekran i system
         LinearLayout sys = card(page, t(R.string.card_system), null);
-        addCommonSwitch(pro ? sys : vbox(), R.string.s_wake, R.string.h_wake, Prefs.WAKE_SCREEN, false);
-        addCommonSwitch(pro ? sys : vbox(), R.string.s_keep_on, R.string.h_keep_on, Prefs.KEEP_SCREEN_ON, false);
-        addCommonSwitch(pro ? sys : vbox(), R.string.s_lock, R.string.h_lock, Prefs.SHOW_ON_LOCK, false);
+        sysCard = sys;
+        addCommonSwitch(sys, R.string.s_wake, R.string.h_wake, Prefs.WAKE_SCREEN, false);
+        addCommonSwitch(sys, R.string.s_keep_on, R.string.h_keep_on, Prefs.KEEP_SCREEN_ON, false);
+        addCommonSwitch(sys, R.string.s_lock, R.string.h_lock, Prefs.SHOW_ON_LOCK, false);
         addCommonSwitch(sys, R.string.s_remember, R.string.h_remember, Prefs.AUTO_RESUME, true);
         addCommonSwitch(sys, R.string.s_sleep_pause, R.string.h_sleep_pause, Prefs.SLEEP_PAUSE, true);
         Switch offSw = makeSwitch(sys, R.string.s_auto_off, R.string.h_auto_off);
@@ -1398,7 +1406,7 @@ public class MainActivity extends Activity {
         batRow.setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
 
         // ---- kopia zapasowa
-        LinearLayout bk = card(proPage, t(R.string.card_backup), t(R.string.h_backup));
+        LinearLayout bk = proCard(page, t(R.string.card_backup), t(R.string.h_backup));
         LinearLayout br = hbox();
         TextView exp = button(t(R.string.btn_export), R.drawable.ic_save, false);
         exp.setOnClickListener(v -> {
@@ -1420,7 +1428,7 @@ public class MainActivity extends Activity {
         LinearLayout upd = card(page, t(R.string.card_updates), t(R.string.h_updates));
         updateInfo = label(t(R.string.upd_installed, Updater.installedName(this)), 12, Theme.TEXT_DIM);
         upd.addView(updateInfo, lp(-1, -2, 0, 6, 0, 0));
-        updateBtn = button(pendingRelease != null ? t(R.string.btn_install, "0.70 (" + pendingRelease.versionCode + ")")
+        updateBtn = button(pendingRelease != null ? t(R.string.btn_install, Updater.versionName(pendingRelease.versionCode))
                 : t(R.string.btn_check_updates), R.drawable.ic_update, pendingRelease != null);
         updateBtn.setOnClickListener(v -> {
             if (pendingRelease != null) startUpdate();
@@ -1429,6 +1437,15 @@ public class MainActivity extends Activity {
         upd.addView(updateBtn, lp(-1, -2, 0, 12, 0, 0));
 
         arrangeSettingsGrid(page);
+    }
+
+    private final List<View> proCards = new ArrayList<>();
+    private View lookCard, sysCard;
+
+    private LinearLayout proCard(LinearLayout parent, String title, String help) {
+        LinearLayout c = card(parent, title, help);
+        proCards.add(c);
+        return c;
     }
 
     /** Która karta ustawień jest otwarta (−1 = siatka). Zostaje po przebudowie ekranu. */
@@ -1461,6 +1478,20 @@ public class MainActivity extends Activity {
             titles.add(title);
         }
         for (LinearLayout c : cards) page.removeView(c);
+        // kolejność: wygląd i język, ekran i system, reszta; karty PRO na końcu
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < cards.size(); i++) if (cards.get(i) == lookCard) order.add(i);
+        for (int i = 0; i < cards.size(); i++) if (cards.get(i) == sysCard) order.add(i);
+        for (int i = 0; i < cards.size(); i++)
+            if (cards.get(i) != lookCard && cards.get(i) != sysCard && !proCards.contains(cards.get(i))) order.add(i);
+        int basicCount = order.size();
+        for (int i = 0; i < cards.size(); i++) if (proCards.contains(cards.get(i))) order.add(i);
+        List<LinearLayout> oc = new ArrayList<>();
+        List<String> ot = new ArrayList<>();
+        for (int i : order) { oc.add(cards.get(i)); ot.add(titles.get(i)); }
+        cards.clear(); cards.addAll(oc);
+        titles.clear(); titles.addAll(ot);
+        boolean proUi = prefs.getBoolean(Prefs.UI_PRO, false);
 
         LinearLayout grid = vbox();
         page.addView(grid, lp(-1, -2, 0, 14, 0, 0));
@@ -1472,15 +1503,15 @@ public class MainActivity extends Activity {
             openSettingsCard = idx;
             grid.setVisibility(View.GONE);
             detail.removeAllViews();
-            TextView back = label("‹  " + t(R.string.btn_back_settings), 12, Theme.ACCENT_HOT);
-            back.setTypeface(condensed);
-            back.setLetterSpacing(0.15f);
-            back.setPadding(dp(4), dp(10), dp(12), dp(4));
+            TextView back = button("‹  " + t(R.string.btn_back_settings), 0, false);
             back.setOnClickListener(v -> showGrid[0].run());
-            detail.addView(back, new LinearLayout.LayoutParams(-2, -2));
+            detail.addView(back, lp(-1, -2, 0, 14, 0, 0));
             LinearLayout c = cards.get(idx);
             if (c.getParent() != null) ((android.view.ViewGroup) c.getParent()).removeView(c);
             detail.addView(c, lp(-1, -2, 0, 6, 0, 0));
+            TextView back2 = button("‹  " + t(R.string.btn_back_settings), 0, false);
+            back2.setOnClickListener(v -> showGrid[0].run());
+            detail.addView(back2, lp(-1, -2, 0, 14, 0, 0));
             scroll.scrollTo(0, 0);
         };
         showGrid[0] = () -> {
@@ -1491,11 +1522,36 @@ public class MainActivity extends Activity {
         settingsBack = () -> { if (openSettingsCard >= 0) showGrid[0].run(); };
 
         LinearLayout row = null;
+        LinearLayout target = grid;
+        LinearLayout advBox = vbox();
+        int pos = 0;
         for (int i = 0; i < cards.size(); i++) {
-            if (i % 2 == 0) {
-                row = hbox();
-                grid.addView(row, lp(-1, -2, 0, i == 0 ? 0 : 10, 0, 0));
+            if (i == basicCount && !proUi && basicCount < cards.size()) {
+                // ŁATWY: opcje PRO pod „Zaawansowane”
+                if (row != null && pos % 2 == 1) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+                boolean advOpen = prefs.getBoolean("ui_adv_open", false);
+                TextView adv = label((advOpen ? "▴  " : "▾  ") + t(R.string.settings_advanced), 12, Theme.ACCENT_HOT);
+                adv.setTypeface(condensed);
+                adv.setLetterSpacing(0.15f);
+                adv.setGravity(Gravity.CENTER);
+                adv.setPadding(0, dp(14), 0, dp(6));
+                advBox.setVisibility(advOpen ? View.VISIBLE : View.GONE);
+                adv.setOnClickListener(v -> {
+                    boolean o = advBox.getVisibility() != View.VISIBLE;
+                    prefs.edit().putBoolean("ui_adv_open", o).apply();
+                    advBox.setVisibility(o ? View.VISIBLE : View.GONE);
+                    adv.setText((o ? "▴  " : "▾  ") + t(R.string.settings_advanced));
+                });
+                grid.addView(adv, new LinearLayout.LayoutParams(-1, -2));
+                grid.addView(advBox);
+                target = advBox;
+                pos = 0;
             }
+            if (pos % 2 == 0) {
+                row = hbox();
+                target.addView(row, lp(-1, -2, 0, pos == 0 && target == grid ? 0 : 10, 0, 0));
+            }
+            pos++;
             final int idx = i;
             LinearLayout tile = vbox();
             tile.setPadding(dp(14), dp(14), dp(12), dp(14));
@@ -1513,10 +1569,10 @@ public class MainActivity extends Activity {
             tile.setClickable(true);
             tile.setOnClickListener(v -> open.accept(idx));
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1);
-            if (i % 2 == 0) tl.setMarginEnd(dp(5)); else tl.setMarginStart(dp(5));
+            if (pos % 2 == 1) tl.setMarginEnd(dp(5)); else tl.setMarginStart(dp(5));
             row.addView(tile, tl);
         }
-        if (cards.size() % 2 == 1 && row != null) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        if (pos % 2 == 1 && row != null) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         if (openSettingsCard >= 0 && openSettingsCard < cards.size()) open.accept(openSettingsCard);
         else showGrid[0].run();
     }
@@ -3012,7 +3068,7 @@ public class MainActivity extends Activity {
                 return;
             }
             pendingRelease = newer;
-            String v = "0.70 (" + newer.versionCode + ")";
+            String v = Updater.versionName(newer.versionCode);
             if (!manual && onboarding == null && !promptedThisSession) {
                 promptedThisSession = true;
                 dialog().setTitle(t(R.string.dlg_update_title))
@@ -3104,7 +3160,14 @@ public class MainActivity extends Activity {
         boolean voice = on && !paused && ListenService.voiceNow;
         power.set(on, voice, paused);
         boolean monOpen = meter != null && meter.isShown();
-        if (monOpen) meter.set(on, ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb, voice);
+        if (monOpen) {
+            float trig = ListenService.triggerDb;
+            if (!on) {                       // podgląd: typowe tło + próg z ustawień
+                float fl = ListenService.calFloorDb > -89f ? ListenService.calFloorDb : -62f;
+                trig = fl + Prefs.getInt(prefs, Prefs.THRESH_X10) / 10f;
+            }
+            meter.set(on, ListenService.levelDb, ListenService.floorDb, trig, voice);
+        }
 
         int err = ListenService.error;
         int st;

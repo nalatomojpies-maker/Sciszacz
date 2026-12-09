@@ -456,11 +456,15 @@
     <string name="lat_quality">QUALITÄT</string>
     <string name="amb_vol_low">Die Handylautstärke ist niedrig — dreh sie auf, um die Umgebung besser zu hören.</string>
     <string name="sc_more">MEHR SZENARIEN</string>
-    <string name="btn_back_settings">EINSTELLUNGEN</string>
+    <string name="btn_back_settings">ZURÜCK ZU DEN EINSTELLUNGEN</string>
     <string name="btn_history_open">GESAMTEN VERLAUF ZEIGEN</string>
     <string name="level_q_title">WIE MÖCHTEST DU ES NUTZEN?</string>
     <string name="level_q_sub">Wähle das Aussehen der App. Die Wahl wird gespeichert.</string>
     <string name="level_easy_desc">Einfach und sofort startklar: wenige Tasten, die besten Einstellungen automatisch gewählt. Kurze Anleitung zum Start.</string>
     <string name="level_pro_desc">Volle Kontrolle: alle Regler, Filter, Verstärkungs- und Latenzparameter, detaillierter Monitor.</string>
     <string name="level_q_note">Du kannst es jederzeit in den EINSTELLUNGEN ändern.</string>
+    <string name="scale_low">niedrig</string>
+    <string name="scale_mid">Lautstärke</string>
+    <string name="scale_high">hoch</string>
+    <string name="settings_advanced">ERWEITERT</string>
 </resources>

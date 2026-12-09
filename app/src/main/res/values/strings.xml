@@ -457,11 +457,15 @@
     <string name="lat_quality">QUALITY</string>
     <string name="amb_vol_low">Phone volume is low — turn it up to hear your surroundings better.</string>
     <string name="sc_more">MORE SCENARIOS</string>
-    <string name="btn_back_settings">SETTINGS</string>
+    <string name="btn_back_settings">BACK TO SETTINGS</string>
     <string name="btn_history_open">SHOW FULL HISTORY</string>
     <string name="level_q_title">HOW DO YOU WANT TO USE IT?</string>
     <string name="level_q_sub">Choose how the app looks. Your choice is remembered.</string>
     <string name="level_easy_desc">Simple and ready to go: a few buttons, the best settings chosen automatically. A short tutorial to start.</string>
     <string name="level_pro_desc">Full control: all sliders, filters, amplification and latency parameters, a detailed monitor.</string>
     <string name="level_q_note">You can change it any time in SETTINGS.</string>
+    <string name="scale_low">low</string>
+    <string name="scale_mid">sound level</string>
+    <string name="scale_high">high</string>
+    <string name="settings_advanced">ADVANCED</string>
 </resources>

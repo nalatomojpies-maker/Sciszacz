@@ -15,6 +15,13 @@ public class LevelMeter extends View {
 
     private float level = MIN, floor = MIN, trigger = MIN;
     private boolean voice, active;
+    /** Uproszczona podziałka (ŁATWY): bez liczb dB, tylko opisy na końcach. */
+    private String lowText, midText, highText;
+
+    void setSimpleScale(String low, String mid, String high) {
+        lowText = low; midText = mid; highText = high;
+        invalidate();
+    }
 
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -37,7 +44,7 @@ public class LevelMeter extends View {
         tick.setStrokeWidth(1 * d);
         label.setColor(Theme.TEXT_FAINT);
         label.setTextSize(9 * d);
-        label.setTypeface(Typeface.MONOSPACE);
+        label.setTypeface(Typeface.create("sans-serif-condensed", Typeface.NORMAL));
     }
 
     /** Wartość dB w miejscu stuknięcia (do ustawiania progu z monitora). */
@@ -75,9 +82,22 @@ public class LevelMeter extends View {
         for (int db = -80; db <= -20; db += 10) {
             float xx = x(db, w);
             c.drawLine(xx, barTop + barH + 2 * d, xx, barTop + barH + 5 * d, tick);
-            c.drawText(String.valueOf(db), xx - 7 * d, barTop + barH + 14 * d, label);
+            if (lowText == null) c.drawText(String.valueOf(db), xx - 7 * d, barTop + barH + 14 * d, label);
         }
-        if (!active) return;
+        if (lowText != null) {
+            float ty = barTop + barH + 14 * d;
+            c.drawText(lowText, 0, ty, label);
+            if (midText != null) c.drawText(midText, (w - label.measureText(midText)) / 2f, ty, label);
+            c.drawText(highText, w - label.measureText(highText), ty, label);
+        }
+        if (!active) {
+            // nasłuch wyłączony: pokaż, gdzie leży próg (po wybraniu poziomu czułości)
+            if (trigger > MIN + 1) {
+                float tx = x(trigger, w);
+                c.drawLine(tx, barTop - 4 * d, tx, barTop + barH + 4 * d, trigP);
+            }
+            return;
+        }
 
         float lx = x(level, w);
         if (lx > 1) {

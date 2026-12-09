@@ -456,11 +456,15 @@
     <string name="lat_quality">QUALITÉ</string>
     <string name="amb_vol_low">Le volume du téléphone est bas — montez-le pour mieux entendre l\'environnement.</string>
     <string name="sc_more">PLUS DE SCÉNARIOS</string>
-    <string name="btn_back_settings">RÉGLAGES</string>
+    <string name="btn_back_settings">RETOUR AUX RÉGLAGES</string>
     <string name="btn_history_open">VOIR TOUT L\'HISTORIQUE</string>
     <string name="level_q_title">COMMENT VOULEZ-VOUS L\'UTILISER ?</string>
     <string name="level_q_sub">Choisissez l\'apparence de l\'appli. Votre choix est mémorisé.</string>
     <string name="level_easy_desc">Simple et prêt à l\'emploi : quelques boutons, les meilleurs réglages choisis automatiquement. Un court tutoriel pour commencer.</string>
     <string name="level_pro_desc">Contrôle total : tous les curseurs, filtres, paramètres d\'amplification et de latence, moniteur détaillé.</string>
     <string name="level_q_note">Modifiable à tout moment dans RÉGLAGES.</string>
+    <string name="scale_low">bas</string>
+    <string name="scale_mid">niveau sonore</string>
+    <string name="scale_high">haut</string>
+    <string name="settings_advanced">AVANCÉ</string>
 </resources>

@@ -34,8 +34,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk Breakdown.apk
+          VER="0.$((70 + ${{ github.run_number }} - 58)) BETA"
           gh release create "v${{ github.run_number }}" Breakdown.apk \
-            --title "Breakdown 0.70 (build ${{ github.run_number }})" \
+            --title "Breakdown $VER" \
             --notes "Pobierz Breakdown.apk na telefon i zainstaluj." --latest
           gh release delete najnowsza --yes --cleanup-tag || true
           # sprzątanie: zostaw tylko 3 najnowsze wydania

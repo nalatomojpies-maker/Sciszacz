@@ -36,6 +36,11 @@ final class Updater {
 
     private Updater() {}
 
+    /** Nazwa wersji z numeru wydania: 58 = 0.70 BETA, każde kolejne +0.01. */
+    static String versionName(int vc) {
+        return "0." + (70 + vc - 58) + " BETA";
+    }
+
     static int installedVersion(Context c) {
         try {
             PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
