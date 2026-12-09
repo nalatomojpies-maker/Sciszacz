@@ -1646,9 +1646,11 @@ public class MainActivity extends Activity {
         rp.setChecked(prefs.getBoolean(Prefs.REPLAY, true));
         LinearLayout rpBox = vbox();
         rpc.addView(rpBox);
-        addSlider(rpBox, R.string.s_replay_pre, R.string.h_replay_pre, Prefs.REPLAY_PRE, 2, 10, 1, false, v -> v + " s");
-        // sekundy „po” nie mogą przekroczyć „Powrotu po ciszy”
+        // sekundy „przed” i „po” nie mogą przekroczyć „Powrotu po ciszy”
         int holdS = Math.max(2, Math.min(10, Prefs.getInt(prefs, Prefs.HOLD_MS) / 1000));
+        rpBox.addView(hint(t(R.string.replay_hold_note, holdS)), lp(-1, -2, 0, 8, 0, 0));
+        if (Prefs.getInt(prefs, Prefs.REPLAY_PRE) > holdS) Prefs.putInt(prefs, Prefs.REPLAY_PRE, holdS);
+        addSlider(rpBox, R.string.s_replay_pre, R.string.h_replay_pre, Prefs.REPLAY_PRE, 2, holdS, 1, false, v -> v + " s");
         if (Prefs.getInt(prefs, Prefs.REPLAY_POST) > holdS) Prefs.putInt(prefs, Prefs.REPLAY_POST, holdS);
         View postS = addSlider(rpBox, R.string.s_replay_post, R.string.h_replay_post, Prefs.REPLAY_POST, 2, holdS, 1, false, v -> v + " s");
         Switch full = makeSwitch(rpBox, R.string.s_replay_full, R.string.h_replay_full);

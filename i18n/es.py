@@ -441,7 +441,7 @@ S = {
 "ev_shake_on": "Agitado — oyes el entorno",
 "ev_shake_off": "Agitado — vuelta",
 "s_replay_pre": "Segundos antes del sonido",
-"h_replay_pre": "Cuántos segundos antes del sonido detectado guardar (2–10 s).",
+"h_replay_pre": "Cuántos segundos antes del sonido guardar — como máximo el tiempo de «Volver tras el silencio».",
 "s_replay_post": "Segundos después del sonido",
 "h_replay_post": "Cuántos segundos seguir grabando tras la detección — como máximo el tiempo de «Volver tras el silencio».",
 "card_replay": "REPETICIÓN",
@@ -453,4 +453,5 @@ S = {
 "replay_recording": "GRABANDO…",
 "s_replay_full": "Grabar todo el evento",
 "h_replay_full": "La grabación empieza unos segundos antes del sonido y sigue sin cortes hasta que vuelve la reproducción (fin de «Volver tras el silencio»). Tienes toda la conversación de una pieza. Hasta 2 minutos. Activado, el control «Segundos después» queda inactivo.",
+"replay_hold_note": "Los segundos «antes» y «después» pueden ser como máximo el «Volver tras el silencio» del perfil actual (ahora: %1$d s). Para grabar más, aumenta ese valor en la tarjeta «Al detectar sonido».",
 }

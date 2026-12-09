@@ -441,7 +441,7 @@ S = {
 "ev_shake_on": "Shake — hearing surroundings",
 "ev_shake_off": "Shake — back",
 "s_replay_pre": "Seconds before the sound",
-"h_replay_pre": "How many seconds before the detected sound to keep (2–10 s).",
+"h_replay_pre": "How many seconds before the detected sound to keep — at most the “Return after silence” time.",
 "s_replay_post": "Seconds after the sound",
 "h_replay_post": "How many seconds to keep recording after detection — at most the “Return after silence” time.",
 "card_replay": "REPLAY",
@@ -453,4 +453,5 @@ S = {
 "replay_recording": "RECORDING…",
 "s_replay_full": "Record the whole event",
 "h_replay_full": "Recording starts a few seconds before the sound and continues uninterrupted until playback returns (the end of “Return after silence”). You get the whole conversation in one piece. Up to 2 minutes. When on, the “Seconds after” slider is inactive.",
+"replay_hold_note": "“Before” and “after” seconds can be at most the “Return after silence” time of the current profile (now: %1$d s). To record longer, increase “Return after silence” in the “When sound is detected” card.",
 }

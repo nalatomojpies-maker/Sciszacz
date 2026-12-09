@@ -441,9 +441,9 @@ S = {
 "ev_shake_on": "Schütteln — Umgebung hören",
 "ev_shake_off": "Schütteln — zurück",
 "s_replay_pre": "Sekunden vor dem Geräusch",
-"h_replay_pre": "Wie viele Sekunden vor dem erkannten Geräusch behalten werden (2–10 s).",
+"h_replay_pre": "Wie viele Sekunden vor dem Geräusch behalten werden — höchstens so lange wie „Rückkehr nach Stille“.",
 "s_replay_post": "Sekunden nach dem Geräusch",
-"h_replay_post": "Wie viele Sekunden nach der Erkennung noch aufgenommen wird — höchstens so lange wie „Rückkehr nach Stille“.",
+"h_replay_post": "Wie viele Sekunden nach der Erkennung aufgenommen wird — höchstens so lange wie „Rückkehr nach Stille“.",
 "card_replay": "WIEDERHOLUNG",
 "tile_replay": "Was habe ich verpasst — Einstellungen",
 "s_replay_count": "Wie viele letzte Aufnahmen behalten",
@@ -453,4 +453,5 @@ S = {
 "replay_recording": "NEHME AUF…",
 "s_replay_full": "Ganzes Ereignis aufnehmen",
 "h_replay_full": "Die Aufnahme beginnt einige Sekunden vor dem Geräusch und läuft ohne Unterbrechung, bis die Wiedergabe zurückkehrt (Ende von „Rückkehr nach Stille“). So hast du das ganze Gespräch am Stück. Höchstens 2 Minuten. Wenn aktiv, ist der Regler „Sekunden danach“ inaktiv.",
+"replay_hold_note": "Sekunden „davor“ und „danach“ dürfen höchstens so lang sein wie „Rückkehr nach Stille“ im aktuellen Profil (jetzt: %1$d s). Für längere Aufnahmen „Rückkehr nach Stille“ in der Karte „Bei erkanntem Geräusch“ verlängern.",
 }

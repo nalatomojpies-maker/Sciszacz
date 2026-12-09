@@ -457,7 +457,7 @@ S = {
 "ev_shake_on": "Potrząśnięcie — słuchasz otoczenia",
 "ev_shake_off": "Potrząśnięcie — powrót",
 "s_replay_pre": "Sekundy przed dźwiękiem",
-"h_replay_pre": "Ile sekund sprzed wykrytego dźwięku zapamiętać (2–10 s).",
+"h_replay_pre": "Ile sekund sprzed wykrytego dźwięku zapamiętać — najwyżej tyle, ile „Powrót po ciszy”.",
 "s_replay_post": "Sekundy po dźwięku",
 "h_replay_post": "Ile sekund po wykryciu jeszcze nagrywać — najwyżej tyle, ile „Powrót po ciszy”.",
 "card_replay": "POWTÓRKA",
@@ -469,4 +469,5 @@ S = {
 "replay_recording": "NAGRYWAM…",
 "s_replay_full": "Nagrywaj całe zdarzenie",
 "h_replay_full": "Nagranie zaczyna się kilka sekund przed wykryciem dźwięku i trwa bez przerwy, aż odtwarzanie wróci (czyli do końca „Powrotu po ciszy”). Dzięki temu masz całą rozmowę w jednym kawałku. Najdłużej 2 minuty. Gdy włączone, suwak „Sekundy po” jest nieaktywny.",
+"replay_hold_note": "Sekundy „przed” i „po” mogą wynosić najwyżej tyle, ile „Powrót po ciszy” w bieżącym profilu (teraz: %1$d s). Żeby nagrywać dłużej, wydłuż „Powrót po ciszy” w karcie „Po wykryciu dźwięku”.",
 }

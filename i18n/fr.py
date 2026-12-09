@@ -441,7 +441,7 @@ S = {
 "ev_shake_on": "Secousse — écoute de l'environnement",
 "ev_shake_off": "Secousse — retour",
 "s_replay_pre": "Secondes avant le son",
-"h_replay_pre": "Combien de secondes avant le son détecté garder (2–10 s).",
+"h_replay_pre": "Combien de secondes avant le son garder — au plus la durée du « Retour après silence ».",
 "s_replay_post": "Secondes après le son",
 "h_replay_post": "Combien de secondes enregistrer après la détection — au plus la durée du « Retour après silence ».",
 "card_replay": "RÉÉCOUTE",
@@ -453,4 +453,5 @@ S = {
 "replay_recording": "ENREGISTREMENT…",
 "s_replay_full": "Enregistrer tout l'événement",
 "h_replay_full": "L'enregistrement commence quelques secondes avant le son et continue sans interruption jusqu'au retour de la lecture (fin du « Retour après silence »). Vous avez toute la conversation d'un seul tenant. 2 minutes maximum. Activé, le curseur « Secondes après » est inactif.",
+"replay_hold_note": "Les secondes « avant » et « après » ne peuvent pas dépasser le « Retour après silence » du profil actuel (actuellement : %1$d s). Pour enregistrer plus longtemps, augmentez-le dans la carte « Quand un son est détecté ».",
 }
