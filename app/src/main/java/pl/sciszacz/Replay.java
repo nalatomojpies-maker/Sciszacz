@@ -26,6 +26,7 @@ final class Replay {
         short[] data;
         int len, postLeft;
         long time;
+        float startAt;                      // miejsce wybrane na pasku przed odtworzeniem (0..1)
     }
 
     private static final List<Clip> clips = new ArrayList<>();   // najnowsze na końcu
@@ -163,6 +164,8 @@ final class Replay {
                     .setBufferSizeInBytes(out.length * 2)
                     .build();
             cur.write(out, 0, out.length);
+            if (c.startAt > 0f && c.startAt < 0.99f) cur.setPlaybackHeadPosition(Math.round(c.startAt * out.length));
+            c.startAt = 0f;
             cur.play();
         } catch (Exception e) {
             stop();
@@ -203,6 +206,17 @@ final class Replay {
     static synchronized int lengthSec(long time) {
         for (Clip x : clips) if (x.time == time) return Math.round((x.len + x.postLeft) / (float) RATE);
         return 0;
+    }
+
+    /** Przewiń nagranie do miejsca (0..1) — także zanim zacznie grać. */
+    static synchronized void seekTo(long time, float f) {
+        if (cur != null && curTime == time) { seek(f); return; }
+        for (Clip x : clips) if (x.time == time) x.startAt = f;
+    }
+
+    static synchronized float startAt(long time) {
+        for (Clip x : clips) if (x.time == time) return x.startAt;
+        return 0f;
     }
 
     /** Przewiń do miejsca (0..1). */

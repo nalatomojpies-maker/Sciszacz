@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
             boolean first = i == 0;
             boolean loaded = Replay.curTime == time;
             boolean rec = Replay.recording(time);
-            int h = dp(first ? 44 : 36);
+            int h = dp(first ? 52 : 46);
             LinearLayout row = hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(first ? new Plate(density, Theme.SEL_BG, Theme.blend(Theme.SEL_BG, Theme.BG, 0.4f),
@@ -105,35 +105,37 @@ public class MainActivity extends Activity {
             if (rec) { pp.setAlpha(0.35f); pp.setEnabled(false); }   // jeszcze się nagrywa
             row.addView(pp, new LinearLayout.LayoutParams(h, h));
 
-            if (loaded) {                     // pasek postępu — można przewijać
+            // środek: opis nad paskiem postępu (pasek zawsze — można przewinąć przed i w trakcie odtwarzania)
+            LinearLayout mid = vbox();
+            String txt = rec ? "●  " + t(R.string.replay_recording)
+                    : (first ? t(R.string.btn_replay_short) + "  ·  " : "")
+                    + df.format(new java.util.Date(time)) + "  ·  " + Replay.lengthSec(time) + " s";
+            TextView tx = label(txt, first ? 11 : 10, first ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            tx.setTypeface(condensed);
+            tx.setLetterSpacing(0.08f);
+            tx.setSingleLine(true);
+            tx.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            tx.setPadding(dp(16), 0, 0, 0);
+            mid.addView(tx);
+            if (!rec) {
                 SeekBar sb = new SeekBar(this);
                 sb.setMax(1000);
-                sb.setProgress(Math.round(Replay.progress() * 1000));
+                sb.setProgress(Math.round((loaded ? Replay.progress() : Replay.startAt(time)) * 1000));
                 sb.setProgressTintList(ColorStateList.valueOf(Theme.ACCENT));
                 sb.setProgressBackgroundTintList(ColorStateList.valueOf(Theme.TRACK));
                 sb.setThumb(thumb());
                 sb.setSplitTrack(false);
                 sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                    @Override public void onProgressChanged(SeekBar s2, int p, boolean user) {
-                        if (user) Replay.seek(p / 1000f);
-                    }
+                    @Override public void onProgressChanged(SeekBar s2, int p, boolean user) { }
                     @Override public void onStartTrackingTouch(SeekBar s2) { }
-                    @Override public void onStopTrackingTouch(SeekBar s2) { }
+                    @Override public void onStopTrackingTouch(SeekBar s2) {
+                        Replay.seekTo(time, s2.getProgress() / 1000f);   // przewiń po puszczeniu palca
+                    }
                 });
                 replayBars.put(time, sb);
-                row.addView(sb, new LinearLayout.LayoutParams(0, -2, 1));
-            } else {
-                String txt = rec ? "●  " + t(R.string.replay_recording)
-                        : (first ? t(R.string.btn_replay_short) + "  ·  " : "")
-                        + df.format(new java.util.Date(time)) + "  ·  " + Replay.lengthSec(time) + " s";
-                TextView tx = label(txt, first ? 12 : 11, first ? Theme.SEL_TEXT : Theme.TEXT_DIM);
-                tx.setTypeface(condensed);
-                tx.setLetterSpacing(0.08f);
-                tx.setSingleLine(true);
-                tx.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                tx.setOnClickListener(v -> Replay.toggle(this, time));
-                row.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+                mid.addView(sb, new LinearLayout.LayoutParams(-1, dp(22)));
             }
+            row.addView(mid, new LinearLayout.LayoutParams(0, -2, 1));
 
             ImageView del = new ImageView(this);
             Drawable dd = getDrawable(R.drawable.ic_trash);
