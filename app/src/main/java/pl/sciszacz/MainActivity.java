@@ -1406,7 +1406,7 @@ public class MainActivity extends Activity {
         batRow.setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
 
         // ---- kopia zapasowa
-        LinearLayout bk = proCard(page, t(R.string.card_backup), t(R.string.h_backup));
+        LinearLayout bk = card(page, t(R.string.card_backup), t(R.string.h_backup));
         LinearLayout br = hbox();
         TextView exp = button(t(R.string.btn_export), R.drawable.ic_save, false);
         exp.setOnClickListener(v -> {
@@ -1568,7 +1568,8 @@ public class MainActivity extends Activity {
             tile.addView(go, new LinearLayout.LayoutParams(-1, -2));
             tile.setClickable(true);
             tile.setOnClickListener(v -> open.accept(idx));
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1);
+            // stała wysokość — kafelek sam w rzędzie nie może się „zapaść”
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, dp(76), 1);
             if (pos % 2 == 1) tl.setMarginEnd(dp(5)); else tl.setMarginStart(dp(5));
             row.addView(tile, tl);
         }
