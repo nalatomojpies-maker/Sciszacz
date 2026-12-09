@@ -252,7 +252,7 @@ S = {
 "ui_pro": "PRO",
 "card_view": "MAIN SCREEN",
 "s_show_player": "Player controls",
-"h_show_player": "Previous / pause-play / next buttons on the main screen.",
+"h_show_player": "Previous / pause-play / next buttons on the main screen. Turn off if you don't need them — you can also collapse the bar on the main screen.",
 "s_show_volume": "Phone volume slider",
 "h_show_volume": "Media volume slider on the main screen.",
 "s_auto_off_delay": "Turn off after unplugging in",
@@ -375,4 +375,5 @@ S = {
 "scale_mid": "sound level",
 "scale_high": "high",
 "settings_advanced": "ADVANCED",
+"player_label": "PLAYER",
 }

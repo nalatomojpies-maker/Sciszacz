@@ -252,7 +252,7 @@ S = {
 "ui_pro": "PRO",
 "card_view": "HAUPTBILDSCHIRM",
 "s_show_player": "Player-Steuerung",
-"h_show_player": "Tasten Zurück / Pause-Play / Weiter auf dem Hauptbildschirm.",
+"h_show_player": "Tasten Zurück / Pause-Play / Weiter auf dem Hauptbildschirm. Ausschalten, wenn du sie nicht brauchst — die Leiste lässt sich auch auf dem Hauptbildschirm einklappen.",
 "s_show_volume": "Lautstärkeregler des Handys",
 "h_show_volume": "Medienlautstärke-Regler auf dem Hauptbildschirm.",
 "s_auto_off_delay": "Ausschalten nach Trennen nach",
@@ -375,4 +375,5 @@ S = {
 "scale_mid": "Lautstärke",
 "scale_high": "hoch",
 "settings_advanced": "ERWEITERT",
+"player_label": "PLAYER",
 }

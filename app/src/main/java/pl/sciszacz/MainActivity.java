@@ -325,8 +325,26 @@ public class MainActivity extends Activity {
         mid.setMarginEnd(dp(8));
         quickRow.addView(pauseBtn, mid);
         quickRow.addView(next, new LinearLayout.LayoutParams(dp(76), dp(58)));
-        page.addView(quickRow, lp(-1, -2, 0, 10, 0, 0));
-        quickRow.setVisibility(!ambient && prefs.getBoolean(Prefs.SHOW_PLAYER, true) ? View.VISIBLE : View.GONE);
+        // zwijany pasek odtwarzacza (całkiem wyłączysz go w Ustawieniach → Ekran główny)
+        boolean showPlayer = !ambient && prefs.getBoolean(Prefs.SHOW_PLAYER, true);
+        TextView playerHead = label("", 10, Theme.TEXT_FAINT);
+        playerHead.setTypeface(condensed);
+        playerHead.setLetterSpacing(0.2f);
+        playerHead.setGravity(Gravity.CENTER);
+        playerHead.setPadding(0, dp(6), 0, dp(2));
+        page.addView(playerHead, new LinearLayout.LayoutParams(-1, -2));
+        page.addView(quickRow, lp(-1, -2, 0, 4, 0, 0));
+        Runnable applyPlayer = () -> {
+            boolean open = prefs.getBoolean("ui_player_open", true);
+            playerHead.setText((open ? "▴  " : "▾  ") + t(R.string.player_label));
+            quickRow.setVisibility(showPlayer && open ? View.VISIBLE : View.GONE);
+        };
+        playerHead.setVisibility(showPlayer ? View.VISIBLE : View.GONE);
+        playerHead.setOnClickListener(v -> {
+            prefs.edit().putBoolean("ui_player_open", !prefs.getBoolean("ui_player_open", true)).apply();
+            applyPlayer.run();
+        });
+        applyPlayer.run();
         View volRow = buildVolumeRow();
         page.addView(volRow, lp(-1, -2, 0, 8, 0, 0));
         volRow.setVisibility(prefs.getBoolean(Prefs.SHOW_VOLUME, true) ? View.VISIBLE : View.GONE);

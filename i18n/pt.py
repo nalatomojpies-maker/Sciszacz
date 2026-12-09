@@ -252,7 +252,7 @@ S = {
 "ui_pro": "PRO",
 "card_view": "TELA PRINCIPAL",
 "s_show_player": "Controles do player",
-"h_show_player": "Botões anterior / pausar-tocar / próximo na tela principal.",
+"h_show_player": "Botões anterior / pausar-tocar / próximo na tela principal. Desligue se não precisar — você também pode recolher a barra na tela principal.",
 "s_show_volume": "Controle de volume do celular",
 "h_show_volume": "Controle de volume de mídia na tela principal.",
 "s_auto_off_delay": "Desligar após desconectar em",
@@ -375,4 +375,5 @@ S = {
 "scale_mid": "nível do som",
 "scale_high": "alto",
 "settings_advanced": "AVANÇADO",
+"player_label": "PLAYER",
 }

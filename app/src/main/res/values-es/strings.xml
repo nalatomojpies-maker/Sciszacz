@@ -344,7 +344,7 @@
     <string name="ui_pro">PRO</string>
     <string name="card_view">PANTALLA PRINCIPAL</string>
     <string name="s_show_player">Controles del reproductor</string>
-    <string name="h_show_player">Botones anterior / pausa-reproducir / siguiente en la pantalla principal.</string>
+    <string name="h_show_player">Botones anterior / pausa-reproducir / siguiente en la pantalla principal. Desactívalos si no los necesitas — también puedes plegar la barra en la pantalla principal.</string>
     <string name="s_show_volume">Control de volumen del teléfono</string>
     <string name="h_show_volume">Control de volumen multimedia en la pantalla principal.</string>
     <string name="s_auto_off_delay">Apagar tras desconectar en</string>
@@ -467,4 +467,5 @@
     <string name="scale_mid">nivel de sonido</string>
     <string name="scale_high">alto</string>
     <string name="settings_advanced">AVANZADO</string>
+    <string name="player_label">REPRODUCTOR</string>
 </resources>

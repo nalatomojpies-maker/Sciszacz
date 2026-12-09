@@ -344,7 +344,7 @@
     <string name="ui_pro">PRO</string>
     <string name="card_view">HAUPTBILDSCHIRM</string>
     <string name="s_show_player">Player-Steuerung</string>
-    <string name="h_show_player">Tasten Zurück / Pause-Play / Weiter auf dem Hauptbildschirm.</string>
+    <string name="h_show_player">Tasten Zurück / Pause-Play / Weiter auf dem Hauptbildschirm. Ausschalten, wenn du sie nicht brauchst — die Leiste lässt sich auch auf dem Hauptbildschirm einklappen.</string>
     <string name="s_show_volume">Lautstärkeregler des Handys</string>
     <string name="h_show_volume">Medienlautstärke-Regler auf dem Hauptbildschirm.</string>
     <string name="s_auto_off_delay">Ausschalten nach Trennen nach</string>
@@ -467,4 +467,5 @@
     <string name="scale_mid">Lautstärke</string>
     <string name="scale_high">hoch</string>
     <string name="settings_advanced">ERWEITERT</string>
+    <string name="player_label">PLAYER</string>
 </resources>

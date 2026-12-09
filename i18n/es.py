@@ -252,7 +252,7 @@ S = {
 "ui_pro": "PRO",
 "card_view": "PANTALLA PRINCIPAL",
 "s_show_player": "Controles del reproductor",
-"h_show_player": "Botones anterior / pausa-reproducir / siguiente en la pantalla principal.",
+"h_show_player": "Botones anterior / pausa-reproducir / siguiente en la pantalla principal. Desactívalos si no los necesitas — también puedes plegar la barra en la pantalla principal.",
 "s_show_volume": "Control de volumen del teléfono",
 "h_show_volume": "Control de volumen multimedia en la pantalla principal.",
 "s_auto_off_delay": "Apagar tras desconectar en",
@@ -375,4 +375,5 @@ S = {
 "scale_mid": "nivel de sonido",
 "scale_high": "alto",
 "settings_advanced": "AVANZADO",
+"player_label": "REPRODUCTOR",
 }

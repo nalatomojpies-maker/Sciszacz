@@ -344,7 +344,7 @@
     <string name="ui_pro">PRO</string>
     <string name="card_view">TELA PRINCIPAL</string>
     <string name="s_show_player">Controles do player</string>
-    <string name="h_show_player">Botões anterior / pausar-tocar / próximo na tela principal.</string>
+    <string name="h_show_player">Botões anterior / pausar-tocar / próximo na tela principal. Desligue se não precisar — você também pode recolher a barra na tela principal.</string>
     <string name="s_show_volume">Controle de volume do celular</string>
     <string name="h_show_volume">Controle de volume de mídia na tela principal.</string>
     <string name="s_auto_off_delay">Desligar após desconectar em</string>
@@ -467,4 +467,5 @@
     <string name="scale_mid">nível do som</string>
     <string name="scale_high">alto</string>
     <string name="settings_advanced">AVANÇADO</string>
+    <string name="player_label">PLAYER</string>
 </resources>

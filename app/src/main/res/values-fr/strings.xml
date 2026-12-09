@@ -344,7 +344,7 @@
     <string name="ui_pro">PRO</string>
     <string name="card_view">ÉCRAN PRINCIPAL</string>
     <string name="s_show_player">Commandes du lecteur</string>
-    <string name="h_show_player">Boutons précédent / pause-lecture / suivant sur l\'écran principal.</string>
+    <string name="h_show_player">Boutons précédent / pause-lecture / suivant sur l\'écran principal. Désactivez-les si inutiles — la barre se replie aussi sur l\'écran principal.</string>
     <string name="s_show_volume">Curseur de volume du téléphone</string>
     <string name="h_show_volume">Curseur du volume multimédia sur l\'écran principal.</string>
     <string name="s_auto_off_delay">Arrêt après débranchement dans</string>
@@ -467,4 +467,5 @@
     <string name="scale_mid">niveau sonore</string>
     <string name="scale_high">haut</string>
     <string name="settings_advanced">AVANCÉ</string>
+    <string name="player_label">LECTEUR</string>
 </resources>

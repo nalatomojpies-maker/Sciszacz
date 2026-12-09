@@ -252,7 +252,7 @@ S = {
 "ui_pro": "PRO",
 "card_view": "ÉCRAN PRINCIPAL",
 "s_show_player": "Commandes du lecteur",
-"h_show_player": "Boutons précédent / pause-lecture / suivant sur l'écran principal.",
+"h_show_player": "Boutons précédent / pause-lecture / suivant sur l'écran principal. Désactivez-les si inutiles — la barre se replie aussi sur l'écran principal.",
 "s_show_volume": "Curseur de volume du téléphone",
 "h_show_volume": "Curseur du volume multimédia sur l'écran principal.",
 "s_auto_off_delay": "Arrêt après débranchement dans",
@@ -375,4 +375,5 @@ S = {
 "scale_mid": "niveau sonore",
 "scale_high": "haut",
 "settings_advanced": "AVANCÉ",
+"player_label": "LECTEUR",
 }

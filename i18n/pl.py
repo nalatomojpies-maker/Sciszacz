@@ -267,8 +267,8 @@ S = {
 "ui_easy": "ŁATWY",
 "ui_pro": "PRO",
 "card_view": "EKRAN GŁÓWNY",
-"s_show_player": "Sterowanie odtwarzaczem",
-"h_show_player": "Przyciski poprzedni / pauza-graj / następny na ekranie głównym.",
+"s_show_player": "Kontrola odtwarzacza",
+"h_show_player": "Przyciski poprzedni / pauza-graj / następny na ekranie głównym. Wyłącz, jeśli nie są Ci potrzebne — pasek możesz też zwinąć na ekranie głównym.",
 "s_show_volume": "Suwak głośności telefonu",
 "h_show_volume": "Suwak głośności multimediów na ekranie głównym.",
 "s_auto_off_delay": "Wyłącz po odłączeniu po",
@@ -391,4 +391,5 @@ S = {
 "scale_mid": "głośność dźwięku",
 "scale_high": "wysoka",
 "settings_advanced": "ZAAWANSOWANE",
+"player_label": "ODTWARZACZ",
 }

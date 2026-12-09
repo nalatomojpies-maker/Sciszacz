@@ -345,7 +345,7 @@
     <string name="ui_pro">PRO</string>
     <string name="card_view">MAIN SCREEN</string>
     <string name="s_show_player">Player controls</string>
-    <string name="h_show_player">Previous / pause-play / next buttons on the main screen.</string>
+    <string name="h_show_player">Previous / pause-play / next buttons on the main screen. Turn off if you don\'t need them — you can also collapse the bar on the main screen.</string>
     <string name="s_show_volume">Phone volume slider</string>
     <string name="h_show_volume">Media volume slider on the main screen.</string>
     <string name="s_auto_off_delay">Turn off after unplugging in</string>
@@ -468,4 +468,5 @@
     <string name="scale_mid">sound level</string>
     <string name="scale_high">high</string>
     <string name="settings_advanced">ADVANCED</string>
+    <string name="player_label">PLAYER</string>
 </resources>

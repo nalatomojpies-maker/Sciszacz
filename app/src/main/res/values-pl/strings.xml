@@ -343,8 +343,8 @@
     <string name="ui_easy">ŁATWY</string>
     <string name="ui_pro">PRO</string>
     <string name="card_view">EKRAN GŁÓWNY</string>
-    <string name="s_show_player">Sterowanie odtwarzaczem</string>
-    <string name="h_show_player">Przyciski poprzedni / pauza-graj / następny na ekranie głównym.</string>
+    <string name="s_show_player">Kontrola odtwarzacza</string>
+    <string name="h_show_player">Przyciski poprzedni / pauza-graj / następny na ekranie głównym. Wyłącz, jeśli nie są Ci potrzebne — pasek możesz też zwinąć na ekranie głównym.</string>
     <string name="s_show_volume">Suwak głośności telefonu</string>
     <string name="h_show_volume">Suwak głośności multimediów na ekranie głównym.</string>
     <string name="s_auto_off_delay">Wyłącz po odłączeniu po</string>
@@ -467,4 +467,5 @@
     <string name="scale_mid">głośność dźwięku</string>
     <string name="scale_high">wysoka</string>
     <string name="settings_advanced">ZAAWANSOWANE</string>
+    <string name="player_label">ODTWARZACZ</string>
 </resources>
