@@ -101,6 +101,7 @@ final class Prefs {
     static final String REPLAY = "replay";               // „Co przegapiłem?” — pamięć ostatnich sekund
     static final String REPLAY_PRE = "replay_pre";       // sekundy przed dźwiękiem
     static final String REPLAY_POST = "replay_post";     // sekundy po dźwięku
+    static final String REPLAY_COUNT = "replay_count";   // ile ostatnich nagrań trzymać (1–5)
     static final String SHAKE = "shake";                 // potrząśnij, by słuchać otoczenia
     static final String SIMPLE_ANIM = "simple_anim";     // proste animacje (skok zamiast płynnych przejść)
     static final String HAPTIC = "haptic";               // wibracja przy dotyku
@@ -234,6 +235,7 @@ final class Prefs {
             case HEAR_LIMIT_MIN:  return 60;
             case REPLAY_PRE:      return 6;
             case REPLAY_POST:     return 5;
+            case REPLAY_COUNT:    return 3;
             default:              return 0;
         }
     }
@@ -261,7 +263,7 @@ final class Prefs {
     /** Klucze wspólne dla wszystkich profili (zapisywane bez prefiksu). */
     private static boolean common(String k) {
         return AUTO_OFF_DELAY_S.equals(k) || AMB_LATENCY.equals(k) || HEAR_LIMIT_MIN.equals(k)
-                || REPLAY_PRE.equals(k) || REPLAY_POST.equals(k);
+                || REPLAY_PRE.equals(k) || REPLAY_POST.equals(k) || REPLAY_COUNT.equals(k);
     }
 
     static int getInt(SharedPreferences p, String k) {

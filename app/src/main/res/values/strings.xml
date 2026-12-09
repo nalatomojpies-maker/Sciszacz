@@ -478,7 +478,7 @@
     <string name="h_show_profile_bar">The WORK / HOME / CALM buttons on the main screen. Hide it if you don\'t switch profiles — change them in Settings → Profile.</string>
     <string name="card_sound">SOUND</string>
     <string name="h_sound">Monitoring and reaction speed — for both modes.</string>
-    <string name="tile_sound">Latency, replay, shake</string>
+    <string name="tile_sound">Latency, reaction, shake</string>
     <string name="sound_note">Latency applies to sound fed into your headphones (Amplify surroundings, SURROUNDINGS). Reaction speed itself is set with the slider below.</string>
     <string name="tile_view">Bars, player, volume</string>
     <string name="tile_profile">Switch, save, rename</string>
@@ -528,7 +528,7 @@
     <string name="status_shake">Hearing surroundings (shake to go back)</string>
     <string name="status_shake_mute">Amplification muted (shake to go back)</string>
     <string name="s_replay">“What did I miss?” replay</string>
-    <string name="h_replay">When the app detects something, it keeps about 6 s before and 5 s after the sound. With “What did I miss?” (on screen and in the notification) you hear what someone said before the music faded. The recording stays only in the phone\'s memory — never saved or sent — and disappears when listening stops.</string>
+    <string name="h_replay">When the app detects something, it keeps a few seconds before and after the sound. With “What did I miss?” (on screen and in the notification) you hear what someone said — the music pauses meanwhile and then resumes. Recordings stay only in the phone\'s memory — never saved or sent — and disappear when listening stops.</string>
     <string name="s_shake">Shake to hear surroundings</string>
     <string name="h_shake">Shake the phone (e.g. in your pocket): MEDIA — music pauses and you hear your surroundings in the headphones; SURROUNDINGS — amplification mutes. Shake again to restore. A short vibration confirms. The motion sensor slightly increases battery use.</string>
     <string name="ev_shake_on">Shake — hearing surroundings</string>
@@ -537,4 +537,9 @@
     <string name="h_replay_pre">How many seconds before the detected sound to keep (2–10 s).</string>
     <string name="s_replay_post">Seconds after the sound</string>
     <string name="h_replay_post">How many seconds to keep recording after detection (2–10 s).</string>
+    <string name="card_replay">REPLAY</string>
+    <string name="tile_replay">What did I miss — settings</string>
+    <string name="s_replay_count">How many recent recordings to keep</string>
+    <string name="h_replay_count">The main screen shows a list of recent recordings (newest on top). Older ones drop off when a new one exceeds the limit. Use the bin to delete ones you\'ve heard.</string>
+    <string name="cd_replay_delete">Delete heard recording</string>
 </resources>

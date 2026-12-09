@@ -477,7 +477,7 @@
     <string name="h_show_profile_bar">Les boutons TRAVAIL / MAISON / CALME sur l\'écran principal. Masquez-la si vous ne changez pas de profil — dans Réglages → Profil.</string>
     <string name="card_sound">SON</string>
     <string name="h_sound">Vitesse d\'écoute et de réaction — pour les deux modes.</string>
-    <string name="tile_sound">Latence, réécoute, secouer</string>
+    <string name="tile_sound">Latence, réaction, secouer</string>
     <string name="sound_note">La latence concerne le son envoyé dans les écouteurs (Amplifier l\'environnement, ENVIRONNEMENT). La vitesse de réaction se règle avec le curseur ci-dessous.</string>
     <string name="tile_view">Barres, lecteur, volume</string>
     <string name="tile_profile">Changer, enregistrer, renommer</string>
@@ -527,7 +527,7 @@
     <string name="status_shake">Vous entendez l\'environnement (secouez pour revenir)</string>
     <string name="status_shake_mute">Amplification coupée (secouez pour revenir)</string>
     <string name="s_replay">« Qu\'ai-je manqué ? » — réécoute</string>
-    <string name="h_replay">Quand l\'appli détecte quelque chose, elle garde environ 6 s avant et 5 s après le son. Avec « Qu\'ai-je manqué ? » (à l\'écran et dans la notification), vous entendez ce qu\'on vous a dit avant que la musique baisse. L\'enregistrement reste uniquement dans la mémoire du téléphone — jamais enregistré ni envoyé — et disparaît à l\'arrêt de l\'écoute.</string>
+    <string name="h_replay">Quand l\'appli détecte quelque chose, elle garde quelques secondes avant et après le son. Avec « Qu\'ai-je manqué ? » (à l\'écran et dans la notification), vous entendez ce qu\'on a dit — la musique se met en pause pendant ce temps puis reprend. Les enregistrements restent uniquement dans la mémoire du téléphone — jamais enregistrés ni envoyés — et disparaissent à l\'arrêt de l\'écoute.</string>
     <string name="s_shake">Secouer pour entendre l\'environnement</string>
     <string name="h_shake">Secouez le téléphone (ex. dans la poche) : MÉDIAS — la musique se met en pause et vous entendez l\'environnement dans les écouteurs ; ENVIRONNEMENT — l\'amplification se coupe. Secouez à nouveau pour tout rétablir. Une courte vibration confirme. Le capteur de mouvement augmente légèrement la consommation.</string>
     <string name="ev_shake_on">Secousse — écoute de l\'environnement</string>
@@ -536,4 +536,9 @@
     <string name="h_replay_pre">Combien de secondes avant le son détecté garder (2–10 s).</string>
     <string name="s_replay_post">Secondes après le son</string>
     <string name="h_replay_post">Combien de secondes enregistrer encore après la détection (2–10 s).</string>
+    <string name="card_replay">RÉÉCOUTE</string>
+    <string name="tile_replay">Qu\'ai-je manqué — réglages</string>
+    <string name="s_replay_count">Nombre d\'enregistrements gardés</string>
+    <string name="h_replay_count">L\'écran principal affiche la liste des derniers enregistrements (le plus récent en haut). Les plus anciens disparaissent au-delà de la limite. La corbeille supprime ceux déjà écoutés.</string>
+    <string name="cd_replay_delete">Supprimer l\'enregistrement écouté</string>
 </resources>

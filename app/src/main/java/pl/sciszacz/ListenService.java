@@ -312,6 +312,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         replayOn = p.getBoolean(Prefs.REPLAY, true);
         Replay.preSec = Prefs.getInt(p, Prefs.REPLAY_PRE);
         Replay.postSec = Prefs.getInt(p, Prefs.REPLAY_POST);
+        Replay.maxClips = Prefs.getInt(p, Prefs.REPLAY_COUNT);
+        Replay.trim();
         if (!replayOn) Replay.clear();
         boolean sh = p.getBoolean(Prefs.SHAKE, false);
         if (sh != shakeOn) { shakeOn = sh; if (main != null) main.post(this::registerShake); }
@@ -334,7 +336,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_REPLAY.equals(action)) {
-            Replay.play();
+            Replay.playLatest(this);
             return START_STICKY;
         }
         if (ACTION_STOP_RING.equals(action)) {

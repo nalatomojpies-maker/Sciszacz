@@ -72,8 +72,38 @@ public class MainActivity extends Activity {
     // zakładka główna
     private PowerButton power;
     private Switch testSwitch;
-    private TextView replayBtn;
-    private long replayShown = -1;
+    private LinearLayout replayBox;
+    private int replayShown = -1;
+
+    private void fillReplays() {
+        replayBox.removeAllViews();
+        long[][] list = Replay.list();
+        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        for (int i = 0; i < list.length; i++) {
+            final long time = list[i][0];
+            LinearLayout row = hbox();
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            String txt = i == 0 ? t(R.string.btn_replay, df.format(new java.util.Date(time)))
+                    : df.format(new java.util.Date(time)) + "  ·  " + list[i][1] + " s";
+            TextView play = button(txt, R.drawable.ic_play, i == 0);
+            play.setTextSize(TypedValue.COMPLEX_UNIT_SP, i == 0 ? 12 : 11);
+            play.setMinHeight(0);
+            play.setMinimumHeight(0);
+            play.setPadding(play.getPaddingLeft(), dp(i == 0 ? 9 : 6), play.getPaddingRight(), dp(i == 0 ? 9 : 6));
+            play.setOnClickListener(v -> {
+                if (Replay.playing) return;
+                Replay.play(this, time);
+                toast(t(R.string.toast_replay));
+            });
+            row.addView(play, new LinearLayout.LayoutParams(0, -2, 1));
+            TextView del = iconBtn(R.drawable.ic_trash, t(R.string.cd_replay_delete));
+            del.setOnClickListener(v -> { Replay.delete(time); replayShown = -1; });
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(40), dp(i == 0 ? 40 : 32));
+            dl.setMarginStart(dp(6));
+            row.addView(del, dl);
+            replayBox.addView(row, lp(-1, -2, 0, i == 0 ? 6 : 4, 0, 0));
+        }
+    }
     private TextView ambLatency;
     private static final String KEEP_GONE = "keep_gone";
 
@@ -337,15 +367,10 @@ public class MainActivity extends Activity {
         power = new PowerButton(this);
         power.setOnClickListener(v -> onToggle());
         page.addView(power, lp(-1, -2, 0, 0, 0, 0));
-        // „Co przegapiłem?” — pojawia się po wykryciu dźwięku
-        replayBtn = button("", R.drawable.ic_play, true);
-        replayBtn.setOnClickListener(v -> {
-            if (Replay.playing) return;
-            Replay.play();
-            toast(t(R.string.toast_replay));
-        });
-        replayBtn.setVisibility(View.GONE);
-        page.addView(replayBtn, lp(-1, -2, 0, 8, 0, 0));
+        // „Co przegapiłem?” — lista ostatnich nagrań (najnowsze na górze), każde z koszem
+        replayBox = vbox();
+        page.addView(replayBox, lp(-1, -2, 0, 4, 0, 0));
+        replayShown = -1;
 
         quickRow = hbox();
         prevBtn = iconBtn(R.drawable.ic_prev, t(R.string.cd_prev));
@@ -1563,20 +1588,23 @@ public class MainActivity extends Activity {
         LinearLayout snd = meta(card(page, t(R.string.card_sound), t(R.string.h_sound)), R.drawable.ic_mode_media, R.string.tile_sound);
         addLatencySelector(snd);
         snd.addView(hint(t(R.string.sound_note)), lp(-1, -2, 0, 10, 0, 0));
-        Switch rp = makeSwitch(snd, R.string.s_replay, R.string.h_replay);
+        addCommonSwitch(snd, R.string.s_shake, R.string.h_shake, Prefs.SHAKE, false);
+        addSlider(snd, R.string.s_reaction, R.string.h_reaction,
+                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
+
+        LinearLayout rpc = meta(card(page, t(R.string.card_replay), t(R.string.h_replay)), R.drawable.ic_restore, R.string.tile_replay);
+        Switch rp = makeSwitch(rpc, R.string.s_replay, R.string.h_replay);
         rp.setChecked(prefs.getBoolean(Prefs.REPLAY, true));
         LinearLayout rpBox = vbox();
-        snd.addView(rpBox);
+        rpc.addView(rpBox);
         addSlider(rpBox, R.string.s_replay_pre, R.string.h_replay_pre, Prefs.REPLAY_PRE, 2, 10, 1, false, v -> v + " s");
         addSlider(rpBox, R.string.s_replay_post, R.string.h_replay_post, Prefs.REPLAY_POST, 2, 10, 1, false, v -> v + " s");
+        addSlider(rpBox, R.string.s_replay_count, R.string.h_replay_count, Prefs.REPLAY_COUNT, 1, 5, 1, false, v -> String.valueOf(v));
         setActive(rpBox, rp.isChecked());
         rp.setOnCheckedChangeListener((b, on) -> {
             prefs.edit().putBoolean(Prefs.REPLAY, on).apply();
             setActive(rpBox, on);
         });
-        addCommonSwitch(snd, R.string.s_shake, R.string.h_shake, Prefs.SHAKE, false);
-        addSlider(snd, R.string.s_reaction, R.string.h_reaction,
-                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
 
         LinearLayout hear = meta(card(page, t(R.string.card_hearing), t(R.string.h_hearing)), R.drawable.ic_sc_calm, R.string.tile_hearing);
         Switch hs = makeSwitch(hear, R.string.s_hear_protect, R.string.h_hear_protect);
@@ -3519,13 +3547,12 @@ public class MainActivity extends Activity {
             if (ListenService.running && ListenService.passBluetooth) lt = (lt.isEmpty() ? "" : lt + "\n") + t(R.string.amb_bt_warn);
             if (!lt.contentEquals(ambLatency.getText())) ambLatency.setText(lt);
         }
-        if (replayBtn != null) {
+        if (replayBox != null) {
             boolean show = ListenService.running && prefs.getBoolean(Prefs.REPLAY, true) && Replay.has();
-            replayBtn.setVisibility(show ? View.VISIBLE : View.GONE);
-            if (show && replayShown != Replay.clipTime) {
-                replayShown = Replay.clipTime;
-                String hm = new java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(new java.util.Date(Replay.clipTime));
-                replayBtn.setText(t(R.string.btn_replay, hm));
+            replayBox.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show && replayShown != Replay.version) {
+                replayShown = Replay.version;
+                fillReplays();
             }
         }
         if (testSwitch != null) {

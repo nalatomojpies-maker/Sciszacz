@@ -477,7 +477,7 @@
     <string name="h_show_profile_bar">Los botones TRABAJO / CASA / CALMA en la pantalla principal. Ocúltala si no cambias de perfil — cámbialos en Ajustes → Perfil.</string>
     <string name="card_sound">SONIDO</string>
     <string name="h_sound">Velocidad de escucha y reacción — para ambos modos.</string>
-    <string name="tile_sound">Latencia, repetición, agitar</string>
+    <string name="tile_sound">Latencia, reacción, agitar</string>
     <string name="sound_note">La latencia afecta al sonido enviado a los auriculares (Amplificar el entorno, ENTORNO). La velocidad de reacción se ajusta con el control de abajo.</string>
     <string name="tile_view">Barras, reproductor, volumen</string>
     <string name="tile_profile">Cambiar, guardar, renombrar</string>
@@ -527,7 +527,7 @@
     <string name="status_shake">Oyes el entorno (agita para volver)</string>
     <string name="status_shake_mute">Amplificación silenciada (agita para volver)</string>
     <string name="s_replay">«¿Qué me perdí?» — repetición</string>
-    <string name="h_replay">Cuando la app detecta algo, guarda unos 6 s antes y 5 s después del sonido. Con «¿Qué me perdí?» (en pantalla y en la notificación) oyes lo que alguien dijo antes de que bajara la música. La grabación solo está en la memoria del teléfono — nunca se guarda ni se envía — y desaparece al detener la escucha.</string>
+    <string name="h_replay">Cuando la app detecta algo, guarda unos segundos antes y después del sonido. Con «¿Qué me perdí?» (en pantalla y en la notificación) oyes lo que alguien dijo — la música se pausa mientras tanto y luego sigue. Las grabaciones solo están en la memoria del teléfono — nunca se guardan ni se envían — y desaparecen al detener la escucha.</string>
     <string name="s_shake">Agita para oír el entorno</string>
     <string name="h_shake">Agita el teléfono (p. ej. en el bolsillo): MULTIMEDIA — la música se pausa y oyes el entorno en los auriculares; ENTORNO — la amplificación se silencia. Agita otra vez para restaurar. Una vibración corta lo confirma. El sensor de movimiento aumenta un poco el consumo.</string>
     <string name="ev_shake_on">Agitado — oyes el entorno</string>
@@ -536,4 +536,9 @@
     <string name="h_replay_pre">Cuántos segundos antes del sonido detectado guardar (2–10 s).</string>
     <string name="s_replay_post">Segundos después del sonido</string>
     <string name="h_replay_post">Cuántos segundos seguir grabando tras la detección (2–10 s).</string>
+    <string name="card_replay">REPETICIÓN</string>
+    <string name="tile_replay">¿Qué me perdí? — ajustes</string>
+    <string name="s_replay_count">Cuántas grabaciones recientes guardar</string>
+    <string name="h_replay_count">La pantalla principal muestra una lista de grabaciones recientes (la más nueva arriba). Las antiguas desaparecen al superar el límite. La papelera borra las ya escuchadas.</string>
+    <string name="cd_replay_delete">Borrar grabación escuchada</string>
 </resources>

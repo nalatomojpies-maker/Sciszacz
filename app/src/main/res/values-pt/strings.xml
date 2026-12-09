@@ -477,7 +477,7 @@
     <string name="h_show_profile_bar">Os botões TRABALHO / CASA / CALMA na tela principal. Oculte se não troca de perfil — mude em Ajustes → Perfil.</string>
     <string name="card_sound">SOM</string>
     <string name="h_sound">Velocidade de escuta e de reação — para os dois modos.</string>
-    <string name="tile_sound">Latência, repetição, agitar</string>
+    <string name="tile_sound">Latência, reação, agitar</string>
     <string name="sound_note">A latência vale para o som enviado aos fones (Amplificar o ambiente, AMBIENTE). A velocidade da reação é ajustada no controle abaixo.</string>
     <string name="tile_view">Barras, player, volume</string>
     <string name="tile_profile">Trocar, salvar, renomear</string>
@@ -527,7 +527,7 @@
     <string name="status_shake">Ouvindo o ambiente (agite para voltar)</string>
     <string name="status_shake_mute">Amplificação silenciada (agite para voltar)</string>
     <string name="s_replay">«O que perdi?» — repetição</string>
-    <string name="h_replay">Quando o app detecta algo, guarda cerca de 6 s antes e 5 s depois do som. Com «O que perdi?» (na tela e na notificação) você ouve o que alguém disse antes da música abaixar. A gravação fica só na memória do celular — nunca é salva nem enviada — e some quando a escuta para.</string>
+    <string name="h_replay">Quando o app detecta algo, guarda alguns segundos antes e depois do som. Com «O que perdi?» (na tela e na notificação) você ouve o que alguém disse — a música pausa nesse tempo e depois volta. As gravações ficam só na memória do celular — nunca são salvas nem enviadas — e somem quando a escuta para.</string>
     <string name="s_shake">Agite para ouvir o ambiente</string>
     <string name="h_shake">Agite o celular (ex. no bolso): MÍDIA — a música pausa e você ouve o ambiente nos fones; AMBIENTE — a amplificação silencia. Agite de novo para voltar. Uma vibração curta confirma. O sensor de movimento aumenta um pouco o consumo.</string>
     <string name="ev_shake_on">Agitado — ouvindo o ambiente</string>
@@ -536,4 +536,9 @@
     <string name="h_replay_pre">Quantos segundos antes do som detectado guardar (2–10 s).</string>
     <string name="s_replay_post">Segundos depois do som</string>
     <string name="h_replay_post">Quantos segundos continuar gravando após a detecção (2–10 s).</string>
+    <string name="card_replay">REPETIÇÃO</string>
+    <string name="tile_replay">O que perdi — ajustes</string>
+    <string name="s_replay_count">Quantas gravações recentes manter</string>
+    <string name="h_replay_count">A tela principal mostra uma lista das gravações recentes (a mais nova no topo). As antigas somem ao passar do limite. A lixeira apaga as já ouvidas.</string>
+    <string name="cd_replay_delete">Apagar gravação ouvida</string>
 </resources>
