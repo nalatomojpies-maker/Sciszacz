@@ -423,6 +423,9 @@ public class MainActivity extends Activity {
         sleepInfo.setSingleLine(true);
         sleepCard.addView(sleepInfo, new LinearLayout.LayoutParams(-1, dp(16)));
         paintSleep();
+        // tryb snu domyślnie zwinięty — rozwijasz strzałką
+        if (!prefs.contains("ui_sleep_collapsed")) prefs.edit().putBoolean("ui_sleep_collapsed", true).apply();
+        makeCollapsible(sleepCard, "ui_sleep_collapsed", null);
 
         applyMainSizes();
         applyDetectDeps();
