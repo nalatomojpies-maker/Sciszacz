@@ -33,6 +33,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     static final String ACTION_STOP = "pl.sciszacz.STOP";
     static final String ACTION_STOP_RING = "pl.sciszacz.STOP_RING";
+    static final String ACTION_REPLAY = "pl.sciszacz.REPLAY";
     static final String ACTION_TOGGLE = "pl.sciszacz.TOGGLE";   // wstrzymaj / wznów nasłuch
     static final String ACTION_RESTORE = "pl.sciszacz.RESTORE"; // przywróć muzykę teraz
     private static final String CHANNEL_ID = "listen";
@@ -167,7 +168,64 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private boolean testActive;
     private long duckStartMs, lastRejectLog;        // górna granica tła (p90) dla ekranu                 // dla ekranu (oznaczenie w monitorze)
     private volatile boolean impulseFilter;
-    private volatile boolean soundTypes, hearProtect;
+    private volatile boolean soundTypes, hearProtect, replayOn = true, shakeOn;
+    /** Potrząśnięcie: MULTIMEDIA — pauza i słyszysz otoczenie; OTOCZENIE — wycisz wzmacnianie. */
+    static volatile boolean shakeHold;
+    private boolean shakeWasPlaying;
+    private android.hardware.SensorManager sensors;
+    private long lastShakeMs, shakePeakMs;
+    private int shakePeaks;
+    private final android.hardware.SensorEventListener shakeListener = new android.hardware.SensorEventListener() {
+        @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+            float x = e.values[0], y = e.values[1], z = e.values[2];
+            double g = Math.sqrt(x * x + y * y + z * z) / 9.81;
+            long now = SystemClock.elapsedRealtime();
+            if (g > 2.3) {                                  // wyraźne szarpnięcie
+                if (now - shakePeakMs > 120) {
+                    shakePeaks = now - shakePeakMs < 700 ? shakePeaks + 1 : 1;
+                    shakePeakMs = now;
+                }
+                if (shakePeaks >= 3 && now - lastShakeMs > 1500) {   // 3 szarpnięcia = potrząśnięcie
+                    lastShakeMs = now;
+                    shakePeaks = 0;
+                    onShake();
+                }
+            }
+        }
+        @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) { }
+    };
+
+    private void registerShake() {
+        if (sensors == null) sensors = getSystemService(android.hardware.SensorManager.class);
+        if (sensors == null) return;
+        sensors.unregisterListener(shakeListener);
+        if (shakeOn && running) {
+            android.hardware.Sensor acc = sensors.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER);
+            if (acc != null) sensors.registerListener(shakeListener, acc, android.hardware.SensorManager.SENSOR_DELAY_GAME, main);
+        } else if (shakeHold) {
+            shakeHold = false;
+        }
+    }
+
+    private void onShake() {
+        shakeHold = !shakeHold;
+        if (!ambientMode) {
+            if (shakeHold) {
+                shakeWasPlaying = am.isMusicActive();
+                if (shakeWasPlaying) sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
+            } else if (shakeWasPlaying) {
+                sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+                shakeWasPlaying = false;
+            }
+        }
+        if (vibrator != null && vibrator.hasVibrator()) {
+            vibrator.vibrate(shakeHold ? VibrationEffect.createOneShot(80, 200)
+                    : VibrationEffect.createWaveform(new long[]{0, 60, 90, 60}, -1));
+        }
+        status = shakeHold ? (ambientMode ? R.string.status_shake_mute : R.string.status_shake) : idleStatus();
+        EventLog.add(this, 'K', shakeHold ? "1" : "0");
+        updateNotification();
+    }
     private volatile int hearLimitMin = 60;
     private final boolean[] typeOn = new boolean[5];
     // cechy bieżącego dźwięku: ton podstawowy i dźwięczność z ostatnich ramek
@@ -251,6 +309,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         typeOn[T_TONE] = Prefs.getBool(p, Prefs.TYPE_TONE);
         typeOn[T_KNOCK] = Prefs.getBool(p, Prefs.TYPE_KNOCK);
         hearProtect = p.getBoolean(Prefs.HEAR_PROTECT, true);
+        replayOn = p.getBoolean(Prefs.REPLAY, true);
+        if (!replayOn) Replay.clear();
+        boolean sh = p.getBoolean(Prefs.SHAKE, false);
+        if (sh != shakeOn) { shakeOn = sh; if (main != null) main.post(this::registerShake); }
         hearLimitMin = Prefs.getInt(p, Prefs.HEAR_LIMIT_MIN);
         int fs = Prefs.getInt(p, Prefs.FILTER_STRENGTH);
         voicingMin = 0.25f + 0.05f * fs;          // 1 -> 0.30, 10 -> 0.75
@@ -269,6 +331,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
+        if (ACTION_REPLAY.equals(action)) {
+            Replay.play();
+            return START_STICKY;
+        }
         if (ACTION_STOP_RING.equals(action)) {
             stopRing();
             getSystemService(NotificationManager.class).cancel(ALARM_NOTIF_ID);
@@ -313,6 +379,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             unpluggedSince = 0;
             stopFlag = false;
             running = true;
+            main.post(this::registerShake);
             worker = new Thread(this::listenLoop, "breakdown-mic");
             worker.start();
         }
@@ -383,6 +450,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 .setShowWhen(false)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setCategory(Notification.CATEGORY_SERVICE);
+        if (replayOn && Replay.has()) b.addAction(act(Lang.s(this, R.string.act_replay), svc(ACTION_REPLAY, 9)));
         if (ducked && !listenPaused) b.addAction(act(Lang.s(this, R.string.act_restore), svc(ACTION_RESTORE, 3)));
         b.addAction(act(Lang.s(this, listenPaused ? R.string.act_resume : R.string.act_pause), svc(ACTION_TOGGLE, 2)));
         b.addAction(act(Lang.s(this, R.string.act_off), svc(ACTION_STOP, 1)));
@@ -487,6 +555,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 }
             }
             int n = got;
+            if (replayOn && n > 0) Replay.write(buf, n);
             if (n <= 0) {
                 SystemClock.sleep(20);
                 continue;
@@ -996,11 +1065,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         boolean on;
         float target;
         if (ambientMode) {
-            on = !listenPaused && phonesOk && !sleepFading;
+            on = !listenPaused && phonesOk && !sleepFading && !shakeHold;
             float boost = ambReact == 1 && ducked ? ambBoostDb : 0;   // WZMOCNIJ: mocniej, gdy coś słychać
             target = on ? (float) Math.pow(10, (ambGainDb + boost) / 20.0) : 0f;
         } else {
             on = (passEnabled || alarmMode) && passWanted && !listenPaused && phonesOk;
+            if (shakeHold && phonesOk && !listenPaused) on = true;     // potrząśnięcie: słyszysz otoczenie
             target = on
                     ? (float) Math.pow(10, (passGainDb + (alarmMode ? 6 : 0)) / 20.0)
                             * (ducked && !pauseMode && !alarmMode ? passComp : 1f) : 0f;
@@ -1204,6 +1274,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     private void duck() {
         if (ducked || listenPaused || sleepFading) return;
+        if (Replay.playing || shakeHold) return;       // powtórka / ręczne słuchanie otoczenia
+        if (replayOn) Replay.mark();
         if (soundTypes && soundType > 0) EventLog.add(this, 'C', String.valueOf(soundType));
         if (testMode) {
             ducked = true;
@@ -1364,6 +1436,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     @Override
     public void onDestroy() {
         stopFlag = true;
+        if (sensors != null) sensors.unregisterListener(shakeListener);
+        shakeHold = false;
+        Replay.clear();
         stopRing();
         getSystemService(NotificationManager.class).cancel(ALARM_NOTIF_ID);
         Prefs.get(this).unregisterOnSharedPreferenceChangeListener(this);

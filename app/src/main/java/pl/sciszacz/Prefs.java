@@ -98,6 +98,8 @@ final class Prefs {
     static final String SHOW_PLAYER = "show_player";
     static final String HEAR_PROTECT = "hear_protect";   // ochrona słuchu
     static final String HEAR_LIMIT_MIN = "hear_limit_min";
+    static final String REPLAY = "replay";               // „Co przegapiłem?” — pamięć ostatnich sekund
+    static final String SHAKE = "shake";                 // potrząśnij, by słuchać otoczenia
     static final String SIMPLE_ANIM = "simple_anim";     // proste animacje (skok zamiast płynnych przejść)
     static final String HAPTIC = "haptic";               // wibracja przy dotyku
     static final String SHOW_MODE_BAR = "show_mode_bar";       // pasek MULTIMEDIA / OTOCZENIE na ekranie głównym

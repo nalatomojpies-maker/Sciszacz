@@ -477,7 +477,7 @@
     <string name="h_show_profile_bar">Die Tasten ARBEIT / ZUHAUSE / RUHE auf dem Hauptbildschirm. Ausblenden, wenn du keine Profile wechselst — in Einstellungen → Profil änderbar.</string>
     <string name="card_sound">TON</string>
     <string name="h_sound">Mithör- und Reaktionsgeschwindigkeit — für beide Modi.</string>
-    <string name="tile_sound">Latenz, Reaktion</string>
+    <string name="tile_sound">Latenz, Wiederholung, Schütteln</string>
     <string name="sound_note">Die Latenz betrifft den Ton in den Kopfhörern (Umgebung verstärken, UMGEBUNG). Die Reaktionsgeschwindigkeit selbst stellst du unten ein.</string>
     <string name="tile_view">Leisten, Player, Lautstärke</string>
     <string name="tile_profile">Wechseln, speichern, benennen</string>
@@ -521,4 +521,15 @@
     <string name="stats_types">Erkannt — Sprache: %1$d, Weinen: %2$d, Klingel: %3$d, Klopfen: %4$d</string>
     <string name="ev_type">Erkannt: %1$s</string>
     <string name="btn_back_main">HAUPTBILDSCHIRM</string>
+    <string name="act_replay">Was habe ich verpasst?</string>
+    <string name="btn_replay">WAS HABE ICH VERPASST? · %1$s</string>
+    <string name="toast_replay">Spiele die letzten Sekunden ab…</string>
+    <string name="status_shake">Du hörst die Umgebung (schütteln zum Zurückkehren)</string>
+    <string name="status_shake_mute">Verstärkung stumm (schütteln zum Zurückkehren)</string>
+    <string name="s_replay">„Was habe ich verpasst?“ – Wiederholung</string>
+    <string name="h_replay">Erkennt die App etwas, behält sie ca. 6 s vor und 5 s nach dem Geräusch. Mit „Was habe ich verpasst?“ (auf dem Bildschirm und in der Benachrichtigung) hörst du, was jemand gesagt hat, bevor die Musik leiser wurde. Die Aufnahme bleibt nur im Speicher des Handys — nie gespeichert oder gesendet — und verschwindet, wenn das Zuhören endet.</string>
+    <string name="s_shake">Schütteln, um die Umgebung zu hören</string>
+    <string name="h_shake">Schüttle das Handy (z. B. in der Tasche): MEDIEN — die Musik pausiert und du hörst die Umgebung in den Kopfhörern; UMGEBUNG — die Verstärkung wird stumm. Erneutes Schütteln stellt alles wieder her. Eine kurze Vibration bestätigt. Der Bewegungssensor erhöht den Akkuverbrauch leicht.</string>
+    <string name="ev_shake_on">Schütteln — Umgebung hören</string>
+    <string name="ev_shake_off">Schütteln — zurück</string>
 </resources>
