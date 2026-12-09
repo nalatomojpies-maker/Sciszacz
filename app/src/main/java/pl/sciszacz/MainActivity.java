@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
             boolean first = i == 0;
             boolean loaded = Replay.curTime == time;
             boolean rec = Replay.recording(time);
-            int h = dp(first ? 52 : 46);
+            int h = dp(first ? 35 : 31);             // o 1/3 niżej niż wcześniej
             LinearLayout row = hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(first ? new Plate(density, Theme.SEL_BG, Theme.blend(Theme.SEL_BG, Theme.BG, 0.4f),
@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
             Drawable d = getDrawable(loaded && !Replay.paused ? R.drawable.ic_pause : R.drawable.ic_play);
             if (d != null) { d = d.mutate(); d.setTint(Theme.ACCENT_HOT); }
             pp.setImageDrawable(d);
-            pp.setPadding(dp(8), dp(8), dp(8), dp(8));
+            pp.setPadding(dp(7), dp(7), dp(7), dp(7));
             pp.setContentDescription(t(R.string.act_replay));
             pp.setOnClickListener(v -> Replay.toggle(this, time));
             if (rec) { pp.setAlpha(0.35f); pp.setEnabled(false); }   // jeszcze się nagrywa
@@ -110,12 +110,13 @@ public class MainActivity extends Activity {
             String txt = rec ? "●  " + t(R.string.replay_recording)
                     : (first ? t(R.string.btn_replay_short) + "  ·  " : "")
                     + df.format(new java.util.Date(time)) + "  ·  " + Replay.lengthSec(time) + " s";
-            TextView tx = label(txt, first ? 11 : 10, first ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            TextView tx = label(txt, first ? 8 : 7, first ? Theme.SEL_TEXT : Theme.TEXT_DIM);
             tx.setTypeface(condensed);
             tx.setLetterSpacing(0.08f);
             tx.setSingleLine(true);
             tx.setEllipsize(android.text.TextUtils.TruncateAt.END);
             tx.setPadding(dp(16), 0, 0, 0);
+            tx.setIncludeFontPadding(false);
             mid.addView(tx);
             if (!rec) {
                 SeekBar sb = new SeekBar(this);
@@ -133,7 +134,11 @@ public class MainActivity extends Activity {
                     }
                 });
                 replayBars.put(time, sb);
-                mid.addView(sb, new LinearLayout.LayoutParams(-1, dp(22)));
+                sb.setPadding(dp(16), 0, dp(16), 0);
+                GradientDrawable st = (GradientDrawable) thumb();
+                st.setSize(dp(8), dp(12));                // mniejszy suwak w niższym wierszu
+                sb.setThumb(st);
+                mid.addView(sb, new LinearLayout.LayoutParams(-1, dp(16)));
             }
             row.addView(mid, new LinearLayout.LayoutParams(0, -2, 1));
 
@@ -141,7 +146,7 @@ public class MainActivity extends Activity {
             Drawable dd = getDrawable(R.drawable.ic_trash);
             if (dd != null) { dd = dd.mutate(); dd.setTint(Theme.TEXT_DIM); }
             del.setImageDrawable(dd);
-            del.setPadding(dp(9), dp(9), dp(9), dp(9));
+            del.setPadding(dp(7), dp(7), dp(7), dp(7));
             del.setContentDescription(t(R.string.cd_replay_delete));
             del.setOnClickListener(v -> Replay.delete(time));
             row.addView(del, new LinearLayout.LayoutParams(h, h));
