@@ -378,4 +378,9 @@ S = {
 "player_label": "REPRODUCTOR",
 "widget_amb_label": "Breakdown · entorno",
 "widget_amb_desc": "Activa / apaga la escucha del entorno con un toque",
+"card_app_mode": "MODO",
+"s_show_mode_bar": "Barra de modo en la pantalla principal",
+"h_show_mode_bar": "Las fichas MULTIMEDIA / ENTORNO arriba en la pantalla principal. Ocúltala si usas un solo modo — cámbialo aquí.",
+"s_show_profile_bar": "Barra de perfiles en la pantalla principal",
+"h_show_profile_bar": "Los botones TRABAJO / CASA / CALMA en la pantalla principal. Ocúltala si no cambias de perfil — cámbialos en Ajustes → Perfil.",
 }

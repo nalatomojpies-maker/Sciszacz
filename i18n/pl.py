@@ -394,4 +394,9 @@ S = {
 "player_label": "ODTWARZACZ",
 "widget_amb_label": "Breakdown · otoczenie",
 "widget_amb_desc": "Włącz / wyłącz nasłuch otoczenia jednym stuknięciem",
+"card_app_mode": "TRYB",
+"s_show_mode_bar": "Pasek wyboru trybu na ekranie głównym",
+"h_show_mode_bar": "Kafelki MULTIMEDIA / OTOCZENIE na górze ekranu głównego. Ukryj, jeśli używasz jednego trybu — zmienisz go tutaj.",
+"s_show_profile_bar": "Pasek profili na ekranie głównym",
+"h_show_profile_bar": "Przyciski PRACA / DOM / SPOKÓJ na ekranie głównym. Ukryj, jeśli nie przełączasz profili — zmienisz je w Ustawieniach → Profil.",
 }

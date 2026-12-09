@@ -378,4 +378,9 @@ S = {
 "player_label": "LECTEUR",
 "widget_amb_label": "Breakdown · environnement",
 "widget_amb_desc": "Activer / arrêter l'écoute de l'environnement d'un geste",
+"card_app_mode": "MODE",
+"s_show_mode_bar": "Barre des modes sur l'écran principal",
+"h_show_mode_bar": "Les tuiles MÉDIAS / ENVIRONNEMENT en haut de l'écran principal. Masquez-la si vous utilisez un seul mode — changez-le ici.",
+"s_show_profile_bar": "Barre des profils sur l'écran principal",
+"h_show_profile_bar": "Les boutons TRAVAIL / MAISON / CALME sur l'écran principal. Masquez-la si vous ne changez pas de profil — dans Réglages → Profil.",
 }

@@ -378,4 +378,9 @@ S = {
 "player_label": "PLAYER",
 "widget_amb_label": "Breakdown · Umgebung",
 "widget_amb_desc": "Umgebungs-Mithören mit einem Tipp ein / aus",
+"card_app_mode": "MODUS",
+"s_show_mode_bar": "Modusleiste auf dem Hauptbildschirm",
+"h_show_mode_bar": "Die Kacheln MEDIEN / UMGEBUNG oben auf dem Hauptbildschirm. Ausblenden, wenn du nur einen Modus nutzt — hier umschalten.",
+"s_show_profile_bar": "Profilleiste auf dem Hauptbildschirm",
+"h_show_profile_bar": "Die Tasten ARBEIT / ZUHAUSE / RUHE auf dem Hauptbildschirm. Ausblenden, wenn du keine Profile wechselst — in Einstellungen → Profil änderbar.",
 }

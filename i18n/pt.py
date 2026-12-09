@@ -378,4 +378,9 @@ S = {
 "player_label": "PLAYER",
 "widget_amb_label": "Breakdown · ambiente",
 "widget_amb_desc": "Liga / desliga a escuta do ambiente com um toque",
+"card_app_mode": "MODO",
+"s_show_mode_bar": "Barra de modo na tela principal",
+"h_show_mode_bar": "Os blocos MÍDIA / AMBIENTE no topo da tela principal. Oculte se usa um só modo — mude aqui.",
+"s_show_profile_bar": "Barra de perfis na tela principal",
+"h_show_profile_bar": "Os botões TRABALHO / CASA / CALMA na tela principal. Oculte se não troca de perfil — mude em Ajustes → Perfil.",
 }

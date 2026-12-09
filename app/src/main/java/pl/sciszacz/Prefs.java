@@ -89,6 +89,8 @@ final class Prefs {
     static final String UI_PRO = "ui_pro";
     static final String UI_LEVEL_CHOSEN = "ui_level_chosen";  // wybór ŁATWY/PRO przy pierwszym uruchomieniu               // false = ŁATWY, true = PRO
     static final String SHOW_PLAYER = "show_player";
+    static final String SHOW_MODE_BAR = "show_mode_bar";       // pasek MULTIMEDIA / OTOCZENIE na ekranie głównym
+    static final String SHOW_PROFILE_BAR = "show_profile_bar"; // pasek profili na ekranie głównym
     static final String SHOW_VOLUME = "show_volume";
     // wzmacnianie otoczenia
 

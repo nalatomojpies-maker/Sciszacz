@@ -470,4 +470,9 @@
     <string name="player_label">LECTEUR</string>
     <string name="widget_amb_label">Breakdown · environnement</string>
     <string name="widget_amb_desc">Activer / arrêter l\'écoute de l\'environnement d\'un geste</string>
+    <string name="card_app_mode">MODE</string>
+    <string name="s_show_mode_bar">Barre des modes sur l\'écran principal</string>
+    <string name="h_show_mode_bar">Les tuiles MÉDIAS / ENVIRONNEMENT en haut de l\'écran principal. Masquez-la si vous utilisez un seul mode — changez-le ici.</string>
+    <string name="s_show_profile_bar">Barre des profils sur l\'écran principal</string>
+    <string name="h_show_profile_bar">Les boutons TRAVAIL / MAISON / CALME sur l\'écran principal. Masquez-la si vous ne changez pas de profil — dans Réglages → Profil.</string>
 </resources>

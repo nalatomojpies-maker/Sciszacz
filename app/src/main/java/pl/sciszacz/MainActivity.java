@@ -300,10 +300,13 @@ public class MainActivity extends Activity {
         boolean ambient = prefs.getInt(Prefs.APP_MODE, 0) == 1;
         detectDeps.clear();
         sensFix = null;
-        coachAppMode = buildAppModeRow(ambient);
-        page.addView(coachAppMode, lp(-1, -2, 0, 12, 0, 0));
+        coachAppMode = null;
+        if (prefs.getBoolean(Prefs.SHOW_MODE_BAR, true)) {
+            coachAppMode = buildAppModeRow(ambient);
+            page.addView(coachAppMode, lp(-1, -2, 0, 12, 0, 0));
+        }
         coachProfiles = null;
-        if (!ambient) {                       // w OTOCZENIU profile i czułość są ukryte
+        if (!ambient && prefs.getBoolean(Prefs.SHOW_PROFILE_BAR, true)) {                       // w OTOCZENIU profile i czułość są ukryte
             coachProfiles = buildProfileRow();
             page.addView(coachProfiles, lp(-1, -2, 0, 10, 0, 0));
         }
@@ -1288,6 +1291,34 @@ public class MainActivity extends Activity {
         LinearLayout proPage = page;          // karty PRO są też w ŁATWYM — pod „Zaawansowane”
         proCards.clear();
 
+        // ---- tryb pracy (pierwsza opcja)
+        LinearLayout modeC = card(page, t(R.string.card_app_mode), t(R.string.h_app_mode));
+        LinearLayout mseg = hbox();
+        mseg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        mseg.setPadding(dp(3), dp(3), dp(3), dp(3));
+        int[] mn = {R.string.app_mode_media, R.string.app_mode_ambient};
+        int curMode = prefs.getInt(Prefs.APP_MODE, 0);
+        for (int i = 0; i < 2; i++) {
+            final int m = i;
+            boolean sel = i == curMode;
+            TextView b = label(t(mn[i]), 12, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            b.setTypeface(condensed);
+            b.setLetterSpacing(0.16f);
+            b.setGravity(Gravity.CENTER);
+            b.setSingleLine(true);
+            fitText(b, 8, 12);
+            if (sel) b.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            b.setOnClickListener(v -> {
+                if (prefs.getInt(Prefs.APP_MODE, 0) == m) return;
+                prefs.edit().putInt(Prefs.APP_MODE, m).apply();
+                rebuildProfileViews();
+                BreakdownWidget.update(this);
+            });
+            mseg.addView(b, new LinearLayout.LayoutParams(0, dp(34), 1));
+        }
+        modeC.addView(mseg, lp(-1, -2, 0, 10, 0, 0));
+        addViewSwitch(modeC, R.string.s_show_mode_bar, R.string.h_show_mode_bar, Prefs.SHOW_MODE_BAR);
+
         // ---- poziom ustawień
         LinearLayout lvl = card(page, t(R.string.card_ui_level), t(R.string.h_ui_level));
         LinearLayout lseg = hbox();
@@ -1324,6 +1355,8 @@ public class MainActivity extends Activity {
 
         // ---- widok ekranu głównego
         LinearLayout view = card(page, t(R.string.card_view), null);
+        addViewSwitch(view, R.string.s_show_mode_bar, R.string.h_show_mode_bar, Prefs.SHOW_MODE_BAR);
+        addViewSwitch(view, R.string.s_show_profile_bar, R.string.h_show_profile_bar, Prefs.SHOW_PROFILE_BAR);
         addViewSwitch(view, R.string.s_show_player, R.string.h_show_player, Prefs.SHOW_PLAYER);
         addViewSwitch(view, R.string.s_show_volume, R.string.h_show_volume, Prefs.SHOW_VOLUME);
         addCommonSwitch(view, R.string.s_monitor_text, R.string.h_monitor_text, Prefs.MONITOR_TEXT, true);
@@ -1539,7 +1572,7 @@ public class MainActivity extends Activity {
     private void arrangeSettingsGrid(LinearLayout page) {
         List<LinearLayout> cards = new ArrayList<>();
         List<String> titles = new ArrayList<>();
-        for (int i = 1; i < page.getChildCount(); i++) {        // 0 = poziom ustawień
+        for (int i = 2; i < page.getChildCount(); i++) {        // 0 = tryb, 1 = poziom ustawień
             View v = page.getChildAt(i);
             if (!(v instanceof LinearLayout)) continue;
             LinearLayout c = (LinearLayout) v;

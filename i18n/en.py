@@ -378,4 +378,9 @@ S = {
 "player_label": "PLAYER",
 "widget_amb_label": "Breakdown · surroundings",
 "widget_amb_desc": "Turn ambient listening on / off with one tap",
+"card_app_mode": "MODE",
+"s_show_mode_bar": "Mode bar on the main screen",
+"h_show_mode_bar": "The MEDIA / SURROUNDINGS tiles at the top of the main screen. Hide it if you use one mode — you can change it here.",
+"s_show_profile_bar": "Profile bar on the main screen",
+"h_show_profile_bar": "The WORK / HOME / CALM buttons on the main screen. Hide it if you don't switch profiles — change them in Settings → Profile.",
 }
