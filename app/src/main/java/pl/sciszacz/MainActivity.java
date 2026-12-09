@@ -1883,6 +1883,7 @@ public class MainActivity extends Activity {
         if (historyView != null) { closeHistory(); return; }
         if (tutorial != null) { closeTutorial(); return; }
         if (openSettingsCard >= 0 && settingsBack != null && prefs.getInt(TAB, 0) == 1) { settingsBack.run(); return; }
+        if (prefs.getInt(TAB, 0) != 0) { selectTab(0); return; }   // z Ustawień / Info — najpierw ekran główny
         super.onBackPressed();
     }
 
