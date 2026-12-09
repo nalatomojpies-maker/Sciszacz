@@ -435,7 +435,7 @@ S = {
 "status_shake": "Vous entendez l'environnement (secouez pour revenir)",
 "status_shake_mute": "Amplification coupée (secouez pour revenir)",
 "s_replay": "« Qu'ai-je manqué ? » — réécoute",
-"h_replay": "Quand l'appli détecte quelque chose, elle garde quelques secondes avant et après le son. Avec « Qu'ai-je manqué ? » (à l'écran et dans la notification), vous entendez ce qu'on a dit — la musique se met en pause pendant ce temps puis reprend. Les enregistrements restent uniquement dans la mémoire du téléphone — jamais enregistrés ni envoyés — et disparaissent à l'arrêt de l'écoute.",
+"h_replay": "Quand l'appli détecte quelque chose, elle garde quelques secondes avant et après le son. Avec « Qu'ai-je manqué ? » (à l'écran et dans la notification), vous entendez ce qu'on a dit — la musique se met en pause pendant ce temps puis reprend. Les enregistrements restent uniquement dans la mémoire du téléphone — jamais enregistrés ni envoyés — et disparaissent à l'arrêt de l'écoute. N'enregistre qu'avec des écouteurs branchés. Désactivé par défaut.",
 "s_shake": "Secouer pour entendre l'environnement",
 "h_shake": "Secouez le téléphone (ex. dans la poche) : MÉDIAS — la musique se met en pause et vous entendez l'environnement dans les écouteurs ; ENVIRONNEMENT — l'amplification se coupe. Secouez à nouveau pour tout rétablir. Une courte vibration confirme. Le capteur de mouvement augmente légèrement la consommation.",
 "ev_shake_on": "Secousse — écoute de l'environnement",

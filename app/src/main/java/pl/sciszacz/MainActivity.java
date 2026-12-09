@@ -1643,7 +1643,7 @@ public class MainActivity extends Activity {
 
         LinearLayout rpc = meta(card(page, t(R.string.card_replay), t(R.string.h_replay)), R.drawable.ic_restore, R.string.tile_replay);
         Switch rp = makeSwitch(rpc, R.string.s_replay, R.string.h_replay);
-        rp.setChecked(prefs.getBoolean(Prefs.REPLAY, true));
+        rp.setChecked(prefs.getBoolean(Prefs.REPLAY, false));
         LinearLayout rpBox = vbox();
         rpc.addView(rpBox);
         // sekundy „przed” i „po” nie mogą przekroczyć „Powrotu po ciszy”
@@ -3610,7 +3610,7 @@ public class MainActivity extends Activity {
             if (!lt.contentEquals(ambLatency.getText())) ambLatency.setText(lt);
         }
         if (replayBox != null) {
-            boolean show = ListenService.running && prefs.getBoolean(Prefs.REPLAY, true) && Replay.has();
+            boolean show = ListenService.running && prefs.getBoolean(Prefs.REPLAY, false) && Replay.has();
             replayBox.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show && replayShown != Replay.version) {
                 replayShown = Replay.version;

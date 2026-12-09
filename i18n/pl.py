@@ -451,7 +451,7 @@ S = {
 "status_shake": "Słuchasz otoczenia (potrząśnij, by wrócić)",
 "status_shake_mute": "Wzmacnianie wyciszone (potrząśnij, by wrócić)",
 "s_replay": "„Co przegapiłem?” — powtórka",
-"h_replay": "Gdy aplikacja coś wykryje, zapamiętuje kilka sekund przed i po tym dźwięku. Przyciskiem „Co przegapiłem?” (na ekranie i w powiadomieniu) odsłuchasz, co ktoś powiedział — muzyka na ten czas się zatrzymuje i potem wraca. Nagrania są tylko w pamięci telefonu — nigdy nie są zapisywane ani wysyłane i znikają po wyłączeniu nasłuchu.",
+"h_replay": "Gdy aplikacja coś wykryje, zapamiętuje kilka sekund przed i po tym dźwięku. Przyciskiem „Co przegapiłem?” (na ekranie i w powiadomieniu) odsłuchasz, co ktoś powiedział — muzyka na ten czas się zatrzymuje i potem wraca. Nagrania są tylko w pamięci telefonu — nigdy nie są zapisywane ani wysyłane i znikają po wyłączeniu nasłuchu. Nagrywa tylko przy podłączonych słuchawkach. Domyślnie wyłączone.",
 "s_shake": "Potrząśnij, by słuchać otoczenia",
 "h_shake": "Potrząśnij telefonem (np. w kieszeni): MULTIMEDIA — muzyka się zatrzymuje i słyszysz otoczenie w słuchawkach; OTOCZENIE — wzmacnianie się wycisza. Kolejne potrząśnięcie przywraca wszystko. Krótka wibracja potwierdza. Czujnik ruchu nieznacznie zwiększa zużycie baterii.",
 "ev_shake_on": "Potrząśnięcie — słuchasz otoczenia",

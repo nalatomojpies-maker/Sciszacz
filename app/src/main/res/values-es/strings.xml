@@ -527,7 +527,7 @@
     <string name="status_shake">Oyes el entorno (agita para volver)</string>
     <string name="status_shake_mute">Amplificación silenciada (agita para volver)</string>
     <string name="s_replay">«¿Qué me perdí?» — repetición</string>
-    <string name="h_replay">Cuando la app detecta algo, guarda unos segundos antes y después del sonido. Con «¿Qué me perdí?» (en pantalla y en la notificación) oyes lo que alguien dijo — la música se pausa mientras tanto y luego sigue. Las grabaciones solo están en la memoria del teléfono — nunca se guardan ni se envían — y desaparecen al detener la escucha.</string>
+    <string name="h_replay">Cuando la app detecta algo, guarda unos segundos antes y después del sonido. Con «¿Qué me perdí?» (en pantalla y en la notificación) oyes lo que alguien dijo — la música se pausa mientras tanto y luego sigue. Las grabaciones solo están en la memoria del teléfono — nunca se guardan ni se envían — y desaparecen al detener la escucha. Solo graba con auriculares conectados. Desactivado por defecto.</string>
     <string name="s_shake">Agita para oír el entorno</string>
     <string name="h_shake">Agita el teléfono (p. ej. en el bolsillo): MULTIMEDIA — la música se pausa y oyes el entorno en los auriculares; ENTORNO — la amplificación se silencia. Agita otra vez para restaurar. Una vibración corta lo confirma. El sensor de movimiento aumenta un poco el consumo.</string>
     <string name="ev_shake_on">Agitado — oyes el entorno</string>

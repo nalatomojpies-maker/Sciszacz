@@ -117,6 +117,13 @@ final class Replay {
         while (clips.size() > Math.max(1, maxClips)) { clips.remove(0); version++; }
     }
 
+    /** Słuchawki odłączone: zapomnij bufor (nie nagrywamy bez słuchawek). */
+    static synchronized void resetRing() {
+        ringPos = 0;
+        ringFull = false;
+        java.util.Arrays.fill(ring, (short) 0);
+    }
+
     static synchronized void clear() {
         stop();
         clips.clear();

@@ -168,7 +168,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private boolean testActive;
     private long duckStartMs, lastRejectLog;        // górna granica tła (p90) dla ekranu                 // dla ekranu (oznaczenie w monitorze)
     private volatile boolean impulseFilter;
-    private volatile boolean soundTypes, hearProtect, replayOn = true, shakeOn;
+    private volatile boolean soundTypes, hearProtect, replayOn, shakeOn, replayHp;
     /** Potrząśnięcie: MULTIMEDIA — pauza i słyszysz otoczenie; OTOCZENIE — wycisz wzmacnianie. */
     static volatile boolean shakeHold;
     private boolean shakeWasPlaying;
@@ -309,7 +309,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         typeOn[T_TONE] = Prefs.getBool(p, Prefs.TYPE_TONE);
         typeOn[T_KNOCK] = Prefs.getBool(p, Prefs.TYPE_KNOCK);
         hearProtect = p.getBoolean(Prefs.HEAR_PROTECT, true);
-        replayOn = p.getBoolean(Prefs.REPLAY, true);
+        replayOn = p.getBoolean(Prefs.REPLAY, false);
         Replay.preSec = Prefs.getInt(p, Prefs.REPLAY_PRE);
         Replay.postSec = Prefs.getInt(p, Prefs.REPLAY_POST);
         Replay.maxClips = Prefs.getInt(p, Prefs.REPLAY_COUNT);
@@ -562,7 +562,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                 }
             }
             int n = got;
-            if (replayOn && n > 0) Replay.write(buf, n);
+            // powtórki tylko przy podłączonych słuchawkach
+            if (replayOn && n > 0 && headphonesOn) Replay.write(buf, n);
+            else if (replayOn && !headphonesOn && replayHp) Replay.resetRing();
+            replayHp = headphonesOn;
             if (n <= 0) {
                 SystemClock.sleep(20);
                 continue;
@@ -1282,7 +1285,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private void duck() {
         if (ducked || listenPaused || sleepFading) return;
         if (Replay.playing || shakeHold) return;       // powtórka / ręczne słuchanie otoczenia
-        if (replayOn) Replay.mark();
+        if (replayOn && headphonesOn) Replay.mark();
         if (soundTypes && soundType > 0) EventLog.add(this, 'C', String.valueOf(soundType));
         if (testMode) {
             ducked = true;

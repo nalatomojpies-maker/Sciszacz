@@ -435,7 +435,7 @@ S = {
 "status_shake": "Hearing surroundings (shake to go back)",
 "status_shake_mute": "Amplification muted (shake to go back)",
 "s_replay": "“What did I miss?” replay",
-"h_replay": "When the app detects something, it keeps a few seconds before and after the sound. With “What did I miss?” (on screen and in the notification) you hear what someone said — the music pauses meanwhile and then resumes. Recordings stay only in the phone's memory — never saved or sent — and disappear when listening stops.",
+"h_replay": "When the app detects something, it keeps a few seconds before and after the sound. With “What did I miss?” (on screen and in the notification) you hear what someone said — the music pauses meanwhile and then resumes. Recordings stay only in the phone's memory — never saved or sent — and disappear when listening stops. Records only with headphones connected. Off by default.",
 "s_shake": "Shake to hear surroundings",
 "h_shake": "Shake the phone (e.g. in your pocket): MEDIA — music pauses and you hear your surroundings in the headphones; SURROUNDINGS — amplification mutes. Shake again to restore. A short vibration confirms. The motion sensor slightly increases battery use.",
 "ev_shake_on": "Shake — hearing surroundings",
