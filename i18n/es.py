@@ -449,4 +449,5 @@ S = {
 "s_replay_count": "Cuántas grabaciones recientes guardar",
 "h_replay_count": "La pantalla principal muestra una lista de grabaciones recientes (la más nueva arriba). Las antiguas desaparecen al superar el límite. La papelera borra las ya escuchadas.",
 "cd_replay_delete": "Borrar grabación escuchada",
+"btn_replay_short": "¿QUÉ ME PERDÍ?",
 }

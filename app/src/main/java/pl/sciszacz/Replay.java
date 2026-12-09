@@ -85,6 +85,7 @@ final class Replay {
     }
 
     static synchronized void delete(long time) {
+        if (curTime == time) stop();
         for (int i = 0; i < clips.size(); i++) {
             if (clips.get(i).time == time) { clips.remove(i); version++; return; }
         }
@@ -95,6 +96,7 @@ final class Replay {
     }
 
     static synchronized void clear() {
+        stop();
         clips.clear();
         ringPos = 0;
         ringFull = false;
@@ -108,60 +110,119 @@ final class Replay {
             if (clips.isEmpty()) return;
             t = clips.get(clips.size() - 1).time;
         }
-        play(ctx, t);
+        toggle(ctx, t);
     }
 
-    /** Odtwórz nagranie w słuchawkach; odtwarzacz muzyki na ten czas jest zatrzymany. */
-    static void play(Context ctx, long time) {
-        final short[] data;
-        final int len;
-        synchronized (Replay.class) {
-            if (playing) return;
-            Clip c = null;
-            for (Clip x : clips) if (x.time == time) c = x;
-            if (c == null) return;
-            data = c.data;
-            len = c.len;
-            playing = true;
-        }
-        final AudioManager am = (AudioManager) ctx.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
-        new Thread(() -> {
-            AudioTrack t = null;
-            boolean paused = false;
+    // ---- odtwarzanie z pauzą i przewijaniem
+    private static AudioTrack cur;
+    static volatile long curTime = -1;          // które nagranie jest załadowane
+    static volatile boolean paused;
+    private static int curLen;
+    private static boolean musicPaused;
+    private static AudioManager amRef;
+
+    /** Graj / pauza / wznów dla danego nagrania. */
+    static synchronized void toggle(Context ctx, long time) {
+        if (cur != null && curTime == time) {
             try {
-                if (am != null && am.isMusicActive()) {          // muzyka cicho na czas powtórki
-                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
-                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
-                    paused = true;
-                    Thread.sleep(250);
+                if (paused) { cur.play(); paused = false; }
+                else { cur.pause(); paused = true; }
+            } catch (Exception ignored) { }
+            version++;
+            return;
+        }
+        stop();
+        Clip c = null;
+        for (Clip x : clips) if (x.time == time) c = x;
+        if (c == null) return;
+        amRef = (AudioManager) ctx.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
+        if (amRef != null && amRef.isMusicActive()) {           // muzyka zatrzymana na czas powtórki
+            media(KeyEvent.KEYCODE_MEDIA_PAUSE);
+            musicPaused = true;
+        }
+        int len = c.len;
+        int peak = 1;
+        for (int i = 0; i < len; i++) peak = Math.max(peak, Math.abs(c.data[i]));
+        float g = Math.min(12f, 23000f / peak);                 // czytelniej: normalizacja do ok. −3 dBFS
+        short[] out = new short[Math.max(2, len)];
+        for (int i = 0; i < len; i++) out[i] = (short) Math.max(-32767, Math.min(32767, c.data[i] * g));
+        try {
+            cur = new AudioTrack.Builder()
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .setBufferSizeInBytes(out.length * 2)
+                    .build();
+            cur.write(out, 0, out.length);
+            cur.play();
+        } catch (Exception e) {
+            stop();
+            return;
+        }
+        curTime = time;
+        curLen = out.length;
+        paused = false;
+        playing = true;
+        version++;
+        // pilnuje końca nagrania (bez obciążania: co 150 ms, tylko gdy coś gra)
+        final AudioTrack mine = cur;
+        new Thread(() -> {
+            while (true) {
+                try { Thread.sleep(150); } catch (InterruptedException e) { return; }
+                synchronized (Replay.class) {
+                    if (cur != mine) return;
+                    if (!paused && progress() >= 0.999f) { stop(); return; }
                 }
-                // głośniej i czytelniej: normalizacja do ok. −3 dBFS
-                int peak = 1;
-                for (int i = 0; i < len; i++) peak = Math.max(peak, Math.abs(data[i]));
-                float g = Math.min(12f, 23000f / peak);
-                short[] out = new short[len];
-                for (int i = 0; i < len; i++) out[i] = (short) Math.max(-32767, Math.min(32767, data[i] * g));
-                t = new AudioTrack.Builder()
-                        .setAudioAttributes(new AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                        .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                        .setTransferMode(AudioTrack.MODE_STATIC)
-                        .setBufferSizeInBytes(Math.max(2, len * 2))
-                        .build();
-                t.write(out, 0, len);
-                t.play();
-                Thread.sleep(len * 1000L / RATE + 300);
-            } catch (Exception ignored) {
-            } finally {
-                if (t != null) try { t.release(); } catch (Exception ignored) { }
-                if (paused && am != null) {
-                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY));
-                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY));
-                }
-                playing = false;
             }
-        }, "replay").start();
+        }, "replay-watch").start();
+    }
+
+    /** 0..1 — postęp załadowanego nagrania. */
+    static synchronized float progress() {
+        if (cur == null || curLen <= 0) return 0f;
+        try {
+            return Math.min(1f, (cur.getPlaybackHeadPosition() & 0xFFFFFFFFL) / (float) curLen);
+        } catch (Exception e) { return 0f; }
+    }
+
+    static synchronized int lengthSec(long time) {
+        for (Clip x : clips) if (x.time == time) return Math.round((x.len + x.postLeft) / (float) RATE);
+        return 0;
+    }
+
+    /** Przewiń do miejsca (0..1). */
+    static synchronized void seek(float f) {
+        if (cur == null) return;
+        try {
+            boolean wasPlaying = !paused;
+            cur.pause();
+            cur.setPlaybackHeadPosition(Math.max(0, Math.min(curLen - 1, Math.round(f * curLen))));
+            if (wasPlaying) cur.play();
+        } catch (Exception ignored) { }
+    }
+
+    static synchronized void stop() {
+        if (cur != null) {
+            try { cur.stop(); } catch (Exception ignored) { }
+            try { cur.release(); } catch (Exception ignored) { }
+        }
+        cur = null;
+        if (curTime != -1) version++;
+        curTime = -1;
+        paused = false;
+        playing = false;
+        if (musicPaused) {
+            musicPaused = false;
+            media(KeyEvent.KEYCODE_MEDIA_PLAY);
+        }
+    }
+
+    private static void media(int code) {
+        if (amRef == null) return;
+        amRef.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+        amRef.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
     }
 }

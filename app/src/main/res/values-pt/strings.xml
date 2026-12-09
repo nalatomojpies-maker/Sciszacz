@@ -541,4 +541,5 @@
     <string name="s_replay_count">Quantas gravações recentes manter</string>
     <string name="h_replay_count">A tela principal mostra uma lista das gravações recentes (a mais nova no topo). As antigas somem ao passar do limite. A lixeira apaga as já ouvidas.</string>
     <string name="cd_replay_delete">Apagar gravação ouvida</string>
+    <string name="btn_replay_short">O QUE PERDI?</string>
 </resources>

@@ -465,4 +465,5 @@ S = {
 "s_replay_count": "Ile ostatnich nagrań trzymać",
 "h_replay_count": "Na ekranie głównym pojawia się lista ostatnich nagrań (najnowsze na górze). Starsze znikają, gdy pojawi się nowe ponad limit. Koszem usuniesz już przesłuchane.",
 "cd_replay_delete": "Usuń przesłuchane nagranie",
+"btn_replay_short": "CO PRZEGAPIŁEM?",
 }

@@ -541,4 +541,5 @@
     <string name="s_replay_count">Wie viele letzte Aufnahmen behalten</string>
     <string name="h_replay_count">Der Hauptbildschirm zeigt eine Liste der letzten Aufnahmen (neueste oben). Ältere fallen weg, wenn eine neue das Limit überschreitet. Mit dem Papierkorb löschst du gehörte.</string>
     <string name="cd_replay_delete">Gehörte Aufnahme löschen</string>
+    <string name="btn_replay_short">VERPASST?</string>
 </resources>

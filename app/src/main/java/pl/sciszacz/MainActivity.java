@@ -75,33 +75,72 @@ public class MainActivity extends Activity {
     private LinearLayout replayBox;
     private int replayShown = -1;
 
+    private final java.util.Map<Long, SeekBar> replayBars = new java.util.HashMap<>();
+
+    /** Wiersze powtórek: [graj/pauza] [opis albo pasek postępu] [kosz]. Najnowsze na górze. */
     private void fillReplays() {
         replayBox.removeAllViews();
+        replayBars.clear();
         long[][] list = Replay.list();
-        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("HH:mm", Locale.getDefault());
         for (int i = 0; i < list.length; i++) {
             final long time = list[i][0];
+            boolean first = i == 0;
+            boolean loaded = Replay.curTime == time;
+            int h = dp(first ? 44 : 36);
             LinearLayout row = hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
-            String txt = i == 0 ? t(R.string.btn_replay, df.format(new java.util.Date(time)))
-                    : df.format(new java.util.Date(time)) + "  ·  " + list[i][1] + " s";
-            TextView play = button(txt, R.drawable.ic_play, i == 0);
-            play.setTextSize(TypedValue.COMPLEX_UNIT_SP, i == 0 ? 12 : 11);
-            play.setMinHeight(0);
-            play.setMinimumHeight(0);
-            play.setPadding(play.getPaddingLeft(), dp(i == 0 ? 9 : 6), play.getPaddingRight(), dp(i == 0 ? 9 : 6));
-            play.setOnClickListener(v -> {
-                if (Replay.playing) return;
-                Replay.play(this, time);
-                toast(t(R.string.toast_replay));
-            });
-            row.addView(play, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView del = iconBtn(R.drawable.ic_trash, t(R.string.cd_replay_delete));
-            del.setOnClickListener(v -> { Replay.delete(time); replayShown = -1; });
-            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(40), dp(i == 0 ? 40 : 32));
-            dl.setMarginStart(dp(6));
-            row.addView(del, dl);
-            replayBox.addView(row, lp(-1, -2, 0, i == 0 ? 6 : 4, 0, 0));
+            row.setBackground(first ? new Plate(density, Theme.SEL_BG, Theme.blend(Theme.SEL_BG, Theme.BG, 0.4f),
+                    Theme.ACCENT, 0, 8) : plate(false, 8));
+            row.setPadding(dp(4), 0, dp(4), 0);
+
+            ImageView pp = new ImageView(this);
+            Drawable d = getDrawable(loaded && !Replay.paused ? R.drawable.ic_pause : R.drawable.ic_play);
+            if (d != null) { d = d.mutate(); d.setTint(Theme.ACCENT_HOT); }
+            pp.setImageDrawable(d);
+            pp.setPadding(dp(8), dp(8), dp(8), dp(8));
+            pp.setContentDescription(t(R.string.act_replay));
+            pp.setOnClickListener(v -> Replay.toggle(this, time));
+            row.addView(pp, new LinearLayout.LayoutParams(h, h));
+
+            if (loaded) {                     // pasek postępu — można przewijać
+                SeekBar sb = new SeekBar(this);
+                sb.setMax(1000);
+                sb.setProgress(Math.round(Replay.progress() * 1000));
+                sb.setProgressTintList(ColorStateList.valueOf(Theme.ACCENT));
+                sb.setProgressBackgroundTintList(ColorStateList.valueOf(Theme.TRACK));
+                sb.setThumb(thumb());
+                sb.setSplitTrack(false);
+                sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                    @Override public void onProgressChanged(SeekBar s2, int p, boolean user) {
+                        if (user) Replay.seek(p / 1000f);
+                    }
+                    @Override public void onStartTrackingTouch(SeekBar s2) { }
+                    @Override public void onStopTrackingTouch(SeekBar s2) { }
+                });
+                replayBars.put(time, sb);
+                row.addView(sb, new LinearLayout.LayoutParams(0, -2, 1));
+            } else {
+                String txt = (first ? t(R.string.btn_replay_short) + "  ·  " : "")
+                        + df.format(new java.util.Date(time)) + "  ·  " + Replay.lengthSec(time) + " s";
+                TextView tx = label(txt, first ? 12 : 11, first ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+                tx.setTypeface(condensed);
+                tx.setLetterSpacing(0.08f);
+                tx.setSingleLine(true);
+                tx.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                tx.setOnClickListener(v -> Replay.toggle(this, time));
+                row.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+            }
+
+            ImageView del = new ImageView(this);
+            Drawable dd = getDrawable(R.drawable.ic_trash);
+            if (dd != null) { dd = dd.mutate(); dd.setTint(Theme.TEXT_DIM); }
+            del.setImageDrawable(dd);
+            del.setPadding(dp(9), dp(9), dp(9), dp(9));
+            del.setContentDescription(t(R.string.cd_replay_delete));
+            del.setOnClickListener(v -> Replay.delete(time));
+            row.addView(del, new LinearLayout.LayoutParams(h, h));
+            replayBox.addView(row, lp(-1, h, 0, first ? 6 : 4, 0, 0));
         }
     }
     private TextView ambLatency;
@@ -3554,6 +3593,8 @@ public class MainActivity extends Activity {
                 replayShown = Replay.version;
                 fillReplays();
             }
+            SeekBar rb = replayBars.get(Replay.curTime);
+            if (rb != null && !rb.isPressed()) rb.setProgress(Math.round(Replay.progress() * 1000));
         }
         if (testSwitch != null) {
             String tc = t(R.string.s_test_mode);

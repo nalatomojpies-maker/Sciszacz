@@ -541,4 +541,5 @@
     <string name="s_replay_count">Nombre d\'enregistrements gardés</string>
     <string name="h_replay_count">L\'écran principal affiche la liste des derniers enregistrements (le plus récent en haut). Les plus anciens disparaissent au-delà de la limite. La corbeille supprime ceux déjà écoutés.</string>
     <string name="cd_replay_delete">Supprimer l\'enregistrement écouté</string>
+    <string name="btn_replay_short">QU\'AI-JE MANQUÉ ?</string>
 </resources>

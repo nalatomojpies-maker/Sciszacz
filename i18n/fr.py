@@ -449,4 +449,5 @@ S = {
 "s_replay_count": "Nombre d'enregistrements gardés",
 "h_replay_count": "L'écran principal affiche la liste des derniers enregistrements (le plus récent en haut). Les plus anciens disparaissent au-delà de la limite. La corbeille supprime ceux déjà écoutés.",
 "cd_replay_delete": "Supprimer l'enregistrement écouté",
+"btn_replay_short": "QU'AI-JE MANQUÉ ?",
 }

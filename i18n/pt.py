@@ -449,4 +449,5 @@ S = {
 "s_replay_count": "Quantas gravações recentes manter",
 "h_replay_count": "A tela principal mostra uma lista das gravações recentes (a mais nova no topo). As antigas somem ao passar do limite. A lixeira apaga as já ouvidas.",
 "cd_replay_delete": "Apagar gravação ouvida",
+"btn_replay_short": "O QUE PERDI?",
 }
