@@ -1563,7 +1563,19 @@ public class MainActivity extends Activity {
         LinearLayout snd = meta(card(page, t(R.string.card_sound), t(R.string.h_sound)), R.drawable.ic_mode_media, R.string.tile_sound);
         addLatencySelector(snd);
         snd.addView(hint(t(R.string.sound_note)), lp(-1, -2, 0, 10, 0, 0));
-        addCommonSwitch(snd, R.string.s_replay, R.string.h_replay, Prefs.REPLAY, true);
+        Switch rpSw = makeSwitch(snd, R.string.s_replay, R.string.h_replay);
+        rpSw.setChecked(prefs.getBoolean(Prefs.REPLAY, true));
+        View rpPre = addSlider(snd, R.string.s_replay_pre, R.string.h_replay_pre, Prefs.REPLAY_PRE_S,
+                1, Replay.MAX_S, 1, false, v -> v + " s");
+        View rpPost = addSlider(snd, R.string.s_replay_post, R.string.h_replay_post, Prefs.REPLAY_POST_S,
+                1, Replay.MAX_S, 1, false, v -> v + " s");
+        setActive(rpPre, rpSw.isChecked());
+        setActive(rpPost, rpSw.isChecked());
+        rpSw.setOnCheckedChangeListener((b, c) -> {
+            prefs.edit().putBoolean(Prefs.REPLAY, c).apply();
+            setActive(rpPre, c);
+            setActive(rpPost, c);
+        });
         addCommonSwitch(snd, R.string.s_shake, R.string.h_shake, Prefs.SHAKE, false);
         addSlider(snd, R.string.s_reaction, R.string.h_reaction,
                 Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");

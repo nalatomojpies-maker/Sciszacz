@@ -100,6 +100,8 @@ final class Prefs {
     static final String HEAR_LIMIT_MIN = "hear_limit_min";
     static final String REPLAY = "replay";               // „Co przegapiłem?” — pamięć ostatnich sekund
     static final String SHAKE = "shake";                 // potrząśnij, by słuchać otoczenia
+    static final String REPLAY_PRE_S = "replay_pre_s";   // powtórka: sekundy przed zdarzeniem (1..10)
+    static final String REPLAY_POST_S = "replay_post_s"; // powtórka: sekundy po zdarzeniu (1..10)
     static final String SIMPLE_ANIM = "simple_anim";     // proste animacje (skok zamiast płynnych przejść)
     static final String HAPTIC = "haptic";               // wibracja przy dotyku
     static final String SHOW_MODE_BAR = "show_mode_bar";       // pasek MULTIMEDIA / OTOCZENIE na ekranie głównym
@@ -230,6 +232,8 @@ final class Prefs {
             case AUTO_OFF_DELAY_S: return 30;
             case AMB_LATENCY:     return 1;
             case HEAR_LIMIT_MIN:  return 60;
+            case REPLAY_PRE_S:    return 6;
+            case REPLAY_POST_S:   return 5;
             default:              return 0;
         }
     }
@@ -256,7 +260,8 @@ final class Prefs {
 
     /** Klucze wspólne dla wszystkich profili (zapisywane bez prefiksu). */
     private static boolean common(String k) {
-        return AUTO_OFF_DELAY_S.equals(k) || AMB_LATENCY.equals(k) || HEAR_LIMIT_MIN.equals(k);
+        return AUTO_OFF_DELAY_S.equals(k) || AMB_LATENCY.equals(k) || HEAR_LIMIT_MIN.equals(k)
+                || REPLAY_PRE_S.equals(k) || REPLAY_POST_S.equals(k);
     }
 
     static int getInt(SharedPreferences p, String k) {

@@ -528,7 +528,11 @@
     <string name="status_shake">Hearing surroundings (shake to go back)</string>
     <string name="status_shake_mute">Amplification muted (shake to go back)</string>
     <string name="s_replay">“What did I miss?” replay</string>
-    <string name="h_replay">When the app detects something, it keeps about 6 s before and 5 s after the sound. With “What did I miss?” (on screen and in the notification) you hear what someone said before the music faded. The recording stays only in the phone\'s memory — never saved or sent — and disappears when listening stops.</string>
+    <string name="h_replay">When the app detects something, it keeps a few seconds before and after the sound (set below, up to 10 s). With “What did I miss?” (on screen and in the notification) you hear what someone said before the music faded. The recording stays only in the phone\'s memory — never saved or sent — and disappears when listening stops.</string>
+    <string name="s_replay_pre">Replay: seconds before</string>
+    <string name="h_replay_pre">How many seconds before the detected sound to keep. More = you hear more of what was said first.</string>
+    <string name="s_replay_post">Replay: seconds after</string>
+    <string name="h_replay_post">How many seconds after the detected sound to add to the replay.</string>
     <string name="s_shake">Shake to hear surroundings</string>
     <string name="h_shake">Shake the phone (e.g. in your pocket): MEDIA — music pauses and you hear your surroundings in the headphones; SURROUNDINGS — amplification mutes. Shake again to restore. A short vibration confirms. The motion sensor slightly increases battery use.</string>
     <string name="ev_shake_on">Shake — hearing surroundings</string>

@@ -311,6 +311,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         hearProtect = p.getBoolean(Prefs.HEAR_PROTECT, true);
         replayOn = p.getBoolean(Prefs.REPLAY, true);
         if (!replayOn) Replay.clear();
+        Replay.setLengths(Prefs.getInt(p, Prefs.REPLAY_PRE_S), Prefs.getInt(p, Prefs.REPLAY_POST_S));
         boolean sh = p.getBoolean(Prefs.SHAKE, false);
         if (sh != shakeOn) { shakeOn = sh; if (main != null) main.post(this::registerShake); }
         hearLimitMin = Prefs.getInt(p, Prefs.HEAR_LIMIT_MIN);

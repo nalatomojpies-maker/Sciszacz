@@ -6,12 +6,15 @@ import android.media.AudioTrack;
 
 /**
  * „Co przegapiłem?” — pamięć ostatnich sekund z mikrofonu (tylko w RAM, nigdy nie zapisywana).
- * Przy wykryciu dźwięku zapamiętuje 6 s przed i 5 s po — można to odsłuchać jednym stuknięciem.
+ * Przy wykryciu dźwięku zapamiętuje kilka sekund przed i po (domyślnie 6 s i 5 s, do 10 s) —
+ * można to odsłuchać jednym stuknięciem.
  */
 final class Replay {
     private static final int RATE = 16000;
-    private static final int PRE = RATE * 6, POST = RATE * 5;
-    private static final short[] ring = new short[PRE];
+    static final int MAX_S = 10;
+    private static final int RING = RATE * MAX_S;
+    private static final short[] ring = new short[RING];
+    private static volatile int pre = RATE * 6, post = RATE * 5;
     private static int ringPos;
     private static boolean ringFull;
 
@@ -22,11 +25,17 @@ final class Replay {
 
     private Replay() { }
 
+    /** Długość powtórki w sekundach (1..10 przed i po zdarzeniu). */
+    static void setLengths(int preS, int postS) {
+        pre = RATE * Math.max(1, Math.min(MAX_S, preS));
+        post = RATE * Math.max(1, Math.min(MAX_S, postS));
+    }
+
     /** Wywoływane z pętli nasłuchu co 20 ms (16 kHz). */
     static synchronized void write(short[] buf, int n) {
         for (int i = 0; i < n; i++) {
             ring[ringPos++] = buf[i];
-            if (ringPos >= PRE) { ringPos = 0; ringFull = true; }
+            if (ringPos >= RING) { ringPos = 0; ringFull = true; }
         }
         if (postLeft > 0 && clip != null) {
             int k = Math.min(n, postLeft);
@@ -39,12 +48,14 @@ final class Replay {
     /** Początek zdarzenia: skopiuj to, co było przed nim, i nagrywaj jeszcze chwilę. */
     static synchronized void mark() {
         if (postLeft > 0 || playing) return;       // trwa już zapis tego zdarzenia
-        int have = ringFull ? PRE : ringPos;
-        clip = new short[have + POST];
-        int start = ringFull ? ringPos : 0;
-        for (int i = 0; i < have; i++) clip[i] = ring[(start + i) % PRE];
+        int stored = ringFull ? RING : ringPos;
+        int have = Math.min(stored, pre);
+        int p = post;
+        clip = new short[have + p];
+        int start = ((ringPos - have) % RING + RING) % RING;   // ostatnie „have” próbek
+        for (int i = 0; i < have; i++) clip[i] = ring[(start + i) % RING];
         clipLen = have;
-        postLeft = POST;
+        postLeft = p;
         clipTime = System.currentTimeMillis();
     }
 
