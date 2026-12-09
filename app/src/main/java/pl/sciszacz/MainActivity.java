@@ -1482,6 +1482,7 @@ public class MainActivity extends Activity {
 
         // ---- kopia zapasowa
         LinearLayout bk = card(page, t(R.string.card_backup), t(R.string.h_backup));
+        bkCard = bk;
         LinearLayout br = hbox();
         TextView exp = button(t(R.string.btn_export), R.drawable.ic_save, false);
         exp.setOnClickListener(v -> {
@@ -1501,6 +1502,7 @@ public class MainActivity extends Activity {
 
         // ---- aktualizacje
         LinearLayout upd = card(page, t(R.string.card_updates), t(R.string.h_updates));
+        updCard = upd;
         updateInfo = label(t(R.string.upd_installed, Updater.installedName(this)), 12, Theme.TEXT_DIM);
         upd.addView(updateInfo, lp(-1, -2, 0, 6, 0, 0));
         updateBtn = button(pendingRelease != null ? t(R.string.btn_install, Updater.versionName(pendingRelease.versionCode))
@@ -1515,7 +1517,7 @@ public class MainActivity extends Activity {
     }
 
     private final List<View> proCards = new ArrayList<>();
-    private View lookCard, sysCard;
+    private View lookCard, sysCard, bkCard, updCard;
 
     private LinearLayout proCard(LinearLayout parent, String title, String help) {
         LinearLayout c = card(parent, title, help);
@@ -1558,9 +1560,13 @@ public class MainActivity extends Activity {
         for (int i = 0; i < cards.size(); i++) if (cards.get(i) == lookCard) order.add(i);
         for (int i = 0; i < cards.size(); i++) if (cards.get(i) == sysCard) order.add(i);
         for (int i = 0; i < cards.size(); i++)
-            if (cards.get(i) != lookCard && cards.get(i) != sysCard && !proCards.contains(cards.get(i))) order.add(i);
+            if (cards.get(i) != lookCard && cards.get(i) != sysCard && cards.get(i) != bkCard
+                    && cards.get(i) != updCard && !proCards.contains(cards.get(i))) order.add(i);
         int basicCount = order.size();
         for (int i = 0; i < cards.size(); i++) if (proCards.contains(cards.get(i))) order.add(i);
+        int tailStart = order.size();          // na końcu: kopia zapasowa, potem aktualizacje
+        for (int i = 0; i < cards.size(); i++) if (cards.get(i) == bkCard) order.add(i);
+        for (int i = 0; i < cards.size(); i++) if (cards.get(i) == updCard) order.add(i);
         List<LinearLayout> oc = new ArrayList<>();
         List<String> ot = new ArrayList<>();
         for (int i : order) { oc.add(cards.get(i)); ot.add(titles.get(i)); }
@@ -1622,9 +1628,14 @@ public class MainActivity extends Activity {
                 target = advBox;
                 pos = 0;
             }
+            if (i == tailStart && target != grid) {      // koniec sekcji „Zaawansowane” — wracamy do siatki
+                if (row != null && pos % 2 == 1) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+                target = grid;
+                pos = 0;
+            }
             if (pos % 2 == 0) {
                 row = hbox();
-                target.addView(row, lp(-1, -2, 0, pos == 0 && target == grid ? 0 : 10, 0, 0));
+                target.addView(row, lp(-1, -2, 0, i == 0 ? 0 : 10, 0, 0));
             }
             pos++;
             final int idx = i;
