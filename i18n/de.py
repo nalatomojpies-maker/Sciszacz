@@ -365,4 +365,5 @@ S = {
 "amb_vol_low": "Die Handylautstärke ist niedrig — dreh sie auf, um die Umgebung besser zu hören.",
 "sc_more": "MEHR SZENARIEN",
 "btn_back_settings": "EINSTELLUNGEN",
+"btn_history_open": "GESAMTEN VERLAUF ZEIGEN",
 }

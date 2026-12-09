@@ -365,4 +365,5 @@ S = {
 "amb_vol_low": "El volumen del teléfono está bajo — súbelo para oír mejor el entorno.",
 "sc_more": "MÁS ESCENARIOS",
 "btn_back_settings": "AJUSTES",
+"btn_history_open": "VER TODO EL HISTORIAL",
 }

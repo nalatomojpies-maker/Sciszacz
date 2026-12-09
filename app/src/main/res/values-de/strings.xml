@@ -457,4 +457,5 @@
     <string name="amb_vol_low">Die Handylautstärke ist niedrig — dreh sie auf, um die Umgebung besser zu hören.</string>
     <string name="sc_more">MEHR SZENARIEN</string>
     <string name="btn_back_settings">EINSTELLUNGEN</string>
+    <string name="btn_history_open">GESAMTEN VERLAUF ZEIGEN</string>
 </resources>

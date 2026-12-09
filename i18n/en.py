@@ -365,4 +365,5 @@ S = {
 "amb_vol_low": "Phone volume is low — turn it up to hear your surroundings better.",
 "sc_more": "MORE SCENARIOS",
 "btn_back_settings": "SETTINGS",
+"btn_history_open": "SHOW FULL HISTORY",
 }

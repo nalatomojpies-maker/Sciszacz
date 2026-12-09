@@ -458,4 +458,5 @@
     <string name="amb_vol_low">Phone volume is low — turn it up to hear your surroundings better.</string>
     <string name="sc_more">MORE SCENARIOS</string>
     <string name="btn_back_settings">SETTINGS</string>
+    <string name="btn_history_open">SHOW FULL HISTORY</string>
 </resources>

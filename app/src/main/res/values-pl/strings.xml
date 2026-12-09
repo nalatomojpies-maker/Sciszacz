@@ -457,4 +457,5 @@
     <string name="amb_vol_low">Głośność telefonu jest niska — podgłośnij suwakiem, żeby lepiej słyszeć otoczenie.</string>
     <string name="sc_more">WIĘCEJ SCENARIUSZY</string>
     <string name="btn_back_settings">USTAWIENIA</string>
+    <string name="btn_history_open">POKAŻ CAŁĄ HISTORIĘ</string>
 </resources>

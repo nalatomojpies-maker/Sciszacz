@@ -457,4 +457,5 @@
     <string name="amb_vol_low">Le volume du téléphone est bas — montez-le pour mieux entendre l\'environnement.</string>
     <string name="sc_more">PLUS DE SCÉNARIOS</string>
     <string name="btn_back_settings">RÉGLAGES</string>
+    <string name="btn_history_open">VOIR TOUT L\'HISTORIQUE</string>
 </resources>

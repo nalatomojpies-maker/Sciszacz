@@ -1518,6 +1518,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (historyView != null) { closeHistory(); return; }
         if (tutorial != null) { closeTutorial(); return; }
         if (openSettingsCard >= 0 && settingsBack != null && prefs.getInt(TAB, 0) == 1) { settingsBack.run(); return; }
         super.onBackPressed();
@@ -1712,9 +1713,10 @@ public class MainActivity extends Activity {
         histText.setLineSpacing(0, 1.2f);
         histText.setPadding(0, dp(8), 0, 0);
         hist.addView(histText);
-        TextView histClear = button(t(R.string.btn_history_clear), R.drawable.ic_trash, false);
-        histClear.setOnClickListener(v -> { EventLog.clear(this); refreshHistory(); });
-        hist.addView(histClear, lp(-1, -2, 0, 12, 0, 0));
+        // pełna lista w osobnym oknie — tutaj tylko kilka ostatnich zdarzeń
+        TextView histOpen = button(t(R.string.btn_history_open), R.drawable.ic_tab_info, false);
+        histOpen.setOnClickListener(v -> showHistory());
+        hist.addView(histOpen, lp(-1, -2, 0, 12, 0, 0));
 
         LinearLayout tips = card(page, t(R.string.card_battery_tips), null);
         tips.addView(body(t(R.string.battery_info)));
@@ -1828,8 +1830,55 @@ public class MainActivity extends Activity {
 
     private void refreshHistory() {
         if (histText == null) return;
-        List<EventLog.Event> ev = EventLog.read(this, 40);
-        if (ev.isEmpty()) { histText.setText(t(R.string.history_empty)); return; }
+        histText.setText(formatEvents(3));
+    }
+
+    private View historyView;
+
+    /** Historia zdarzeń w osobnym oknie: przewijana lista, czyszczenie, WSTECZ. */
+    private void showHistory() {
+        if (historyView != null) frame.removeView(historyView);
+        LinearLayout root = vbox();
+        root.setBackgroundColor(Theme.BG);
+        root.setClickable(true);
+        root.setPadding(dp(16), dp(16), dp(16), dp(16));
+        LinearLayout top = hbox();
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView back = label("‹  " + t(R.string.card_history), 14, Theme.ACCENT_HOT);
+        back.setTypeface(condensed);
+        back.setLetterSpacing(0.15f);
+        back.setPadding(dp(4), dp(10), dp(12), dp(10));
+        back.setOnClickListener(v -> closeHistory());
+        top.addView(back, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView clear = label(t(R.string.btn_history_clear), 11, Theme.TEXT_DIM);
+        clear.setTypeface(condensed);
+        clear.setPadding(dp(12), dp(10), dp(4), dp(10));
+        top.addView(clear);
+        root.addView(top);
+        ScrollView sv = new ScrollView(this);
+        TextView list = label(formatEvents(500), 12, Theme.TEXT_DIM);
+        list.setTypeface(Typeface.MONOSPACE);
+        list.setLineSpacing(0, 1.3f);
+        list.setPadding(dp(4), dp(8), dp(4), dp(24));
+        sv.addView(list);
+        root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+        clear.setOnClickListener(v -> {
+            EventLog.clear(this);
+            list.setText(formatEvents(500));
+            refreshHistory();
+        });
+        historyView = root;
+        frame.addView(root, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private void closeHistory() {
+        if (historyView != null) frame.removeView(historyView);
+        historyView = null;
+    }
+
+    private String formatEvents(int max) {
+        List<EventLog.Event> ev = EventLog.read(this, max);
+        if (ev.isEmpty()) return t(R.string.history_empty);
         java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.getDefault());
         StringBuilder b = new StringBuilder();
         for (EventLog.Event e : ev) {
@@ -1849,7 +1898,7 @@ public class MainActivity extends Activity {
             if (b.length() > 0) b.append('\n');
             b.append(df.format(new java.util.Date(e.time))).append("  ").append(what);
         }
-        histText.setText(b.toString());
+        return b.toString();
     }
 
     /** Liczone tylko przy wejściu w zakładkę INFO — żadnych obliczeń w tle. */

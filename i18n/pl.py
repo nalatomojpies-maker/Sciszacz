@@ -381,4 +381,5 @@ S = {
 "amb_vol_low": "Głośność telefonu jest niska — podgłośnij suwakiem, żeby lepiej słyszeć otoczenie.",
 "sc_more": "WIĘCEJ SCENARIUSZY",
 "btn_back_settings": "USTAWIENIA",
+"btn_history_open": "POKAŻ CAŁĄ HISTORIĘ",
 }
