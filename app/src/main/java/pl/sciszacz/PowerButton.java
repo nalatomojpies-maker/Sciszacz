@@ -12,6 +12,8 @@ import android.view.View;
 /** Prostokątny, zaokrąglony przycisk START/STOP nasłuchu; rozmiar dopasowuje się do miejsca na ekranie. */
 public class PowerButton extends View {
     private boolean on, voice, paused;
+    /** Płynne animacje (pulsowanie poświaty) — wyłączane opcją „Proste animacje”. */
+    static boolean pulse = true;
     private float glow;
     private int heightDp = 82;
 
@@ -54,7 +56,9 @@ public class PowerButton extends View {
         this.on = on;
         this.voice = voice;
         this.paused = paused;
-        float target = !on || paused ? 0f : (voice ? 1f : 0.3f);
+        // nasłuch: delikatny „oddech” poświaty; wykryty dźwięk: pełny błysk
+        float breathe = pulse ? 0.22f + 0.14f * (float) Math.sin(android.os.SystemClock.uptimeMillis() / 2400.0 * 2 * Math.PI) : 0.3f;
+        float target = !on || paused ? 0f : (voice ? 1f : breathe);
         glow += (target - glow) * 0.35f;
         invalidate();
     }

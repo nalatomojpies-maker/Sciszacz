@@ -64,7 +64,8 @@ final class Prefs {
             LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB,
             AMB_GAIN, AMB_LOW, AMB_HIGH, AMB_LIMIT, AMB_GATE, AMB_NR, AMB_REACT, AMB_BOOST, AMB_HOLD};
     private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE, ALARM_MODE, ALARM_FLASH, AMB_ALARM,
-            ALARM_VIBRATE, ALARM_BEEP, ALARM_RING, ALARM_FULLSCREEN, ALARM_WAKE};
+            ALARM_VIBRATE, ALARM_BEEP, ALARM_RING, ALARM_FULLSCREEN, ALARM_WAKE,
+            SOUND_TYPES, TYPE_SPEECH, TYPE_CRY, TYPE_TONE, TYPE_KNOCK};
 
     // ---- wspólne
     static final String MIC_SOURCE = "mic_source";
@@ -89,6 +90,15 @@ final class Prefs {
     static final String UI_PRO = "ui_pro";
     static final String UI_LEVEL_CHOSEN = "ui_level_chosen";  // wybór ŁATWY/PRO przy pierwszym uruchomieniu               // false = ŁATWY, true = PRO
     static final String SHOW_PLAYER = "show_player";
+    static final String SOUND_TYPES = "sound_types";     // PRO: rozpoznawanie rodzaju dźwięku
+    static final String TYPE_SPEECH = "type_speech";
+    static final String TYPE_CRY = "type_cry";
+    static final String TYPE_TONE = "type_tone";         // dzwonki, alarmy, piszczące urządzenia
+    static final String TYPE_KNOCK = "type_knock";       // stukanie, pukanie
+    static final String HEAR_PROTECT = "hear_protect";   // ochrona słuchu
+    static final String HEAR_LIMIT_MIN = "hear_limit_min";
+    static final String SIMPLE_ANIM = "simple_anim";     // proste animacje (skok zamiast płynnych przejść)
+    static final String HAPTIC = "haptic";               // wibracja przy dotyku
     static final String SHOW_MODE_BAR = "show_mode_bar";       // pasek MULTIMEDIA / OTOCZENIE na ekranie głównym
     static final String SHOW_PROFILE_BAR = "show_profile_bar"; // pasek profili na ekranie głównym
     static final String SHOW_VOLUME = "show_volume";
@@ -216,6 +226,7 @@ final class Prefs {
             case AMB_HOLD:        return 3000;
             case AUTO_OFF_DELAY_S: return 30;
             case AMB_LATENCY:     return 1;
+            case HEAR_LIMIT_MIN:  return 60;
             default:              return 0;
         }
     }
@@ -226,6 +237,7 @@ final class Prefs {
         if (ADAPTIVE.equals(k)) return profile != PROFILE_CALM;   // SPOKÓJ: stała, niska czułość
         if (PAUSE_MODE.equals(k)) return profile == PROFILE_HOME;   // DOM: pauza, gdy ktoś woła
         if (ALARM_WAKE.equals(k)) return true;
+        if (TYPE_SPEECH.equals(k) || TYPE_CRY.equals(k) || TYPE_TONE.equals(k)) return true;
         if (ALARM_FLASH.equals(k)) return true;
         if (ALARM_VIBRATE.equals(k) || ALARM_BEEP.equals(k)) return true;
         return false;
@@ -241,7 +253,7 @@ final class Prefs {
 
     /** Klucze wspólne dla wszystkich profili (zapisywane bez prefiksu). */
     private static boolean common(String k) {
-        return AUTO_OFF_DELAY_S.equals(k) || AMB_LATENCY.equals(k);
+        return AUTO_OFF_DELAY_S.equals(k) || AMB_LATENCY.equals(k) || HEAR_LIMIT_MIN.equals(k);
     }
 
     static int getInt(SharedPreferences p, String k) {

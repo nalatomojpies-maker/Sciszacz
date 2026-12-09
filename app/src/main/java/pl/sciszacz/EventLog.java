@@ -13,7 +13,7 @@ import java.util.List;
 /** Dziennik zdarzeń: dopisuje linię tylko przy zdarzeniu; czytany wyłącznie przy wyświetlaniu. */
 final class EventLog {
     private static final String FILE = "events.txt";
-    private static final int KEEP = 150;
+    private static final int KEEP = 1500;   // ~kilka tygodni — do statystyk
 
     static final class Event {
         long time;
@@ -29,7 +29,7 @@ final class EventLog {
             String line = System.currentTimeMillis() + "|" + type + "|" + (arg == null ? "" : arg) + "\n";
             out.write(line.getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) { }
-        if (f.length() > 24_000) trim(f);
+        if (f.length() > 60_000) trim(f);
     }
 
     private static void trim(File f) {

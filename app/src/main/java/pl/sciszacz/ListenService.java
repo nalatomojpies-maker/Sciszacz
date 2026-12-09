@@ -62,6 +62,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     static volatile int calibrationSeq = 0;        // rośnie po każdej ręcznej kalibracji
     static volatile float calFloorDb, calThreshDb;          // elapsedRealtime powrotu dźwięku (0 = brak)
     static volatile float voicing = 0f;       // 0..1, jak bardzo dźwięk przypomina głos
+    /** Rozpoznany rodzaj ostatniego dźwięku (0 brak, 1 mowa, 2 płacz, 3 dzwonek/alarm, 4 stukanie). */
+    static volatile int soundType = 0;
+    static final int T_SPEECH = 1, T_CRY = 2, T_TONE = 3, T_KNOCK = 4;
     static volatile long lastRejectMs = 0;    // kiedy ostatnio odrzucono hałas (wall clock)
 
     // ---- ustawienia
@@ -164,6 +167,12 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private boolean testActive;
     private long duckStartMs, lastRejectLog;        // górna granica tła (p90) dla ekranu                 // dla ekranu (oznaczenie w monitorze)
     private volatile boolean impulseFilter;
+    private volatile boolean soundTypes, hearProtect;
+    private volatile int hearLimitMin = 60;
+    private final boolean[] typeOn = new boolean[5];
+    // cechy bieżącego dźwięku: ton podstawowy i dźwięczność z ostatnich ramek
+    private final float[] burstF0 = new float[16], burstV = new float[16];
+    private int burstN, lastLag;
     private volatile float voicingMin;   // próg dźwięczności
     private volatile int impulseHoldFrames;
 
@@ -236,6 +245,13 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         adaptSpeed = Prefs.getInt(p, Prefs.FLOOR_SPEED);
         adaptiveOn = adaptive;
         impulseFilter = Prefs.getBool(p, Prefs.IMPULSE_FILTER);
+        soundTypes = Prefs.getBool(p, Prefs.SOUND_TYPES);
+        typeOn[T_SPEECH] = Prefs.getBool(p, Prefs.TYPE_SPEECH);
+        typeOn[T_CRY] = Prefs.getBool(p, Prefs.TYPE_CRY);
+        typeOn[T_TONE] = Prefs.getBool(p, Prefs.TYPE_TONE);
+        typeOn[T_KNOCK] = Prefs.getBool(p, Prefs.TYPE_KNOCK);
+        hearProtect = p.getBoolean(Prefs.HEAR_PROTECT, true);
+        hearLimitMin = Prefs.getInt(p, Prefs.HEAR_LIMIT_MIN);
         int fs = Prefs.getInt(p, Prefs.FILTER_STRENGTH);
         voicingMin = 0.25f + 0.05f * fs;          // 1 -> 0.30, 10 -> 0.75
         impulseHoldFrames = 2 + fs / 2;           // 40..140 ms ignorowania po huku
@@ -542,6 +558,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             if ((frameCount++ % 50) == 0) {
                 headphones = headphonesConnected();
                 passBluetooth = bluetoothOutput();
+                hearTick();
                 measureLatency(rec, recRead, recTs);
                 // tryb snu i auto-wyłączenie — sprawdzane raz na sekundę w istniejącej pętli
                 if (sleepAtMs > 0 && now >= sleepAtMs) {
@@ -611,9 +628,16 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
             // ---- filtr nagłych hałasów
             boolean counts = loud;
+            boolean knock = false;
             if (loud) {
                 float v = voicing(win);
                 voicing = v;
+                if (lastLag > 0) {
+                    burstF0[burstN % 16] = SAMPLE_RATE / (float) lastLag;
+                    burstV[burstN % 16] = v;
+                    burstN++;
+                }
+                if (soundTypes && typeOn[T_KNOCK] && !wasLoud && db - Math.max(prevDb, prevDb2) > 18f) knock = true;
                 if (impulseFilter) {
                     // Nagły skok głośności (huk, upadek): przez chwilę nic nie liczymy.
                     if (!wasLoud && db - Math.max(prevDb, prevDb2) > 18f) {
@@ -628,6 +652,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                     if (!counts && !voiceActive) rejectedBurst = true;
                 }
             } else {
+                if (!voiceActive) burstN = 0;
                 voicing = voicing * 0.8f;
                 if (rejectedBurst && hits == 0) {
                     lastRejectMs = System.currentTimeMillis();
@@ -647,6 +672,19 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                     : Math.max(hits - (loud ? 0 : 1), 0);
             if (counts) rejectedBurst = false;
             boolean voice = hits >= frames;
+            if (knock && !voiceActive) {              // stukanie: pojedynczy nagły dźwięk wystarczy
+                voice = true;
+                soundType = T_KNOCK;
+            } else if (voice && !voiceActive && soundTypes) {
+                int ty = classify();
+                soundType = ty;
+                if (!typeOn[ty]) {                     // ten rodzaj dźwięku jest wyłączony — ignoruj
+                    voice = false;
+                    hits = 0;
+                }
+            } else if (voice && !voiceActive) {
+                soundType = 0;
+            }
             voiceNow = voice || (voiceActive && loud);
 
             if (voice) {
@@ -712,7 +750,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
      * Dźwięczność: maksimum znormalizowanej autokorelacji dla okresów tonu 75–600 Hz.
      * Głos (samogłoski) daje wysokie wartości, szum i uderzenia — niskie.
      */
-    private static float voicing(double[] x) {
+    private float voicing(double[] x) {
         int n = x.length;
         int minLag = SAMPLE_RATE / 600, maxLag = SAMPLE_RATE / 75;
         double best = 0;
@@ -727,11 +765,70 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             double den = Math.sqrt(xx * yy);
             if (den > 0) {
                 double r = xy / den;
-                if (r > best) best = r;
+                if (r > best + 0.02) { best = r; lastLag = lag; }
             }
         }
         return (float) best;
     }
+
+    /**
+     * Prosty rozpoznawacz (bez sieci neuronowej): ton stały i bardzo dźwięczny = dzwonek/alarm,
+     * wysoki ton podstawowy = płacz, reszta dźwięcznych = mowa.
+     */
+    private int classify() {
+        int n = Math.min(burstN, 16);
+        if (n < 3) return T_SPEECH;
+        float mf = 0, mv = 0;
+        for (int i = 0; i < n; i++) { mf += burstF0[i]; mv += burstV[i]; }
+        mf /= n; mv /= n;
+        float var = 0;
+        for (int i = 0; i < n; i++) var += (burstF0[i] - mf) * (burstF0[i] - mf);
+        float cv = (float) Math.sqrt(var / n) / Math.max(1f, mf);     // zmienność tonu
+        if (mv > 0.88f && cv < 0.04f) return T_TONE;
+        if (mf > 290f && mv > 0.55f) return T_CRY;
+        return T_SPEECH;
+    }
+
+    // ---- ochrona słuchu: liczone co sekundę, tylko gdy coś gra głośno
+    private int hearDay = -1, hearSec, hearSaveIn;
+    private boolean hearWarned;
+
+    private void hearTick() {
+        if (!hearProtect) return;
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        int day = cal.get(java.util.Calendar.YEAR) * 1000 + cal.get(java.util.Calendar.DAY_OF_YEAR);
+        SharedPreferences p = Prefs.get(this);
+        if (day != hearDay) {
+            hearDay = day;
+            hearSec = p.getInt("hear_day", 0) == day ? p.getInt("hear_sec", 0) : 0;
+            hearWarned = p.getInt("hear_warned", 0) == day;
+        }
+        int mx = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        int vol = am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / mx;
+        boolean loudMusic = headphones && am.isMusicActive() && vol >= 70;
+        boolean loudAmb = ambientMode && passGain > 0.01f && ambGainDb >= 20 && vol >= 50;
+        if (!loudMusic && !loudAmb) return;
+        hearSec++;
+        hearLoudSec = hearSec;
+        if (--hearSaveIn <= 0) {
+            hearSaveIn = 30;
+            p.edit().putInt("hear_day", day).putInt("hear_sec", hearSec).apply();
+        }
+        if (!hearWarned && hearSec >= hearLimitMin * 60) {
+            hearWarned = true;
+            p.edit().putInt("hear_warned", day).apply();
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            nm.notify(5, new Notification.Builder(this, ALARM_CHANNEL)
+                    .setSmallIcon(R.drawable.ic_notif)
+                    .setContentTitle(Lang.s(this, R.string.hear_warn_title))
+                    .setContentText(Lang.s(this, R.string.hear_warn_text, hearSec / 60))
+                    .setStyle(new Notification.BigTextStyle().bigText(Lang.s(this, R.string.hear_warn_text, hearSec / 60)))
+                    .setAutoCancel(true)
+                    .build());
+        }
+    }
+
+    static volatile int hearLoudSec;
 
     private float calPeak = -200f;
 
@@ -1107,6 +1204,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     private void duck() {
         if (ducked || listenPaused || sleepFading) return;
+        if (soundTypes && soundType > 0) EventLog.add(this, 'C', String.valueOf(soundType));
         if (testMode) {
             ducked = true;
             testActive = true;

@@ -73,6 +73,17 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
         </receiver>
+        <service
+            android:name=".ListenTile"
+            android:exported="true"
+            android:icon="@drawable/ic_notif"
+            android:label="Breakdown"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
         <receiver
             android:name=".AmbientWidget"
             android:exported="true"

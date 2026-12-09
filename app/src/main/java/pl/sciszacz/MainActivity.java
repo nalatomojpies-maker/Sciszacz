@@ -137,6 +137,16 @@ public class MainActivity extends Activity {
         shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         for (int i = 0; i < 3; i++) {
             tabPages[i] = vbox();
+            if (smoothAnim()) {           // płynne przesuwanie kart przy zwijaniu/rozwijaniu
+                android.animation.LayoutTransition lt = new android.animation.LayoutTransition();
+                lt.disableTransitionType(android.animation.LayoutTransition.APPEARING);
+                lt.disableTransitionType(android.animation.LayoutTransition.DISAPPEARING);
+                lt.disableTransitionType(android.animation.LayoutTransition.CHANGE_APPEARING);
+                lt.disableTransitionType(android.animation.LayoutTransition.CHANGE_DISAPPEARING);
+                lt.enableTransitionType(android.animation.LayoutTransition.CHANGING);
+                lt.setDuration(180);
+                tabPages[i].setLayoutTransition(lt);
+            }
             pages.addView(tabPages[i]);
         }
 
@@ -400,6 +410,7 @@ public class MainActivity extends Activity {
             modeCard = card(page, t(R.string.s_mode).toUpperCase(Locale.getDefault()),
                     t(ambient ? R.string.h_mode_ambient : R.string.h_mode));
             modeCard.setPadding(dp(16), dp(12), dp(16), dp(14));
+            cardIcon(modeCard, ambient ? R.drawable.ic_sc_alarm : R.drawable.ic_mode_media);
             View detail = addReactionSelector(modeCard, ambient, true);
             LinearLayout passExtra = vbox();
             if (!ambient) addPassthroughOption(modeCard, passExtra);
@@ -415,6 +426,7 @@ public class MainActivity extends Activity {
         // 4. tryb snu — zawsze na końcu
         LinearLayout sleepCard = card(page, t(R.string.card_sleep), t(R.string.h_sleep));
         coachSleep = sleepCard;
+        cardIcon(sleepCard, R.drawable.ic_sc_calm);
         sleepCard.setPadding(dp(16), dp(12), dp(16), dp(12));
         sleepCard.addView(hint(t(R.string.sleep_desc)), lp(-1, -2, 0, 4, 0, 0));
         sleepSeg = hbox();
@@ -478,6 +490,7 @@ public class MainActivity extends Activity {
         LinearLayout c = card(page, t(R.string.card_settings, Prefs.activeName(this)), t(R.string.h_card_detect));
         setCard = c;
         coachSens = c;
+        cardIcon(c, R.drawable.ic_target);
         LinearLayout body = vbox();
         c.addView(body);
         detectDeps.add(body);
@@ -587,12 +600,22 @@ public class MainActivity extends Activity {
         card.addView(extra);
         View gain = addSlider(extra, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
                 v -> "+" + v + " dB");
+        LinearLayout latBox = vbox();
+        extra.addView(latBox);
+        addLatencySelector(latBox);
         linkSwitch(pass, Prefs.PASSTHROUGH, gain);
+        setActive(latBox, pass.isChecked());
+        pass.setOnCheckedChangeListener((b, on) -> {
+            Prefs.putBool(prefs, Prefs.PASSTHROUGH, on);
+            setActive(gain, on);
+            setActive(latBox, on);
+        });
     }
 
     /** ŁATWY + OTOCZENIE: jedna karta „Opcje nasłuchu” z najlepszymi ustawieniami. */
     private void buildListenOptionsEasy(LinearLayout page) {
         LinearLayout outer = card(page, t(R.string.card_listen_opts), t(R.string.h_listen_opts));
+        cardIcon(outer, R.drawable.ic_mode_ambient);
         modeCard = outer;
         LinearLayout c = vbox();                 // proste opcje
         outer.addView(c);
@@ -764,7 +787,35 @@ public class MainActivity extends Activity {
 
     /** Karta trybu OTOCZENIE: barwa, wzmocnienie, ogranicznik, redukcja szumu, alarm. */
     private void buildAmbientCard(LinearLayout page, boolean pro) {
-        fillAmbient(card(page, t(R.string.card_ambient), t(R.string.h_ambient)), pro);
+        LinearLayout ac = card(page, t(R.string.card_ambient), t(R.string.h_ambient));
+        cardIcon(ac, R.drawable.ic_mode_ambient);
+        fillAmbient(ac, pro);
+    }
+
+    /** Opóźnienie / jakość odsłuchu: krótsze porcje = mniej echa, dłuższe = stabilniej (mniej trzasków). */
+    private void addLatencySelector(LinearLayout c) {
+        c.addView(labelRow(t(R.string.s_amb_latency), t(R.string.h_amb_latency), null), lp(-1, -2, 0, 14, 0, 4));
+        LinearLayout lseg = hbox();
+        lseg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        lseg.setPadding(dp(2), dp(2), dp(2), dp(2));
+        int[] ln = {R.string.lat_low, R.string.lat_std, R.string.lat_quality};
+        int curLat = Prefs.getInt(prefs, Prefs.AMB_LATENCY);
+        for (int i = 0; i < 3; i++) {
+            final int lv = i;
+            boolean sel = i == curLat;
+            TextView b = label(t(ln[i]), 10, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            b.setTypeface(condensed);
+            b.setGravity(Gravity.CENTER);
+            b.setSingleLine(true);
+            fitText(b, 7, 10);
+            if (sel) b.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            b.setOnClickListener(x -> {
+                Prefs.putInt(prefs, Prefs.AMB_LATENCY, lv);
+                rebuildProfileViews();
+            });
+            lseg.addView(b, new LinearLayout.LayoutParams(0, dp(28), 1));
+        }
+        c.addView(lseg);
     }
 
     /** Pełne ustawienia wzmacniania otoczenia (PRO; w ŁATWYM po rozwinięciu „Opcji nasłuchu”). */
@@ -798,29 +849,7 @@ public class MainActivity extends Activity {
         addSlider(c, R.string.s_amb_gain, R.string.h_amb_gain, Prefs.AMB_GAIN, 0, 40, 1, false, v -> "+" + v + " dB");
         addSlider(c, R.string.s_amb_nr, R.string.h_amb_nr, Prefs.AMB_NR, 0, 10, 1, false,
                 v -> v == 0 ? t(R.string.sleep_off) : v + "/10");
-        // opóźnienie / jakość: krótsze porcje = mniej echa, dłuższe = stabilniej (mniej trzasków)
-        c.addView(labelRow(t(R.string.s_amb_latency), t(R.string.h_amb_latency), null), lp(-1, -2, 0, 14, 0, 4));
-        LinearLayout lseg = hbox();
-        lseg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
-        lseg.setPadding(dp(2), dp(2), dp(2), dp(2));
-        int[] ln = {R.string.lat_low, R.string.lat_std, R.string.lat_quality};
-        int curLat = Prefs.getInt(prefs, Prefs.AMB_LATENCY);
-        for (int i = 0; i < 3; i++) {
-            final int lv = i;
-            boolean sel = i == curLat;
-            TextView b = label(t(ln[i]), 10, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
-            b.setTypeface(condensed);
-            b.setGravity(Gravity.CENTER);
-            b.setSingleLine(true);
-            fitText(b, 7, 10);
-            if (sel) b.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
-            b.setOnClickListener(x -> {
-                Prefs.putInt(prefs, Prefs.AMB_LATENCY, lv);
-                rebuildProfileViews();
-            });
-            lseg.addView(b, new LinearLayout.LayoutParams(0, dp(28), 1));
-        }
-        c.addView(lseg);
+        addLatencySelector(c);
         TextView vh = label("", 10, Theme.ACCENT_HOT);
         c.addView(vh, lp(-1, -2, 0, 4, 0, 0));
         if (volLowHint == null) volLowHint = vh; else volLowHint2 = vh;
@@ -1290,9 +1319,12 @@ public class MainActivity extends Activity {
         mediaDeps.clear();
         LinearLayout proPage = page;          // karty PRO są też w ŁATWYM — pod „Zaawansowane”
         proCards.clear();
+        tileMeta.clear();
 
         // ---- tryb pracy (pierwsza opcja)
-        LinearLayout modeC = card(page, t(R.string.card_app_mode), t(R.string.h_app_mode));
+        boolean modeInSettings = !prefs.getBoolean(Prefs.SHOW_MODE_BAR, true);
+        topCards = modeInSettings ? 2 : 1;
+        LinearLayout modeC = card(modeInSettings ? page : vbox(), t(R.string.card_app_mode), t(R.string.h_app_mode));
         LinearLayout mseg = hbox();
         mseg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
         mseg.setPadding(dp(3), dp(3), dp(3), dp(3));
@@ -1317,7 +1349,6 @@ public class MainActivity extends Activity {
             mseg.addView(b, new LinearLayout.LayoutParams(0, dp(34), 1));
         }
         modeC.addView(mseg, lp(-1, -2, 0, 10, 0, 0));
-        addViewSwitch(modeC, R.string.s_show_mode_bar, R.string.h_show_mode_bar, Prefs.SHOW_MODE_BAR);
 
         // ---- poziom ustawień
         LinearLayout lvl = card(page, t(R.string.card_ui_level), t(R.string.h_ui_level));
@@ -1355,6 +1386,7 @@ public class MainActivity extends Activity {
 
         // ---- widok ekranu głównego
         LinearLayout view = card(page, t(R.string.card_view), null);
+        meta(view, R.drawable.ic_tab_main, R.string.tile_view);
         addViewSwitch(view, R.string.s_show_mode_bar, R.string.h_show_mode_bar, Prefs.SHOW_MODE_BAR);
         addViewSwitch(view, R.string.s_show_profile_bar, R.string.h_show_profile_bar, Prefs.SHOW_PROFILE_BAR);
         addViewSwitch(view, R.string.s_show_player, R.string.h_show_player, Prefs.SHOW_PLAYER);
@@ -1363,6 +1395,7 @@ public class MainActivity extends Activity {
 
         // ---- profil
         LinearLayout pc = card(page, t(R.string.card_profile, prof), t(R.string.h_profile));
+        meta(pc, R.drawable.ic_sc_work, R.string.tile_profile);
         pc.addView(buildProfileRow(), lp(-1, -2, 0, 12, 0, 0));
         LinearLayout r1 = hbox();
         TextView save = button(t(R.string.btn_save_new), R.drawable.ic_save, false);
@@ -1389,6 +1422,7 @@ public class MainActivity extends Activity {
 
         // ---- detekcja
         LinearLayout d = proCard(page, t(R.string.card_detect, prof), null);
+        meta(d, R.drawable.ic_target, R.string.tile_detect);
         Switch adSw = addProfileSwitch(d, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
         advDetectDeps.add((View) adSw.getParent());
         advDetectDeps.add(addSlider(d, R.string.s_thresh, R.string.h_thresh,
@@ -1415,6 +1449,16 @@ public class MainActivity extends Activity {
             toast(t(R.string.toast_calibrating));
         });
         d.addView(withHelp(calib, t(R.string.h_calibrate)), lp(-1, -2, 0, 16, 0, 0));
+        // rozpoznawanie rodzaju dźwięku (tylko PRO / Zaawansowane)
+        Switch stSw = addProfileSwitch(d, R.string.s_sound_types, R.string.h_sound_types, Prefs.SOUND_TYPES);
+        LinearLayout types = vbox();
+        types.setPaddingRelative(dp(14), 0, 0, 0);
+        d.addView(types);
+        addProfileSwitch(types, R.string.s_type_speech, R.string.h_type_speech, Prefs.TYPE_SPEECH);
+        addProfileSwitch(types, R.string.s_type_cry, R.string.h_type_cry, Prefs.TYPE_CRY);
+        addProfileSwitch(types, R.string.s_type_tone, R.string.h_type_tone, Prefs.TYPE_TONE);
+        addProfileSwitch(types, R.string.s_type_knock, R.string.h_type_knock, Prefs.TYPE_KNOCK);
+        linkSwitch(stSw, Prefs.SOUND_TYPES, types);
         // tryb próby — do dostrajania czułości
         Switch testSw = makeSwitch(d, R.string.s_test_mode, R.string.h_test_mode);
         testSw.setChecked(ListenService.testMode);
@@ -1433,6 +1477,7 @@ public class MainActivity extends Activity {
 
         // ---- reakcja
         LinearLayout re = proCard(page, t(R.string.card_reaction, prof), t(R.string.h_card_reaction));
+        meta(re, R.drawable.ic_sc_alarm, R.string.tile_reaction);
         duckFadeBox = addSlider(re, R.string.s_duck_fade, R.string.h_duck_fade,
                 Prefs.DUCK_FADE_MS, 0, 3000, 100, false,
                 v -> v == 0 ? t(R.string.val_instant) : String.format(Locale.US, "%.1f s", v / 1000f));
@@ -1448,6 +1493,7 @@ public class MainActivity extends Activity {
 
         // ---- warunki otoczenia
         LinearLayout env = proCard(page, t(R.string.card_env), t(R.string.h_env));
+        meta(env, R.drawable.ic_mode_ambient, R.string.tile_env);
         envRow = hbox();
         HorizontalScrollView envScroll = new HorizontalScrollView(this);
         envScroll.setHorizontalScrollBarEnabled(false);
@@ -1471,11 +1517,13 @@ public class MainActivity extends Activity {
 
         // ---- mikrofon
         LinearLayout mic = proCard(page, t(R.string.card_mic), null);
+        meta(mic, R.drawable.ic_sc_watch, R.string.tile_mic);
         addMicChooser(mic);
         addCommonSwitch(mic, R.string.s_phones_only, R.string.h_phones_only, Prefs.HEADPHONES_ONLY, true);
 
         // ---- wygląd i język
         LinearLayout look = card(page, t(R.string.card_look), null);
+        meta(look, R.drawable.ic_edit, R.string.tile_look);
         lookCard = look;
         look.addView(labelRow(t(R.string.s_colors), t(R.string.h_colors), null), lp(-1, -2, 0, 10, 0, 6));
         look.addView(themeRow());
@@ -1483,9 +1531,17 @@ public class MainActivity extends Activity {
 
         look.addView(labelRow(t(R.string.s_language), t(R.string.h_language), null), lp(-1, -2, 0, 18, 0, 6));
         look.addView(languageRow());
+        Switch sa = makeSwitch(look, R.string.s_simple_anim, R.string.h_simple_anim);
+        sa.setChecked(prefs.getBoolean(Prefs.SIMPLE_ANIM, false));
+        sa.setOnCheckedChangeListener((b, on) -> {
+            prefs.edit().putBoolean(Prefs.SIMPLE_ANIM, on).apply();
+            recreate();                       // przejścia ustawiane przy budowie ekranu
+        });
+        addCommonSwitch(look, R.string.s_haptic, R.string.h_haptic, Prefs.HAPTIC, true);
 
         // ---- ekran i system
         LinearLayout sys = card(page, t(R.string.card_system), null);
+        meta(sys, R.drawable.ic_battery, R.string.tile_system);
         sysCard = sys;
         addCommonSwitch(sys, R.string.s_wake, R.string.h_wake, Prefs.WAKE_SCREEN, false);
         addCommonSwitch(sys, R.string.s_keep_on, R.string.h_keep_on, Prefs.KEEP_SCREEN_ON, false);
@@ -1517,7 +1573,29 @@ public class MainActivity extends Activity {
         batRow.setVisibility(batteryExempt() ? View.GONE : View.VISIBLE);
 
         // ---- kopia zapasowa
+        LinearLayout snd = meta(card(page, t(R.string.card_sound), t(R.string.h_sound)), R.drawable.ic_mode_media, R.string.tile_sound);
+        addLatencySelector(snd);
+        snd.addView(hint(t(R.string.sound_note)), lp(-1, -2, 0, 10, 0, 0));
+        addSlider(snd, R.string.s_reaction, R.string.h_reaction,
+                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
+
+        LinearLayout hear = meta(card(page, t(R.string.card_hearing), t(R.string.h_hearing)), R.drawable.ic_sc_calm, R.string.tile_hearing);
+        Switch hs = makeSwitch(hear, R.string.s_hear_protect, R.string.h_hear_protect);
+        hs.setChecked(prefs.getBoolean(Prefs.HEAR_PROTECT, true));
+        View hl = addSlider(hear, R.string.s_hear_limit, R.string.h_hear_limit, Prefs.HEAR_LIMIT_MIN, 15, 240, 15, false,
+                v -> v < 60 ? v + " min" : String.format(Locale.US, "%d h %02d min", v / 60, v % 60));
+        setActive(hl, hs.isChecked());
+        hs.setOnCheckedChangeListener((b, on) -> {
+            prefs.edit().putBoolean(Prefs.HEAR_PROTECT, on).apply();
+            setActive(hl, on);
+        });
+        int hd = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) * 1000
+                + java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR);
+        int hsec = prefs.getInt("hear_day", 0) == hd ? Math.max(prefs.getInt("hear_sec", 0), ListenService.hearLoudSec) : 0;
+        hear.addView(hint(t(R.string.hear_today, hsec / 60)), lp(-1, -2, 0, 10, 0, 0));
+
         LinearLayout bk = card(page, t(R.string.card_backup), t(R.string.h_backup));
+        meta(bk, R.drawable.ic_save, R.string.tile_backup);
         bkCard = bk;
         LinearLayout br = hbox();
         TextView exp = button(t(R.string.btn_export), R.drawable.ic_save, false);
@@ -1538,6 +1616,7 @@ public class MainActivity extends Activity {
 
         // ---- aktualizacje
         LinearLayout upd = card(page, t(R.string.card_updates), t(R.string.h_updates));
+        meta(upd, R.drawable.ic_update, R.string.tile_updates);
         updCard = upd;
         updateInfo = label(t(R.string.upd_installed, Updater.installedName(this)), 12, Theme.TEXT_DIM);
         upd.addView(updateInfo, lp(-1, -2, 0, 6, 0, 0));
@@ -1554,6 +1633,14 @@ public class MainActivity extends Activity {
 
     private final List<View> proCards = new ArrayList<>();
     private View lookCard, sysCard, bkCard, updCard;
+    private int topCards = 1;
+    /** Ikona i podpis kafelka ustawień dla każdej karty. */
+    private final java.util.Map<View, int[]> tileMeta = new java.util.HashMap<>();
+
+    private LinearLayout meta(LinearLayout card, int icon, int sub) {
+        tileMeta.put(card, new int[]{icon, sub});
+        return card;
+    }
 
     private LinearLayout proCard(LinearLayout parent, String title, String help) {
         LinearLayout c = card(parent, title, help);
@@ -1572,7 +1659,7 @@ public class MainActivity extends Activity {
     private void arrangeSettingsGrid(LinearLayout page) {
         List<LinearLayout> cards = new ArrayList<>();
         List<String> titles = new ArrayList<>();
-        for (int i = 2; i < page.getChildCount(); i++) {        // 0 = tryb, 1 = poziom ustawień
+        for (int i = topCards; i < page.getChildCount(); i++) {  // na górze: [tryb], poziom ustawień
             View v = page.getChildAt(i);
             if (!(v instanceof LinearLayout)) continue;
             LinearLayout c = (LinearLayout) v;
@@ -1676,28 +1763,53 @@ public class MainActivity extends Activity {
             pos++;
             final int idx = i;
             LinearLayout tile = vbox();
-            tile.setPadding(dp(14), dp(14), dp(12), dp(14));
+            tile.setPadding(dp(14), dp(12), dp(12), dp(12));
             tile.setBackground(plate(false, 12));
             tile.setMinimumHeight(dp(64));
             tile.setGravity(Gravity.CENTER_VERTICAL);
+            int[] mt = tileMeta.get(cards.get(i));
+            LinearLayout top = hbox();
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            if (mt != null) {
+                ImageView ic = new ImageView(this);
+                Drawable dr = getDrawable(mt[0]);
+                if (dr != null) { dr = dr.mutate(); dr.setTint(Theme.ACCENT_HOT); }
+                ic.setImageDrawable(dr);
+                top.addView(ic, new LinearLayout.LayoutParams(dp(18), dp(18)));
+            }
+            TextView go = label("›", 16, Theme.ACCENT_HOT);
+            go.setGravity(Gravity.END);
+            top.addView(go, new LinearLayout.LayoutParams(0, -2, 1));
+            tile.addView(top);
             TextView tt = label(titles.get(i), 11, Theme.TEXT);
             tt.setTypeface(condensed);
             tt.setLetterSpacing(0.12f);
-            tt.setMaxLines(2);
-            tile.addView(tt);
-            TextView go = label("›", 16, Theme.ACCENT_HOT);
-            go.setGravity(Gravity.END);
-            tile.addView(go, new LinearLayout.LayoutParams(-1, -2));
+            tt.setSingleLine(true);
+            tt.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            tile.addView(tt, lp(-1, -2, 0, 6, 0, 0));
+            if (mt != null) {
+                TextView st = label(t(mt[1]), 9, Theme.TEXT_FAINT);
+                st.setSingleLine(true);
+                st.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                tile.addView(st, lp(-1, -2, 0, 2, 0, 0));
+            }
             tile.setClickable(true);
             tile.setOnClickListener(v -> open.accept(idx));
             // stała wysokość — kafelek sam w rzędzie nie może się „zapaść”
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, dp(76), 1);
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, dp(84), 1);
             if (pos % 2 == 1) tl.setMarginEnd(dp(5)); else tl.setMarginStart(dp(5));
             row.addView(tile, tl);
         }
         if (pos % 2 == 1 && row != null) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         if (openSettingsCard >= 0 && openSettingsCard < cards.size()) open.accept(openSettingsCard);
         else showGrid[0].run();
+        // powrót do ekranu głównego — na górze i na dole ustawień
+        TextView homeTop = button("‹  " + t(R.string.btn_back_main), R.drawable.ic_tab_main, false);
+        homeTop.setOnClickListener(v -> selectTab(0));
+        page.addView(homeTop, 0, lp(-1, -2, 0, 14, 0, 0));
+        TextView homeBottom = button("‹  " + t(R.string.btn_back_main), R.drawable.ic_tab_main, false);
+        homeBottom.setOnClickListener(v -> selectTab(0));
+        page.addView(homeBottom, lp(-1, -2, 0, 18, 0, 0));
     }
 
     @Override
@@ -1892,6 +2004,41 @@ public class MainActivity extends Activity {
         batReset.setOnClickListener(v -> { BatteryStats.reset(this); refreshBattery(); });
         bat.addView(batReset, lp(-1, -2, 0, 12, 0, 0));
 
+        LinearLayout stc = card(page, t(R.string.card_stats), t(R.string.h_stats));
+        statBars = new View(this) {
+            final android.graphics.Paint bp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onMeasure(int w, int h) {
+                setMeasuredDimension(MeasureSpec.getSize(w), dp(84));
+            }
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                int n = statDays.length;
+                int max = 1;
+                for (int v : statDays) max = Math.max(max, v);
+                float w = getWidth(), h = getHeight(), lab = 14 * density, gap = 8 * density;
+                float bw = (w - gap * (n - 1)) / n;
+                bp.setTextSize(9 * density);
+                bp.setTextAlign(android.graphics.Paint.Align.CENTER);
+                for (int i = 0; i < n; i++) {
+                    float x = i * (bw + gap);
+                    float bh = (h - lab - 12 * density) * statDays[i] / max;
+                    bp.setColor(Theme.CTRL);
+                    c.drawRect(x, 12 * density, x + bw, h - lab, bp);
+                    bp.setColor(i == n - 1 ? Theme.ACCENT_HOT : Theme.ACCENT);
+                    c.drawRect(x, h - lab - bh, x + bw, h - lab, bp);
+                    bp.setColor(Theme.TEXT_FAINT);
+                    c.drawText(statLabels[i], x + bw / 2, h - 2 * density, bp);
+                    if (statDays[i] > 0) {
+                        bp.setColor(Theme.TEXT_DIM);
+                        c.drawText(String.valueOf(statDays[i]), x + bw / 2, h - lab - bh - 3 * density, bp);
+                    }
+                }
+            }
+        };
+        stc.addView(statBars, lp(-1, -2, 0, 10, 0, 0));
+        statText = label("", 11, Theme.TEXT_DIM);
+        statText.setLineSpacing(0, 1.2f);
+        stc.addView(statText, lp(-1, -2, 0, 8, 0, 0));
+
         LinearLayout hist = card(page, t(R.string.card_history), t(R.string.h_history));
         histText = label("", 11, Theme.TEXT_DIM);
         histText.setTypeface(Typeface.MONOSPACE);
@@ -2013,7 +2160,59 @@ public class MainActivity extends Activity {
 
     private TextView histText;
 
+    private View statBars;
+    private TextView statText;
+    private final int[] statDays = new int[7];
+    private final String[] statLabels = new String[7];
+
+    /** Statystyki z historii — liczone tylko przy wejściu w INFO. */
+    private void refreshStats() {
+        if (statText == null) return;
+        java.util.Arrays.fill(statDays, 0);
+        int[] hours = new int[24];
+        int[] types = new int[5];
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        cal.set(java.util.Calendar.MINUTE, 0);
+        cal.set(java.util.Calendar.SECOND, 0);
+        cal.set(java.util.Calendar.MILLISECOND, 0);
+        long today0 = cal.getTimeInMillis();
+        java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("EEE", Locale.getDefault());
+        for (int i = 0; i < 7; i++) {
+            statLabels[i] = df.format(new java.util.Date(today0 - (6 - i) * 86_400_000L));
+        }
+        int total = 0;
+        for (EventLog.Event e : EventLog.read(this, 2000)) {
+            if (e.type == 'C') {
+                try { int ty = Integer.parseInt(e.arg); if (ty > 0 && ty < 5) types[ty]++; } catch (Exception ignored) { }
+                continue;
+            }
+            if (e.type != 'D' && e.type != 'P' && e.type != 'A') continue;
+            long dayIdx = e.time >= today0 ? 6 : 6 - ((today0 - e.time) / 86_400_000L + 1);
+            if (dayIdx < 0) continue;
+            statDays[(int) dayIdx]++;
+            total++;
+            cal.setTimeInMillis(e.time);
+            hours[cal.get(java.util.Calendar.HOUR_OF_DAY)]++;
+        }
+        int peak = 0;
+        for (int h = 1; h < 24; h++) if (hours[h] > hours[peak]) peak = h;
+        StringBuilder b = new StringBuilder(t(R.string.stats_today, statDays[6]));
+        b.append("\n").append(t(R.string.stats_week, total));
+        if (total > 0) b.append("\n").append(t(R.string.stats_peak, String.format(Locale.US, "%02d:00–%02d:00", peak, (peak + 1) % 24)));
+        if (types[1] + types[2] + types[3] + types[4] > 0) {
+            b.append("\n").append(t(R.string.stats_types, types[1], types[2], types[3], types[4]));
+        }
+        int hd = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) * 1000
+                + java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR);
+        int hsec = prefs.getInt("hear_day", 0) == hd ? Math.max(prefs.getInt("hear_sec", 0), ListenService.hearLoudSec) : 0;
+        if (prefs.getBoolean(Prefs.HEAR_PROTECT, true)) b.append("\n").append(t(R.string.hear_today, hsec / 60));
+        statText.setText(b.toString());
+        statBars.invalidate();
+    }
+
     private void refreshHistory() {
+        refreshStats();
         if (histText == null) return;
         histText.setText(formatEvents(3));
     }
@@ -2127,6 +2326,14 @@ public class MainActivity extends Activity {
                 case 'Z': what = t(R.string.ev_sleep); break;
                 case 'U': what = t(R.string.ev_unplug); break;
                 case 'T': what = t(R.string.ev_test); break;
+                case 'C': {
+                    int ty = 0;
+                    try { ty = Integer.parseInt(e.arg); } catch (Exception ignored) { }
+                    int[] names = {0, R.string.s_type_speech, R.string.s_type_cry, R.string.s_type_tone, R.string.s_type_knock};
+                    if (ty <= 0 || ty > 4) continue;
+                    what = t(R.string.ev_type, t(names[ty]));
+                    break;
+                }
                 default: continue;
             }
             if (b.length() > 0) b.append('\n');
@@ -2879,8 +3086,68 @@ public class MainActivity extends Activity {
         head.addView(tt, new LinearLayout.LayoutParams(0, -2, 1));
         if (help != null) head.addView(helpIcon(help), helpLp());
         c.addView(head);
+        if (smoothAnim()) {
+            android.animation.LayoutTransition lt = new android.animation.LayoutTransition();
+            lt.enableTransitionType(android.animation.LayoutTransition.CHANGING);
+            lt.setDuration(180);
+            c.setLayoutTransition(lt);
+        }
         parent.addView(c, lp(-1, -2, 0, 14, 0, 0));
         return c;
+    }
+
+    private boolean smoothAnim() {
+        boolean on = prefs == null || !prefs.getBoolean(Prefs.SIMPLE_ANIM, false);
+        PowerButton.pulse = on;
+        return on;
+    }
+
+    /** Wibracja przy dotyku: krótki „tik” przy stuknięciu w dowolny przycisk / przełącznik. */
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+            downX = e.getRawX();
+            downY = e.getRawY();
+        }
+        float slop = 10 * density;
+        if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP && prefs != null
+                && prefs.getBoolean(Prefs.HAPTIC, true)
+                && Math.abs(e.getRawX() - downX) < slop && Math.abs(e.getRawY() - downY) < slop) {
+            View hit = findClickable(getWindow().getDecorView(), (int) e.getRawX(), (int) e.getRawY());
+            if (hit != null) hit.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP,
+                    android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        }
+        return super.dispatchTouchEvent(e);
+    }
+
+    private final int[] hitLoc = new int[2];
+    private float downX, downY;
+
+    private View findClickable(View v, int x, int y) {
+        if (v.getVisibility() != View.VISIBLE) return null;
+        v.getLocationOnScreen(hitLoc);
+        if (x < hitLoc[0] || y < hitLoc[1] || x >= hitLoc[0] + v.getWidth() || y >= hitLoc[1] + v.getHeight()) return null;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = g.getChildCount() - 1; i >= 0; i--) {
+                View r = findClickable(g.getChildAt(i), x, y);
+                if (r != null) return r;
+            }
+        }
+        // przewijane kontenery same są „klikalne” — nie wibruj przy przewijaniu
+        if (v.isClickable() && v.isEnabled() && !(v instanceof ScrollView) && !(v instanceof HorizontalScrollView)) return v;
+        return null;
+    }
+
+    /** Ikona zamiast kreski w nagłówku karty. */
+    private void cardIcon(LinearLayout card, int res) {
+        LinearLayout head = (LinearLayout) card.getChildAt(0);
+        ImageView ic = new ImageView(this);
+        Drawable d = getDrawable(res);
+        if (d != null) { d = d.mutate(); d.setTint(Theme.ACCENT); }
+        ic.setImageDrawable(d);
+        head.removeViewAt(0);
+        head.addView(ic, 0, new LinearLayout.LayoutParams(dp(16), dp(16)));
     }
 
     private TextView body(String s) {
@@ -3299,6 +3566,10 @@ public class MainActivity extends Activity {
             s = t(st, ListenService.testHits);
         } else {
             s = t(st);
+        }
+        if (on && ListenService.ducked && ListenService.soundType > 0 && Prefs.getBool(prefs, Prefs.SOUND_TYPES)) {
+            int[] tn = {0, R.string.s_type_speech, R.string.s_type_cry, R.string.s_type_tone, R.string.s_type_knock};
+            s = s + " · " + t(tn[ListenService.soundType]);
         }
         s = t(R.string.status_label, s).toUpperCase(Locale.getDefault());
         if (!s.contentEquals(statusText.getText())) statusText.setText(s);

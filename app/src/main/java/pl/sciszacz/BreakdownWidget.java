@@ -19,6 +19,7 @@ public class BreakdownWidget extends AppWidgetProvider {
 
     static void update(Context c) {
         AmbientWidget.update(c);      // drugi widżet (OTOCZENIE) odświeżany razem z tym
+        ListenTile.update(c);         // kafelek w szybkich ustawieniach
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
             int[] ids = m.getAppWidgetIds(new ComponentName(c, BreakdownWidget.class));
