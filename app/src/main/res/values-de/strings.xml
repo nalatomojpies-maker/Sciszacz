@@ -458,4 +458,9 @@
     <string name="sc_more">MEHR SZENARIEN</string>
     <string name="btn_back_settings">EINSTELLUNGEN</string>
     <string name="btn_history_open">GESAMTEN VERLAUF ZEIGEN</string>
+    <string name="level_q_title">WIE MÖCHTEST DU ES NUTZEN?</string>
+    <string name="level_q_sub">Wähle das Aussehen der App. Die Wahl wird gespeichert.</string>
+    <string name="level_easy_desc">Einfach und sofort startklar: wenige Tasten, die besten Einstellungen automatisch gewählt. Kurze Anleitung zum Start.</string>
+    <string name="level_pro_desc">Volle Kontrolle: alle Regler, Filter, Verstärkungs- und Latenzparameter, detaillierter Monitor.</string>
+    <string name="level_q_note">Du kannst es jederzeit in den EINSTELLUNGEN ändern.</string>
 </resources>

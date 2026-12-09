@@ -366,4 +366,9 @@ S = {
 "sc_more": "PLUS DE SCÉNARIOS",
 "btn_back_settings": "RÉGLAGES",
 "btn_history_open": "VOIR TOUT L'HISTORIQUE",
+"level_q_title": "COMMENT VOULEZ-VOUS L'UTILISER ?",
+"level_q_sub": "Choisissez l'apparence de l'appli. Votre choix est mémorisé.",
+"level_easy_desc": "Simple et prêt à l'emploi : quelques boutons, les meilleurs réglages choisis automatiquement. Un court tutoriel pour commencer.",
+"level_pro_desc": "Contrôle total : tous les curseurs, filtres, paramètres d'amplification et de latence, moniteur détaillé.",
+"level_q_note": "Modifiable à tout moment dans RÉGLAGES.",
 }

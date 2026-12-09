@@ -153,8 +153,11 @@ public class MainActivity extends Activity {
 
         if (!prefs.getBoolean(Prefs.WELCOME_SHOWN, false)) {
             showOnboarding();
-        } else if (!prefs.getBoolean(Prefs.TUTORIAL_SHOWN, false) && state == null) {
-            showTutorial(0);
+        } else if (!prefs.getBoolean(Prefs.UI_LEVEL_CHOSEN, false) && state == null) {
+            showLevelChooser();
+        } else if (!prefs.getBoolean(Prefs.UI_PRO, false)
+                && !prefs.getBoolean(Prefs.TUTORIAL_SHOWN, false) && state == null) {
+            showTutorial(0);                  // samouczek tylko w trybie ŁATWYM
         } else {
             // przy każdym uruchomieniu sprawdź w tle, czy jest nowa wersja
             if (state == null) checkUpdates(false);
@@ -538,9 +541,10 @@ public class MainActivity extends Activity {
         // wzmocnienie dB, redukcja szumu, ogranicznik dB, wyciszanie przerw, dół Hz, góra Hz
         int[][] vals = {{8, 3, -10, 2, 150, 6000}, {16, 4, -6, 3, 150, 6000}, {26, 5, -3, 3, 200, 7000}};
         int cur = Prefs.getInt(prefs, Prefs.AMB_GAIN);
+        int near = cur <= 11 ? 0 : cur <= 20 ? 1 : 2;      // najbliższy poziom
         for (int i = 0; i < 3; i++) {
             final int[] v = vals[i];
-            boolean sel = cur == v[0];
+            boolean sel = i == near;
             TextView b = label(t(names[i]), 11, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
             b.setTypeface(condensed);
             b.setLetterSpacing(0.14f);
@@ -1219,6 +1223,7 @@ public class MainActivity extends Activity {
                 if (prefs.getBoolean(Prefs.UI_PRO, false) == wantPro) return;
                 prefs.edit().putBoolean(Prefs.UI_PRO, wantPro).apply();
                 rebuildProfileViews();
+                if (!wantPro && !prefs.getBoolean(Prefs.TUTORIAL_SHOWN, false)) showTutorial(0);
             });
             lseg.addView(b, new LinearLayout.LayoutParams(0, dp(34), 1));
         }
@@ -1518,6 +1523,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (levelView != null) return;        // najpierw wybierz tryb
         if (historyView != null) { closeHistory(); return; }
         if (tutorial != null) { closeTutorial(); return; }
         if (openSettingsCard >= 0 && settingsBack != null && prefs.getInt(TAB, 0) == 1) { settingsBack.run(); return; }
@@ -1833,7 +1839,56 @@ public class MainActivity extends Activity {
         histText.setText(formatEvents(3));
     }
 
-    private View historyView;
+    private View historyView, levelView;
+
+    /** Pierwsze uruchomienie: ŁATWY czy PRO? Wybór jest zapamiętany, zmienisz go w USTAWIENIACH. */
+    private void showLevelChooser() {
+        if (levelView != null) frame.removeView(levelView);
+        LinearLayout root = vbox();
+        root.setBackgroundColor(Theme.BG);
+        root.setClickable(true);
+        root.setGravity(Gravity.CENTER_VERTICAL);
+        root.setPadding(dp(22), dp(24), dp(22), dp(24));
+        TextView h = label(t(R.string.level_q_title), 20, Theme.TEXT);
+        h.setTypeface(condensed);
+        h.setLetterSpacing(0.12f);
+        h.setGravity(Gravity.CENTER);
+        root.addView(h);
+        TextView sub = hint(t(R.string.level_q_sub));
+        sub.setGravity(Gravity.CENTER);
+        root.addView(sub, lp(-1, -2, 0, 8, 0, 18));
+        int[][] opts = {{R.string.ui_easy, R.string.level_easy_desc}, {R.string.ui_pro, R.string.level_pro_desc}};
+        for (int i = 0; i < 2; i++) {
+            final boolean pro = i == 1;
+            LinearLayout tile = vbox();
+            tile.setPadding(dp(18), dp(18), dp(18), dp(18));
+            tile.setBackground(pro ? plate(false, 12)
+                    : new Plate(density, Theme.SEL_BG, Theme.blend(Theme.SEL_BG, Theme.BG, 0.4f), Theme.ACCENT, Theme.ACCENT_HOT, 12));
+            TextView n = label(t(opts[i][0]), 22, pro ? Theme.TEXT : Theme.SEL_TEXT);
+            n.setTypeface(condensed);
+            n.setLetterSpacing(0.25f);
+            tile.addView(n);
+            TextView d = label(t(opts[i][1]), 12, Theme.TEXT_DIM);
+            d.setLineSpacing(0, 1.2f);
+            d.setPadding(0, dp(6), 0, 0);
+            tile.addView(d);
+            tile.setClickable(true);
+            tile.setOnClickListener(v -> {
+                prefs.edit().putBoolean(Prefs.UI_PRO, pro).putBoolean(Prefs.UI_LEVEL_CHOSEN, true).apply();
+                frame.removeView(levelView);
+                levelView = null;
+                rebuildProfileViews();
+                selectTab(0);
+                if (!pro && !prefs.getBoolean(Prefs.TUTORIAL_SHOWN, false)) showTutorial(0);
+            });
+            root.addView(tile, lp(-1, -2, 0, i == 0 ? 0 : 12, 0, 0));
+        }
+        TextView note = hint(t(R.string.level_q_note));
+        note.setGravity(Gravity.CENTER);
+        root.addView(note, lp(-1, -2, 0, 18, 0, 0));
+        levelView = root;
+        frame.addView(root, new FrameLayout.LayoutParams(-1, -1));
+    }
 
     /** Historia zdarzeń w osobnym oknie: przewijana lista, czyszczenie, WSTECZ. */
     private void showHistory() {
@@ -1995,7 +2050,7 @@ public class MainActivity extends Activity {
             onboardingRefresh.clear();
             selectTab(0);
             if (!hasMic()) toast(t(R.string.toast_no_mic_later));
-            if (!prefs.getBoolean(Prefs.TUTORIAL_SHOWN, false)) showTutorial(0);
+            showLevelChooser();
         });
         c.addView(go, lp(-1, -2, 0, 22, 0, 0));
 

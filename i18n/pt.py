@@ -366,4 +366,9 @@ S = {
 "sc_more": "MAIS CENÁRIOS",
 "btn_back_settings": "AJUSTES",
 "btn_history_open": "VER TODO O HISTÓRICO",
+"level_q_title": "COMO VOCÊ QUER USAR?",
+"level_q_sub": "Escolha a aparência do app. A escolha fica salva.",
+"level_easy_desc": "Simples e pronto para usar: poucos botões, os melhores ajustes escolhidos automaticamente. Um tutorial curto para começar.",
+"level_pro_desc": "Controle total: todos os controles, filtros, parâmetros de amplificação e latência, monitor detalhado.",
+"level_q_note": "Você pode mudar a qualquer momento em AJUSTES.",
 }

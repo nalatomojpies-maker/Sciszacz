@@ -366,4 +366,9 @@ S = {
 "sc_more": "MEHR SZENARIEN",
 "btn_back_settings": "EINSTELLUNGEN",
 "btn_history_open": "GESAMTEN VERLAUF ZEIGEN",
+"level_q_title": "WIE MÖCHTEST DU ES NUTZEN?",
+"level_q_sub": "Wähle das Aussehen der App. Die Wahl wird gespeichert.",
+"level_easy_desc": "Einfach und sofort startklar: wenige Tasten, die besten Einstellungen automatisch gewählt. Kurze Anleitung zum Start.",
+"level_pro_desc": "Volle Kontrolle: alle Regler, Filter, Verstärkungs- und Latenzparameter, detaillierter Monitor.",
+"level_q_note": "Du kannst es jederzeit in den EINSTELLUNGEN ändern.",
 }

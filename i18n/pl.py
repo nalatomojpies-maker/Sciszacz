@@ -382,4 +382,9 @@ S = {
 "sc_more": "WIĘCEJ SCENARIUSZY",
 "btn_back_settings": "USTAWIENIA",
 "btn_history_open": "POKAŻ CAŁĄ HISTORIĘ",
+"level_q_title": "JAK CHCESZ KORZYSTAĆ?",
+"level_q_sub": "Wybierz wygląd aplikacji. Wybór zostanie zapamiętany.",
+"level_easy_desc": "Proste i gotowe do użycia: kilka przycisków, najlepsze ustawienia dobrane automatycznie. Krótki samouczek na start.",
+"level_pro_desc": "Pełna kontrola: wszystkie suwaki, filtry, parametry wzmacniania i opóźnienia, szczegółowy monitor.",
+"level_q_note": "Zmienisz to w każdej chwili w USTAWIENIACH.",
 }

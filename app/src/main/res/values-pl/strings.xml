@@ -458,4 +458,9 @@
     <string name="sc_more">WIĘCEJ SCENARIUSZY</string>
     <string name="btn_back_settings">USTAWIENIA</string>
     <string name="btn_history_open">POKAŻ CAŁĄ HISTORIĘ</string>
+    <string name="level_q_title">JAK CHCESZ KORZYSTAĆ?</string>
+    <string name="level_q_sub">Wybierz wygląd aplikacji. Wybór zostanie zapamiętany.</string>
+    <string name="level_easy_desc">Proste i gotowe do użycia: kilka przycisków, najlepsze ustawienia dobrane automatycznie. Krótki samouczek na start.</string>
+    <string name="level_pro_desc">Pełna kontrola: wszystkie suwaki, filtry, parametry wzmacniania i opóźnienia, szczegółowy monitor.</string>
+    <string name="level_q_note">Zmienisz to w każdej chwili w USTAWIENIACH.</string>
 </resources>

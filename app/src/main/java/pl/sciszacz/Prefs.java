@@ -86,7 +86,8 @@ final class Prefs {
     static final String AUTO_OFF_DELAY_S = "auto_off_delay_s";  // 10..300 s
     // tryb aplikacji i interfejs
     static final String APP_MODE = "app_mode";           // 0 multimedia, 1 otoczenie
-    static final String UI_PRO = "ui_pro";               // false = ŁATWY, true = PRO
+    static final String UI_PRO = "ui_pro";
+    static final String UI_LEVEL_CHOSEN = "ui_level_chosen";  // wybór ŁATWY/PRO przy pierwszym uruchomieniu               // false = ŁATWY, true = PRO
     static final String SHOW_PLAYER = "show_player";
     static final String SHOW_VOLUME = "show_volume";
     // wzmacnianie otoczenia
@@ -202,7 +203,7 @@ final class Prefs {
             case DUCK_FADE_MS:    return calm ? 800 : 0;
             case FILTER_STRENGTH: return home ? 4 : calm ? 8 : 6;
             case PASS_GAIN_DB:    return 6;
-            case AMB_GAIN:        return home ? 15 : 12;
+            case AMB_GAIN:        return 16;      // = ŚREDNIE w trybie ŁATWYM
             case AMB_LOW:         return 150;
             case AMB_HIGH:        return 6000;
             case AMB_LIMIT:       return -6;
