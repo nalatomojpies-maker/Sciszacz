@@ -1491,30 +1491,6 @@ public class MainActivity extends Activity {
         if (passSw.isChecked()) mediaDeps.add(passBox);
         applyDetectDeps();
 
-        // ---- warunki otoczenia
-        LinearLayout env = proCard(page, t(R.string.card_env), t(R.string.h_env));
-        meta(env, R.drawable.ic_mode_ambient, R.string.tile_env);
-        envRow = hbox();
-        HorizontalScrollView envScroll = new HorizontalScrollView(this);
-        envScroll.setHorizontalScrollBarEnabled(false);
-        envScroll.addView(envRow);
-        env.addView(envScroll, lp(-1, -2, 0, 10, 0, 0));
-        fillEnvRow();
-        LinearLayout er = hbox();
-        TextView measure = button(t(R.string.btn_env_measure), R.drawable.ic_target, false);
-        measure.setOnClickListener(v -> {
-            if (!ListenService.running) { toast(t(R.string.toast_start_first)); return; }
-            pendingEnvSave = true;
-            ListenService.recalibrate = true;
-            toast(t(R.string.toast_env_measuring));
-        });
-        TextView saveEnv = button(t(R.string.btn_env_save), R.drawable.ic_save, false);
-        saveEnv.setOnClickListener(v -> askEnvName(Prefs.getInt(prefs, Prefs.GATE_DB),
-                Prefs.getInt(prefs, Prefs.THRESH_X10)));
-        er.addView(measure, weighted(0, 5));
-        er.addView(saveEnv, weighted(5, 0));
-        env.addView(er, lp(-1, -2, 0, 10, 0, 0));
-
         // ---- mikrofon
         LinearLayout mic = proCard(page, t(R.string.card_mic), null);
         meta(mic, R.drawable.ic_sc_watch, R.string.tile_mic);

@@ -60,6 +60,12 @@ final class Prefs {
     static final String AMB_LOWLAT = "amb_lowlat";       // wspólne: niskie opóźnienie odsłuchu
     static final String AMB_ALARM = "amb_alarm";         // alarm przy wykryciu dźwięku
 
+    static final String SOUND_TYPES = "sound_types";     // PRO: rozpoznawanie rodzaju dźwięku
+    static final String TYPE_SPEECH = "type_speech";
+    static final String TYPE_CRY = "type_cry";
+    static final String TYPE_TONE = "type_tone";         // dzwonki, alarmy, piszczące urządzenia
+    static final String TYPE_KNOCK = "type_knock";       // stukanie, pukanie
+
     private static final String[] INT_KEYS = {THRESH_X10, MIN_VOICE_MS, GATE_DB, FLOOR_SPEED,
             LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB,
             AMB_GAIN, AMB_LOW, AMB_HIGH, AMB_LIMIT, AMB_GATE, AMB_NR, AMB_REACT, AMB_BOOST, AMB_HOLD};
@@ -90,11 +96,6 @@ final class Prefs {
     static final String UI_PRO = "ui_pro";
     static final String UI_LEVEL_CHOSEN = "ui_level_chosen";  // wybór ŁATWY/PRO przy pierwszym uruchomieniu               // false = ŁATWY, true = PRO
     static final String SHOW_PLAYER = "show_player";
-    static final String SOUND_TYPES = "sound_types";     // PRO: rozpoznawanie rodzaju dźwięku
-    static final String TYPE_SPEECH = "type_speech";
-    static final String TYPE_CRY = "type_cry";
-    static final String TYPE_TONE = "type_tone";         // dzwonki, alarmy, piszczące urządzenia
-    static final String TYPE_KNOCK = "type_knock";       // stukanie, pukanie
     static final String HEAR_PROTECT = "hear_protect";   // ochrona słuchu
     static final String HEAR_LIMIT_MIN = "hear_limit_min";
     static final String SIMPLE_ANIM = "simple_anim";     // proste animacje (skok zamiast płynnych przejść)

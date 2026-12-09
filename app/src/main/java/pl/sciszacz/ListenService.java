@@ -805,7 +805,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         }
         int mx = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
         int vol = am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / mx;
-        boolean loudMusic = headphones && am.isMusicActive() && vol >= 70;
+        boolean loudMusic = headphonesOn && am.isMusicActive() && vol >= 70;
         boolean loudAmb = ambientMode && passGain > 0.01f && ambGainDb >= 20 && vol >= 50;
         if (!loudMusic && !loudAmb) return;
         hearSec++;
