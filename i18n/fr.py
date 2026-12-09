@@ -440,4 +440,8 @@ S = {
 "h_shake": "Secouez le téléphone (ex. dans la poche) : MÉDIAS — la musique se met en pause et vous entendez l'environnement dans les écouteurs ; ENVIRONNEMENT — l'amplification se coupe. Secouez à nouveau pour tout rétablir. Une courte vibration confirme. Le capteur de mouvement augmente légèrement la consommation.",
 "ev_shake_on": "Secousse — écoute de l'environnement",
 "ev_shake_off": "Secousse — retour",
+"s_replay_pre": "Secondes avant le son",
+"h_replay_pre": "Combien de secondes avant le son détecté garder (2–10 s).",
+"s_replay_post": "Secondes après le son",
+"h_replay_post": "Combien de secondes enregistrer encore après la détection (2–10 s).",
 }

@@ -310,6 +310,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         typeOn[T_KNOCK] = Prefs.getBool(p, Prefs.TYPE_KNOCK);
         hearProtect = p.getBoolean(Prefs.HEAR_PROTECT, true);
         replayOn = p.getBoolean(Prefs.REPLAY, true);
+        Replay.preSec = Prefs.getInt(p, Prefs.REPLAY_PRE);
+        Replay.postSec = Prefs.getInt(p, Prefs.REPLAY_POST);
         if (!replayOn) Replay.clear();
         boolean sh = p.getBoolean(Prefs.SHAKE, false);
         if (sh != shakeOn) { shakeOn = sh; if (main != null) main.post(this::registerShake); }

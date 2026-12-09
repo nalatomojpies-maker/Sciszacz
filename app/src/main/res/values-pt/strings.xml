@@ -532,4 +532,8 @@
     <string name="h_shake">Agite o celular (ex. no bolso): MÍDIA — a música pausa e você ouve o ambiente nos fones; AMBIENTE — a amplificação silencia. Agite de novo para voltar. Uma vibração curta confirma. O sensor de movimento aumenta um pouco o consumo.</string>
     <string name="ev_shake_on">Agitado — ouvindo o ambiente</string>
     <string name="ev_shake_off">Agitado — volta</string>
+    <string name="s_replay_pre">Segundos antes do som</string>
+    <string name="h_replay_pre">Quantos segundos antes do som detectado guardar (2–10 s).</string>
+    <string name="s_replay_post">Segundos depois do som</string>
+    <string name="h_replay_post">Quantos segundos continuar gravando após a detecção (2–10 s).</string>
 </resources>

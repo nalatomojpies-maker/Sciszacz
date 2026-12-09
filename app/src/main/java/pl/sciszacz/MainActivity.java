@@ -1563,7 +1563,17 @@ public class MainActivity extends Activity {
         LinearLayout snd = meta(card(page, t(R.string.card_sound), t(R.string.h_sound)), R.drawable.ic_mode_media, R.string.tile_sound);
         addLatencySelector(snd);
         snd.addView(hint(t(R.string.sound_note)), lp(-1, -2, 0, 10, 0, 0));
-        addCommonSwitch(snd, R.string.s_replay, R.string.h_replay, Prefs.REPLAY, true);
+        Switch rp = makeSwitch(snd, R.string.s_replay, R.string.h_replay);
+        rp.setChecked(prefs.getBoolean(Prefs.REPLAY, true));
+        LinearLayout rpBox = vbox();
+        snd.addView(rpBox);
+        addSlider(rpBox, R.string.s_replay_pre, R.string.h_replay_pre, Prefs.REPLAY_PRE, 2, 10, 1, false, v -> v + " s");
+        addSlider(rpBox, R.string.s_replay_post, R.string.h_replay_post, Prefs.REPLAY_POST, 2, 10, 1, false, v -> v + " s");
+        setActive(rpBox, rp.isChecked());
+        rp.setOnCheckedChangeListener((b, on) -> {
+            prefs.edit().putBoolean(Prefs.REPLAY, on).apply();
+            setActive(rpBox, on);
+        });
         addCommonSwitch(snd, R.string.s_shake, R.string.h_shake, Prefs.SHAKE, false);
         addSlider(snd, R.string.s_reaction, R.string.h_reaction,
                 Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
@@ -1704,9 +1714,7 @@ public class MainActivity extends Activity {
             LinearLayout c = cards.get(idx);
             if (c.getParent() != null) ((android.view.ViewGroup) c.getParent()).removeView(c);
             detail.addView(c, lp(-1, -2, 0, 6, 0, 0));
-            TextView back2 = button("‹  " + t(R.string.btn_back_settings), 0, false);
-            back2.setOnClickListener(v -> showGrid[0].run());
-            detail.addView(back2, lp(-1, -2, 0, 14, 0, 0));
+
             scroll.scrollTo(0, 0);
         };
         showGrid[0] = () -> {

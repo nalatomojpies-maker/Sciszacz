@@ -456,4 +456,8 @@ S = {
 "h_shake": "Potrząśnij telefonem (np. w kieszeni): MULTIMEDIA — muzyka się zatrzymuje i słyszysz otoczenie w słuchawkach; OTOCZENIE — wzmacnianie się wycisza. Kolejne potrząśnięcie przywraca wszystko. Krótka wibracja potwierdza. Czujnik ruchu nieznacznie zwiększa zużycie baterii.",
 "ev_shake_on": "Potrząśnięcie — słuchasz otoczenia",
 "ev_shake_off": "Potrząśnięcie — powrót",
+"s_replay_pre": "Sekundy przed dźwiękiem",
+"h_replay_pre": "Ile sekund sprzed wykrytego dźwięku zapamiętać (2–10 s).",
+"s_replay_post": "Sekundy po dźwięku",
+"h_replay_post": "Ile sekund po wykryciu jeszcze nagrywać (2–10 s).",
 }

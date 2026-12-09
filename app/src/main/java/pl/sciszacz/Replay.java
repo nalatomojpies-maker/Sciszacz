@@ -10,7 +10,8 @@ import android.media.AudioTrack;
  */
 final class Replay {
     private static final int RATE = 16000;
-    private static final int PRE = RATE * 6, POST = RATE * 5;
+    private static final int PRE = RATE * 10;            // pamięć: do 10 s wstecz
+    static volatile int preSec = 6, postSec = 5;          // ustawiane w opcjach (2–10 s)
     private static final short[] ring = new short[PRE];
     private static int ringPos;
     private static boolean ringFull;
@@ -39,12 +40,14 @@ final class Replay {
     /** Początek zdarzenia: skopiuj to, co było przed nim, i nagrywaj jeszcze chwilę. */
     static synchronized void mark() {
         if (postLeft > 0 || playing) return;       // trwa już zapis tego zdarzenia
-        int have = ringFull ? PRE : ringPos;
-        clip = new short[have + POST];
-        int start = ringFull ? ringPos : 0;
+        int want = Math.max(1, Math.min(10, preSec)) * RATE;
+        int have = Math.min(want, ringFull ? PRE : ringPos);
+        int post = Math.max(1, Math.min(10, postSec)) * RATE;
+        clip = new short[have + post];
+        int start = ((ringPos - have) % PRE + PRE) % PRE;
         for (int i = 0; i < have; i++) clip[i] = ring[(start + i) % PRE];
         clipLen = have;
-        postLeft = POST;
+        postLeft = post;
         clipTime = System.currentTimeMillis();
     }
 

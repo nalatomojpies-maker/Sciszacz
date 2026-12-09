@@ -440,4 +440,8 @@ S = {
 "h_shake": "Shake the phone (e.g. in your pocket): MEDIA — music pauses and you hear your surroundings in the headphones; SURROUNDINGS — amplification mutes. Shake again to restore. A short vibration confirms. The motion sensor slightly increases battery use.",
 "ev_shake_on": "Shake — hearing surroundings",
 "ev_shake_off": "Shake — back",
+"s_replay_pre": "Seconds before the sound",
+"h_replay_pre": "How many seconds before the detected sound to keep (2–10 s).",
+"s_replay_post": "Seconds after the sound",
+"h_replay_post": "How many seconds to keep recording after detection (2–10 s).",
 }

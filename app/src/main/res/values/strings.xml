@@ -533,4 +533,8 @@
     <string name="h_shake">Shake the phone (e.g. in your pocket): MEDIA — music pauses and you hear your surroundings in the headphones; SURROUNDINGS — amplification mutes. Shake again to restore. A short vibration confirms. The motion sensor slightly increases battery use.</string>
     <string name="ev_shake_on">Shake — hearing surroundings</string>
     <string name="ev_shake_off">Shake — back</string>
+    <string name="s_replay_pre">Seconds before the sound</string>
+    <string name="h_replay_pre">How many seconds before the detected sound to keep (2–10 s).</string>
+    <string name="s_replay_post">Seconds after the sound</string>
+    <string name="h_replay_post">How many seconds to keep recording after detection (2–10 s).</string>
 </resources>

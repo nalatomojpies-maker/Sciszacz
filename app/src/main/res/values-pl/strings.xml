@@ -532,4 +532,8 @@
     <string name="h_shake">Potrząśnij telefonem (np. w kieszeni): MULTIMEDIA — muzyka się zatrzymuje i słyszysz otoczenie w słuchawkach; OTOCZENIE — wzmacnianie się wycisza. Kolejne potrząśnięcie przywraca wszystko. Krótka wibracja potwierdza. Czujnik ruchu nieznacznie zwiększa zużycie baterii.</string>
     <string name="ev_shake_on">Potrząśnięcie — słuchasz otoczenia</string>
     <string name="ev_shake_off">Potrząśnięcie — powrót</string>
+    <string name="s_replay_pre">Sekundy przed dźwiękiem</string>
+    <string name="h_replay_pre">Ile sekund sprzed wykrytego dźwięku zapamiętać (2–10 s).</string>
+    <string name="s_replay_post">Sekundy po dźwięku</string>
+    <string name="h_replay_post">Ile sekund po wykryciu jeszcze nagrywać (2–10 s).</string>
 </resources>

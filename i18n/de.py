@@ -440,4 +440,8 @@ S = {
 "h_shake": "Schüttle das Handy (z. B. in der Tasche): MEDIEN — die Musik pausiert und du hörst die Umgebung in den Kopfhörern; UMGEBUNG — die Verstärkung wird stumm. Erneutes Schütteln stellt alles wieder her. Eine kurze Vibration bestätigt. Der Bewegungssensor erhöht den Akkuverbrauch leicht.",
 "ev_shake_on": "Schütteln — Umgebung hören",
 "ev_shake_off": "Schütteln — zurück",
+"s_replay_pre": "Sekunden vor dem Geräusch",
+"h_replay_pre": "Wie viele Sekunden vor dem erkannten Geräusch behalten werden (2–10 s).",
+"s_replay_post": "Sekunden nach dem Geräusch",
+"h_replay_post": "Wie viele Sekunden nach der Erkennung noch aufgenommen wird (2–10 s).",
 }

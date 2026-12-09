@@ -532,4 +532,8 @@
     <string name="h_shake">Agita el teléfono (p. ej. en el bolsillo): MULTIMEDIA — la música se pausa y oyes el entorno en los auriculares; ENTORNO — la amplificación se silencia. Agita otra vez para restaurar. Una vibración corta lo confirma. El sensor de movimiento aumenta un poco el consumo.</string>
     <string name="ev_shake_on">Agitado — oyes el entorno</string>
     <string name="ev_shake_off">Agitado — vuelta</string>
+    <string name="s_replay_pre">Segundos antes del sonido</string>
+    <string name="h_replay_pre">Cuántos segundos antes del sonido detectado guardar (2–10 s).</string>
+    <string name="s_replay_post">Segundos después del sonido</string>
+    <string name="h_replay_post">Cuántos segundos seguir grabando tras la detección (2–10 s).</string>
 </resources>
