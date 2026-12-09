@@ -359,7 +359,7 @@
     <string name="tut_done">FERTIG</string>
     <string name="tut_use">NUTZEN</string>
     <string name="tut_applied">Eingestellt: %1$s</string>
-    <string name="tut_sc_title">SZENARIEN</string>
+    <string name="tut_sc_title">BEISPIEL-SZENARIEN</string>
     <string name="tut_sc_hint">Tippe auf NUTZEN — die App stellt Modus, Profil und Reaktion ein. Dann START drücken.</string>
     <string name="sc_work_t">ARBEIT / BÜRO</string>
     <string name="sc_work_b">Musik am Schreibtisch. Kommt jemand und spricht, wird der Ton leise und kehrt danach sanft zurück.</string>

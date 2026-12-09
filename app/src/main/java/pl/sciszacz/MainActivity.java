@@ -2204,7 +2204,7 @@ public class MainActivity extends Activity {
             skip.setTypeface(condensed);
             skip.setLetterSpacing(0.15f);
             skip.setPadding(0, dp(8), dp(12), dp(8));
-            skip.setOnClickListener(v -> closeTutorial());
+            skip.setOnClickListener(v -> showScenarios());      // po pominięciu — przykładowe scenariusze
             nav.addView(skip, new LinearLayout.LayoutParams(0, -2, 1));
             if (step > 0) {
                 TextView back = label(t(R.string.tut_back), 11, Theme.TEXT_DIM);
@@ -2291,23 +2291,8 @@ public class MainActivity extends Activity {
         addScenario(c, R.drawable.ic_sc_work, R.string.sc_work_t, R.string.sc_work_b, 0, Prefs.PROFILE_WORK, 0, false);
         addScenario(c, R.drawable.ic_sc_home, R.string.sc_home_t, R.string.sc_home_b, 0, Prefs.PROFILE_HOME, 1, false);
         addScenario(c, R.drawable.ic_mode_ambient, R.string.sc_amb_t, R.string.sc_amb_b, 1, -1, 0, false);
-        // pozostałe po rozwinięciu — żeby na start nie było za dużo
-        LinearLayout more = vbox();
-        addScenario(more, R.drawable.ic_sc_alarm, R.string.sc_alarm_t, R.string.sc_alarm_b, 1, Prefs.PROFILE_HOME, 2, false);
-        addScenario(more, R.drawable.ic_sc_calm, R.string.sc_calm_t, R.string.sc_calm_b, 0, Prefs.PROFILE_CALM, 0, false);
-        TextView moreBtn = label("▾  " + t(R.string.sc_more), 11, Theme.ACCENT_HOT);
-        moreBtn.setTypeface(condensed);
-        moreBtn.setLetterSpacing(0.12f);
-        moreBtn.setGravity(Gravity.CENTER);
-        moreBtn.setPadding(0, dp(10), 0, dp(4));
-        more.setVisibility(View.GONE);
-        moreBtn.setOnClickListener(v -> {
-            boolean open = more.getVisibility() != View.VISIBLE;
-            more.setVisibility(open ? View.VISIBLE : View.GONE);
-            moreBtn.setText((open ? "▴  " : "▾  ") + t(R.string.sc_more));
-        });
-        c.addView(moreBtn, new LinearLayout.LayoutParams(-1, -2));
-        c.addView(more);
+        addScenario(c, R.drawable.ic_sc_alarm, R.string.sc_alarm_t, R.string.sc_alarm_b, 1, Prefs.PROFILE_HOME, 2, false);
+        addScenario(c, R.drawable.ic_sc_calm, R.string.sc_calm_t, R.string.sc_calm_b, 0, Prefs.PROFILE_CALM, 0, false);
         TextView warn = label(t(R.string.tut_responsible), 11, Theme.ACCENT_HOT);
         warn.setLineSpacing(0, 1.15f);
         c.addView(warn, lp(-1, -2, 0, 12, 0, 0));
@@ -3163,7 +3148,7 @@ public class MainActivity extends Activity {
         if (monOpen) {
             float trig = ListenService.triggerDb;
             if (!on) {                       // podgląd: typowe tło + próg z ustawień
-                float fl = ListenService.calFloorDb > -89f ? ListenService.calFloorDb : -62f;
+                float fl = ListenService.calFloorDb > -89f && ListenService.calFloorDb < -25f ? ListenService.calFloorDb : -62f;
                 trig = fl + Prefs.getInt(prefs, Prefs.THRESH_X10) / 10f;
             }
             meter.set(on, ListenService.levelDb, ListenService.floorDb, trig, voice);

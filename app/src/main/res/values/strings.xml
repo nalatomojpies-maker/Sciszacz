@@ -360,7 +360,7 @@
     <string name="tut_done">DONE</string>
     <string name="tut_use">USE</string>
     <string name="tut_applied">Set: %1$s</string>
-    <string name="tut_sc_title">SCENARIOS</string>
+    <string name="tut_sc_title">EXAMPLE SCENARIOS</string>
     <string name="tut_sc_hint">Tap USE and the app sets the mode, profile and reaction. Then press START.</string>
     <string name="sc_work_t">WORK / OFFICE</string>
     <string name="sc_work_b">Music at your desk. When someone comes over and talks, the sound fades and smoothly returns afterwards.</string>

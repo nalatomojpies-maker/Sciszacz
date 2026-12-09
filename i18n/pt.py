@@ -267,7 +267,7 @@ S = {
 "tut_done": "PRONTO",
 "tut_use": "USAR",
 "tut_applied": "Ajustado: %1$s",
-"tut_sc_title": "CENÁRIOS",
+"tut_sc_title": "CENÁRIOS DE EXEMPLO",
 "tut_sc_hint": "Toque em USAR e o app ajusta modo, perfil e reação. Depois toque em START.",
 "sc_work_t": "TRABALHO / ESCRITÓRIO",
 "sc_work_b": "Música na mesa. Quando alguém chega e fala, o som abaixa e depois volta suavemente.",

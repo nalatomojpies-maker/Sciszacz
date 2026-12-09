@@ -267,7 +267,7 @@ S = {
 "tut_done": "FERTIG",
 "tut_use": "NUTZEN",
 "tut_applied": "Eingestellt: %1$s",
-"tut_sc_title": "SZENARIEN",
+"tut_sc_title": "BEISPIEL-SZENARIEN",
 "tut_sc_hint": "Tippe auf NUTZEN — die App stellt Modus, Profil und Reaktion ein. Dann START drücken.",
 "sc_work_t": "ARBEIT / BÜRO",
 "sc_work_b": "Musik am Schreibtisch. Kommt jemand und spricht, wird der Ton leise und kehrt danach sanft zurück.",

@@ -267,7 +267,7 @@ S = {
 "tut_done": "DONE",
 "tut_use": "USE",
 "tut_applied": "Set: %1$s",
-"tut_sc_title": "SCENARIOS",
+"tut_sc_title": "EXAMPLE SCENARIOS",
 "tut_sc_hint": "Tap USE and the app sets the mode, profile and reaction. Then press START.",
 "sc_work_t": "WORK / OFFICE",
 "sc_work_b": "Music at your desk. When someone comes over and talks, the sound fades and smoothly returns afterwards.",

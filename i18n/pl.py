@@ -283,7 +283,7 @@ S = {
 "tut_done": "GOTOWE",
 "tut_use": "UŻYJ",
 "tut_applied": "Ustawiono: %1$s",
-"tut_sc_title": "SCENARIUSZE",
+"tut_sc_title": "PRZYKŁADOWE SCENARIUSZE",
 "tut_sc_hint": "Stuknij UŻYJ, a aplikacja ustawi tryb, profil i reakcję. Potem naciśnij START.",
 "sc_work_t": "PRACA / BIURO",
 "sc_work_b": "Muzyka przy biurku. Gdy ktoś podchodzi i mówi — dźwięk cichnie, po rozmowie płynnie wraca.",

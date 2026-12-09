@@ -359,7 +359,7 @@
     <string name="tut_done">GOTOWE</string>
     <string name="tut_use">UŻYJ</string>
     <string name="tut_applied">Ustawiono: %1$s</string>
-    <string name="tut_sc_title">SCENARIUSZE</string>
+    <string name="tut_sc_title">PRZYKŁADOWE SCENARIUSZE</string>
     <string name="tut_sc_hint">Stuknij UŻYJ, a aplikacja ustawi tryb, profil i reakcję. Potem naciśnij START.</string>
     <string name="sc_work_t">PRACA / BIURO</string>
     <string name="sc_work_b">Muzyka przy biurku. Gdy ktoś podchodzi i mówi — dźwięk cichnie, po rozmowie płynnie wraca.</string>

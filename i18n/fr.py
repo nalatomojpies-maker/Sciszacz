@@ -267,7 +267,7 @@ S = {
 "tut_done": "TERMINÉ",
 "tut_use": "UTILISER",
 "tut_applied": "Réglé : %1$s",
-"tut_sc_title": "SCÉNARIOS",
+"tut_sc_title": "EXEMPLES DE SCÉNARIOS",
 "tut_sc_hint": "Touchez UTILISER : l'appli règle le mode, le profil et la réaction. Puis appuyez sur START.",
 "sc_work_t": "TRAVAIL / BUREAU",
 "sc_work_b": "Musique au bureau. Quand quelqu'un vient vous parler, le son baisse puis revient en douceur.",

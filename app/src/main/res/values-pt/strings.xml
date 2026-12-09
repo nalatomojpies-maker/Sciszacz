@@ -359,7 +359,7 @@
     <string name="tut_done">PRONTO</string>
     <string name="tut_use">USAR</string>
     <string name="tut_applied">Ajustado: %1$s</string>
-    <string name="tut_sc_title">CENÁRIOS</string>
+    <string name="tut_sc_title">CENÁRIOS DE EXEMPLO</string>
     <string name="tut_sc_hint">Toque em USAR e o app ajusta modo, perfil e reação. Depois toque em START.</string>
     <string name="sc_work_t">TRABALHO / ESCRITÓRIO</string>
     <string name="sc_work_b">Música na mesa. Quando alguém chega e fala, o som abaixa e depois volta suavemente.</string>
