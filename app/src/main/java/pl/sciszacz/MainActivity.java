@@ -281,6 +281,7 @@ public class MainActivity extends Activity {
         boolean pro = prefs.getBoolean(Prefs.UI_PRO, false);
         boolean ambient = prefs.getInt(Prefs.APP_MODE, 0) == 1;
         detectDeps.clear();
+        sensFix = null;
         coachAppMode = buildAppModeRow(ambient);
         page.addView(coachAppMode, lp(-1, -2, 0, 12, 0, 0));
         coachProfiles = buildProfileRow();
@@ -336,29 +337,36 @@ public class MainActivity extends Activity {
         chipWrap.addView(chipScroll);
         page.addView(chipWrap, lp(-1, -2, 0, 10, 0, 0));
 
-        modeCard = card(page, t(R.string.s_mode).toUpperCase(Locale.getDefault()),
-                t(ambient ? R.string.h_mode_ambient : R.string.h_mode));
-        modeCard.setPadding(dp(16), dp(12), dp(16), dp(14));
-        addReactionSelector(modeCard, ambient, pro);
-        if (ambient) buildAmbientCard(page, pro);
+        meter = null;
+        readout = null;
+        monCard = null;
+        volLowHint = null;
+        ambLatency = null;
 
-        LinearLayout set = card(page, t(R.string.card_settings, Prefs.activeName(this)), t(R.string.h_card_detect));
-        setCard = set;
-        detectDeps.add(coachSens = addSlider(set, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 1, true,
-                v -> String.format(Locale.US, "%d%% · %.1f dB", Math.round((300 - v) * 100f / 270f), v / 10f)));
-        makeExact(lastSliderVal, Prefs.THRESH_X10);
-        detectDeps.add((View) addProfileSwitch(set, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE).getParent());
-        if (pro) detectDeps.add(addSlider(set, R.string.s_reaction, R.string.h_reaction,
-                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms"));
-        applyModeDeps();
-        TextView more = hint(t(pro ? R.string.more_settings : R.string.more_settings_easy));
-        more.setGravity(Gravity.CENTER);
-        set.addView(more, lp(-1, -2, 0, 14, 0, 0));
+        // 1. CZUŁOŚĆ — z monitorem (ŁATWY: przyciski poziomów, PRO: suwaki)
+        buildSensitivityCard(page, pro);
 
+        // 2. reakcja / opcje nasłuchu
+        if (ambient && !pro) {
+            buildListenOptionsEasy(page);
+        } else {
+            modeCard = card(page, t(R.string.s_mode).toUpperCase(Locale.getDefault()),
+                    t(ambient ? R.string.h_mode_ambient : R.string.h_mode));
+            modeCard.setPadding(dp(16), dp(12), dp(16), dp(14));
+            View detail = addReactionSelector(modeCard, ambient, pro);
+            if (!ambient) addPassthroughOption(modeCard, pro);
+            if (!pro) addExpander(modeCard, "ui_react_open", false, open -> keepGone(detail, !open));
+            if (ambient) buildAmbientCard(page, true);
+        }
 
+        // 3. PRO: pełny monitor
+        if (pro) buildMonitorCard(page);
+
+        // 4. tryb snu — zawsze na końcu
         LinearLayout sleepCard = card(page, t(R.string.card_sleep), t(R.string.h_sleep));
         coachSleep = sleepCard;
         sleepCard.setPadding(dp(16), dp(12), dp(16), dp(12));
+        sleepCard.addView(hint(t(R.string.sleep_desc)), lp(-1, -2, 0, 4, 0, 0));
         sleepSeg = hbox();
         sleepSeg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
         sleepSeg.setPadding(dp(2), dp(2), dp(2), dp(2));
@@ -369,6 +377,218 @@ public class MainActivity extends Activity {
         sleepCard.addView(sleepInfo, new LinearLayout.LayoutParams(-1, dp(16)));
         paintSleep();
 
+        applyMainSizes();
+        applyDetectDeps();
+    }
+
+    private interface OnOpen { void set(boolean open); }
+
+    /** Strzałka w nagłówku karty: rozwija / zwija część karty. Stan zapamiętany pod kluczem. */
+    private void addExpander(LinearLayout card, String key, boolean def, OnOpen cb) {
+        LinearLayout head = (LinearLayout) card.getChildAt(0);
+        TextView chev = label("", 10, Theme.TEXT);
+        chev.setGravity(Gravity.CENTER);
+        chev.setBackground(plate(false, 4));
+        chev.setContentDescription(t(R.string.cd_collapse));
+        Drawable d = getDrawable(R.drawable.ic_chevron);
+        if (d != null) {
+            d = d.mutate();
+            d.setTint(Theme.ACCENT);
+            d.setBounds(0, 0, dp(16), dp(16));
+            chev.setCompoundDrawablesRelative(d, null, null, null);
+            chev.setPaddingRelative(dp(5), 0, 0, 0);
+        }
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(28), dp(24));
+        l.setMarginStart(dp(7));
+        l.gravity = Gravity.CENTER_VERTICAL;
+        head.addView(chev, l);
+        Runnable apply = () -> {
+            boolean open = prefs.getBoolean(key, def);
+            chev.setRotation(open ? 0 : -90);
+            cb.set(open);
+            applyDetectDeps();
+        };
+        apply.run();
+        chev.setOnClickListener(v -> {
+            prefs.edit().putBoolean(key, !prefs.getBoolean(key, def)).apply();
+            apply.run();
+        });
+        head.setOnClickListener(v -> chev.performClick());
+    }
+
+    // ---- poziomy czułości w trybie ŁATWYM: % czułości → próg (THRESH_X10)
+    private static final int[] SENS_PCT = {40, 70, 90};
+    private static int threshForPct(int pct) { return Math.round(300 - pct * 2.7f); }
+
+    /** Karta CZUŁOŚĆ: monitor (stuknij = własny próg) + NISKA/ŚREDNIA/WYSOKA/AUTO albo suwaki. */
+    private void buildSensitivityCard(LinearLayout page, boolean pro) {
+        LinearLayout c = card(page, t(R.string.card_settings, Prefs.activeName(this)), t(R.string.h_card_detect));
+        setCard = c;
+        coachSens = c;
+        LinearLayout body = vbox();
+        c.addView(body);
+        detectDeps.add(body);
+
+        if (!pro) {                       // ŁATWY: uproszczony monitor w karcie czułości (PRO ma pełny niżej)
+            meter = new LevelMeter(this);
+            meter.setClickable(true);
+            meter.setOnTouchListener((v, e) -> {
+                if (e.getAction() == android.view.MotionEvent.ACTION_UP) {
+                    setThresholdFromMeter(e.getX());
+                    if (sensPaint != null) sensPaint.run();
+                }
+                return true;
+            });
+            coachCal = meter;
+            body.addView(meter, lp(-1, -2, 0, 8, 0, 0));
+            TextView mh = hint(t(R.string.meter_tap_hint));
+            mh.setGravity(Gravity.CENTER);
+            body.addView(mh, lp(-1, -2, 0, 2, 0, 0));
+        }
+
+        LinearLayout sliders = vbox();
+        View sens = addSlider(sliders, R.string.s_sensitivity, R.string.h_sensitivity, Prefs.THRESH_X10, 30, 300, 1, true,
+                v -> String.format(Locale.US, "%d%% · %.1f dB", Math.round((300 - v) * 100f / 270f), v / 10f));
+        makeExact(lastSliderVal, Prefs.THRESH_X10);
+        Switch ad = addProfileSwitch(sliders, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
+        if (pro) addSlider(sliders, R.string.s_reaction, R.string.h_reaction,
+                Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
+
+        if (pro) {
+            body.addView(sliders);
+            sensPaint = null;
+            return;
+        }
+
+        // ŁATWY: cztery przyciski
+        LinearLayout seg = hbox();
+        seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        seg.setPadding(dp(2), dp(2), dp(2), dp(2));
+        int[] names = {R.string.sens_low, R.string.sens_mid, R.string.sens_high, R.string.sens_auto};
+        TextView[] items = new TextView[4];
+        sensPaint = () -> {
+            boolean adapt = Prefs.getBool(prefs, Prefs.ADAPTIVE);
+            int th = Prefs.getInt(prefs, Prefs.THRESH_X10);
+            for (int i = 0; i < 4; i++) {
+                boolean sel = i == 3 ? adapt : !adapt && th == threshForPct(SENS_PCT[i]);
+                items[i].setTextColor(sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+                items[i].setBackground(sel ? new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6) : null);
+            }
+        };
+        for (int i = 0; i < 4; i++) {
+            final int idx = i;
+            TextView b = label(t(names[i]), 11, Theme.TEXT_DIM);
+            b.setTypeface(condensed);
+            b.setLetterSpacing(0.14f);
+            b.setGravity(Gravity.CENTER);
+            b.setSingleLine(true);
+            fitText(b, 7, 11);
+            b.setOnClickListener(v -> {
+                if (idx == 3) {
+                    Prefs.putBool(prefs, Prefs.ADAPTIVE, true);
+                    Prefs.putInt(prefs, Prefs.THRESH_X10, threshForPct(70));
+                } else {
+                    Prefs.putBool(prefs, Prefs.ADAPTIVE, false);
+                    Prefs.putInt(prefs, Prefs.THRESH_X10, threshForPct(SENS_PCT[idx]));
+                }
+                List<Runnable> g = sliderSync.get(Prefs.THRESH_X10);
+                if (g != null) for (Runnable r : new ArrayList<>(g)) r.run();
+                ad.setChecked(Prefs.getBool(prefs, Prefs.ADAPTIVE));
+                sensPaint.run();
+            });
+            items[i] = b;
+            seg.addView(b, new LinearLayout.LayoutParams(0, dp(34), 1));
+        }
+        body.addView(seg, lp(-1, -2, 0, 10, 0, 0));
+        body.addView(sliders);
+        sensPaint.run();
+        // po rozwinięciu: przyciski nieaktywne, widać suwaki
+        sensFix = () -> {
+            boolean amb = prefs.getInt(Prefs.APP_MODE, 0) == 1;
+            boolean det = !amb || Prefs.getInt(prefs, Prefs.AMB_REACT) != 0;
+            setActive(seg, det && !prefs.getBoolean("ui_sens_open", false));
+        };
+        addExpander(c, "ui_sens_open", false, open -> {
+            keepGone(sliders, !open);
+            if (!open) sensPaint.run();
+        });
+    }
+
+    private Runnable sensPaint, sensFix;
+
+    /** MULTIMEDIA: „Wzmocnij otoczenie” — gdy muzyka cichnie, słyszysz otoczenie w słuchawkach. */
+    private void addPassthroughOption(LinearLayout card, boolean pro) {
+        Switch pass = addProfileSwitch(card, R.string.s_passthrough, R.string.h_passthrough, Prefs.PASSTHROUGH);
+        if (pro) {
+            View gain = addSlider(card, R.string.s_pass_gain, R.string.h_pass_gain, Prefs.PASS_GAIN_DB, 0, 18, 1, false,
+                    v -> "+" + v + " dB");
+            linkSwitch(pass, Prefs.PASSTHROUGH, gain);
+        }
+    }
+
+    /** ŁATWY + OTOCZENIE: jedna karta „Opcje nasłuchu” z najlepszymi ustawieniami. */
+    private void buildListenOptionsEasy(LinearLayout page) {
+        LinearLayout c = card(page, t(R.string.card_listen_opts), t(R.string.h_listen_opts));
+        modeCard = c;
+        c.addView(labelRow(t(R.string.s_amb_level), t(R.string.h_amb_level), null), lp(-1, -2, 0, 10, 0, 4));
+        LinearLayout seg = hbox();
+        seg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        seg.setPadding(dp(2), dp(2), dp(2), dp(2));
+        int[] names = {R.string.amb_lvl_low, R.string.amb_lvl_mid, R.string.amb_lvl_high};
+        // wzmocnienie dB, redukcja szumu, ogranicznik dB, wyciszanie przerw, dół Hz, góra Hz
+        int[][] vals = {{8, 3, -10, 2, 150, 6000}, {16, 4, -6, 3, 150, 6000}, {26, 5, -3, 3, 200, 7000}};
+        int cur = Prefs.getInt(prefs, Prefs.AMB_GAIN);
+        for (int i = 0; i < 3; i++) {
+            final int[] v = vals[i];
+            boolean sel = cur == v[0];
+            TextView b = label(t(names[i]), 11, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            b.setTypeface(condensed);
+            b.setLetterSpacing(0.14f);
+            b.setGravity(Gravity.CENTER);
+            b.setSingleLine(true);
+            fitText(b, 7, 11);
+            if (sel) b.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            b.setOnClickListener(x -> {
+                Prefs.putInt(prefs, Prefs.AMB_GAIN, v[0]);
+                Prefs.putInt(prefs, Prefs.AMB_NR, v[1]);
+                Prefs.putInt(prefs, Prefs.AMB_LIMIT, v[2]);
+                Prefs.putInt(prefs, Prefs.AMB_GATE, v[3]);
+                Prefs.putInt(prefs, Prefs.AMB_LOW, v[4]);
+                Prefs.putInt(prefs, Prefs.AMB_HIGH, v[5]);
+                rebuildProfileViews();
+            });
+            seg.addView(b, new LinearLayout.LayoutParams(0, dp(34), 1));
+        }
+        c.addView(seg);
+        volLowHint = label("", 10, Theme.ACCENT_HOT);
+        c.addView(volLowHint, lp(-1, -2, 0, 4, 0, 0));
+
+        Switch ll = makeSwitch(c, R.string.s_amb_lowlat, R.string.h_amb_lowlat);
+        ll.setChecked(Prefs.getInt(prefs, Prefs.AMB_LATENCY) <= 1);
+        ll.setOnCheckedChangeListener((b, on) -> Prefs.putInt(prefs, Prefs.AMB_LATENCY, on ? 1 : 2));
+        ambLatency = label("", 10, Theme.TEXT_FAINT);
+        ambLatency.setTypeface(mono);
+        c.addView(ambLatency, lp(-1, -2, 0, 2, 0, 0));
+
+        // alarm po wykryciu dźwięku
+        Switch al = makeSwitch(c, R.string.s_amb_alarm, R.string.h_amb_alarm);
+        al.setChecked(Prefs.getInt(prefs, Prefs.AMB_REACT) == 2);
+        LinearLayout opts = vbox();
+        opts.setPaddingRelative(dp(14), 0, 0, 0);
+        c.addView(opts);
+        addProfileSwitch(opts, R.string.s_alarm_vibrate, R.string.h_alarm_vibrate, Prefs.ALARM_VIBRATE);
+        if (hasFlash()) addProfileSwitch(opts, R.string.s_alarm_flash, R.string.h_alarm_flash, Prefs.ALARM_FLASH);
+        addProfileSwitch(opts, R.string.s_alarm_wake, R.string.h_alarm_wake, Prefs.ALARM_WAKE);
+        keepGone(opts, !al.isChecked());
+        al.setOnCheckedChangeListener((b, on) -> {
+            Prefs.putInt(prefs, Prefs.AMB_REACT, on ? 2 : 0);
+            keepGone(opts, !on);
+            applyDetectDeps();
+        });
+    }
+
+    /** PRO: pełny monitor z kalibracją i odczytami. */
+    private void buildMonitorCard(LinearLayout page) {
         LinearLayout mon = card(page, t(R.string.card_monitor), t(R.string.h_monitor));
         LinearLayout monHead = (LinearLayout) mon.getChildAt(0);
         TextView cal = label("", 10, Theme.TEXT);
@@ -391,28 +611,27 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams calLp = new LinearLayout.LayoutParams(dp(28), dp(24));
         calLp.gravity = Gravity.CENTER_VERTICAL;
         monHead.addView(cal, monHead.getChildCount() - 1, calLp);
-        coachCal = cal;
-        meter = new LevelMeter(this);
-        meter.setClickable(true);
-        meter.setOnTouchListener((v, e) -> {
+        // drugi miernik: w PRO szczegółowy, z odczytami
+        LevelMeter m2 = new LevelMeter(this);
+        m2.setClickable(true);
+        m2.setOnTouchListener((v, e) -> {
             if (e.getAction() == android.view.MotionEvent.ACTION_UP) setThresholdFromMeter(e.getX());
             return true;
         });
-        mon.addView(meter, lp(-1, -2, 0, 6, 0, 0));
+        mon.addView(m2, lp(-1, -2, 0, 6, 0, 0));
+        meter = m2;
+        coachCal = m2;
         readout = label("", 9, Theme.TEXT_FAINT);
         readout.setTypeface(Typeface.MONOSPACE);
         readout.setMaxLines(2);
         readout.setIncludeFontPadding(false);
         readout.setLineSpacing(0, 1f);
-        // sztywna wysokość w pikselach — znaki z innych krojów (np. ✕) nie zmienią rozmiaru monitora
         mon.addView(readout, new LinearLayout.LayoutParams(-1, dp(26)));
         monCard = mon;
-
         makeCollapsible(monCard, "ui_mon_collapsed", null);
-        makeCollapsible(setCard, "ui_set_collapsed", null);
-        applyMainSizes();
-        applyDetectDeps();
     }
+
+    private TextView volLowHint;
 
     /** Dwie duże płytki: MULTIMEDIA (ściszanie odtwarzania) i OTOCZENIE (wzmacnianie dźwięków wokół). */
     private View buildAppModeRow(boolean ambient) {
@@ -490,12 +709,34 @@ public class MainActivity extends Activity {
             seg.addView(b, new LinearLayout.LayoutParams(0, dp(26), 1));
         }
         c.addView(seg);
-        addSlider(c, R.string.s_amb_gain, R.string.h_amb_gain, Prefs.AMB_GAIN, 0, 30, 1, false, v -> "+" + v + " dB");
+        addSlider(c, R.string.s_amb_gain, R.string.h_amb_gain, Prefs.AMB_GAIN, 0, 40, 1, false, v -> "+" + v + " dB");
         addSlider(c, R.string.s_amb_nr, R.string.h_amb_nr, Prefs.AMB_NR, 0, 10, 1, false,
                 v -> v == 0 ? t(R.string.sleep_off) : v + "/10");
-        Switch ll = makeSwitch(c, R.string.s_amb_lowlat, R.string.h_amb_lowlat);
-        ll.setChecked(prefs.getBoolean(Prefs.AMB_LOWLAT, true));
-        ll.setOnCheckedChangeListener((b, on) -> prefs.edit().putBoolean(Prefs.AMB_LOWLAT, on).apply());
+        // opóźnienie / jakość: krótsze porcje = mniej echa, dłuższe = stabilniej (mniej trzasków)
+        c.addView(labelRow(t(R.string.s_amb_latency), t(R.string.h_amb_latency), null), lp(-1, -2, 0, 14, 0, 4));
+        LinearLayout lseg = hbox();
+        lseg.setBackground(new Plate(density, Theme.CTRL, Theme.CTRL, Theme.CARD_STROKE, 0, 8));
+        lseg.setPadding(dp(2), dp(2), dp(2), dp(2));
+        int[] ln = {R.string.lat_low, R.string.lat_std, R.string.lat_quality};
+        int curLat = Prefs.getInt(prefs, Prefs.AMB_LATENCY);
+        for (int i = 0; i < 3; i++) {
+            final int lv = i;
+            boolean sel = i == curLat;
+            TextView b = label(t(ln[i]), 10, sel ? Theme.SEL_TEXT : Theme.TEXT_DIM);
+            b.setTypeface(condensed);
+            b.setGravity(Gravity.CENTER);
+            b.setSingleLine(true);
+            fitText(b, 7, 10);
+            if (sel) b.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+            b.setOnClickListener(x -> {
+                Prefs.putInt(prefs, Prefs.AMB_LATENCY, lv);
+                rebuildProfileViews();
+            });
+            lseg.addView(b, new LinearLayout.LayoutParams(0, dp(28), 1));
+        }
+        c.addView(lseg);
+        volLowHint = label("", 10, Theme.ACCENT_HOT);
+        c.addView(volLowHint, lp(-1, -2, 0, 4, 0, 0));
         ambLatency = label("", 10, Theme.TEXT_FAINT);
         ambLatency.setTypeface(mono);
         c.addView(ambLatency, lp(-1, -2, 0, 2, 0, 0));
@@ -631,8 +872,7 @@ public class MainActivity extends Activity {
 
     /** Im więcej sekcji zwiniętych, tym większe START/STOP i sterowanie dźwiękiem. */
     private void applyMainSizes() {
-        int n = (prefs.getBoolean("ui_mon_collapsed", false) ? 1 : 0)
-                + (prefs.getBoolean("ui_set_collapsed", false) ? 1 : 0);
+        int n = 0;
         int[] powerH = {82, 118, 160};
         int[] mediaH = {58, 72, 92};
         int[] iconS = {26, 30, 38};
@@ -862,7 +1102,7 @@ public class MainActivity extends Activity {
      * „Po wykryciu dźwięku”: MULTIMEDIA — WYCISZ / PAUZA / STOP, OTOCZENIE — NIC / WZMOCNIJ / ALARM.
      * Pod wybraną opcją rozwijają się tylko jej ustawienia.
      */
-    private void addReactionSelector(LinearLayout parent, boolean ambient, boolean pro) {
+    private View addReactionSelector(LinearLayout parent, boolean ambient, boolean pro) {
         int[] names = ambient
                 ? new int[]{R.string.react_nothing, R.string.react_boost, R.string.react_alarm}
                 : new int[]{R.string.mode_duck, R.string.mode_pause, R.string.mode_stop};
@@ -908,6 +1148,7 @@ public class MainActivity extends Activity {
         parent.addView(seg, lp(-1, -2, 0, 10, 0, 0));
         parent.addView(detail);
         paint[0].run();
+        return detail;
     }
 
     private void fillReactionDetail(LinearLayout d, boolean ambient, int m, boolean pro) {
@@ -935,6 +1176,7 @@ public class MainActivity extends Activity {
             addProfileSwitch(d, R.string.s_alarm_beep, R.string.h_alarm_beep, Prefs.ALARM_BEEP);
             addProfileSwitch(d, R.string.s_alarm_ring, R.string.h_alarm_ring, Prefs.ALARM_RING);
             if (hasFlash()) addProfileSwitch(d, R.string.s_alarm_flash, R.string.h_alarm_flash, Prefs.ALARM_FLASH);
+            addProfileSwitch(d, R.string.s_alarm_wake, R.string.h_alarm_wake, Prefs.ALARM_WAKE);
             Switch fs = addProfileSwitch(d, R.string.s_alarm_fullscreen, R.string.h_alarm_fullscreen, Prefs.ALARM_FULLSCREEN);
             fs.setOnCheckedChangeListener((b, on) -> {
                 Prefs.putBool(prefs, Prefs.ALARM_FULLSCREEN, on);
@@ -991,19 +1233,6 @@ public class MainActivity extends Activity {
             rebuildProfileViews();
             buildInfoTab();
         });
-
-        // ---- ŁATWY: kalibracja tła (w PRO jest w karcie wykrywania)
-        if (!pro) {
-            LinearLayout ec = card(page, t(R.string.card_detect, prof), null);
-            addProfileSwitch(ec, R.string.s_adaptive, R.string.h_adaptive, Prefs.ADAPTIVE);
-            TextView ecal = button(t(R.string.btn_calibrate), R.drawable.ic_target, false);
-            ecal.setOnClickListener(v -> {
-                if (!ListenService.running) { toast(t(R.string.toast_start_first)); return; }
-                ListenService.recalibrate = true;
-                toast(t(R.string.toast_calibrating));
-            });
-            ec.addView(withHelp(ecal, t(R.string.h_calibrate)), lp(-1, -2, 0, 14, 0, 0));
-        }
 
         // ---- widok ekranu głównego
         LinearLayout view = card(page, t(R.string.card_view), null);
@@ -1186,13 +1415,112 @@ public class MainActivity extends Activity {
         LinearLayout upd = card(page, t(R.string.card_updates), t(R.string.h_updates));
         updateInfo = label(t(R.string.upd_installed, Updater.installedName(this)), 12, Theme.TEXT_DIM);
         upd.addView(updateInfo, lp(-1, -2, 0, 6, 0, 0));
-        updateBtn = button(pendingRelease != null ? t(R.string.btn_install, "1." + pendingRelease.versionCode)
+        updateBtn = button(pendingRelease != null ? t(R.string.btn_install, "0.70 (" + pendingRelease.versionCode + ")")
                 : t(R.string.btn_check_updates), R.drawable.ic_update, pendingRelease != null);
         updateBtn.setOnClickListener(v -> {
             if (pendingRelease != null) startUpdate();
             else checkUpdates(true);
         });
         upd.addView(updateBtn, lp(-1, -2, 0, 12, 0, 0));
+
+        arrangeSettingsGrid(page);
+    }
+
+    /** Która karta ustawień jest otwarta (−1 = siatka). Zostaje po przebudowie ekranu. */
+    private int openSettingsCard = -1;
+    private Runnable settingsBack;
+
+    /**
+     * Ustawienia jako siatka kafelków (2 w rzędzie) — stuknięcie otwiera jedną kartę, WSTECZ wraca.
+     * Karta „Poziom ustawień” zostaje na górze. Krócej się przewija.
+     */
+    private void arrangeSettingsGrid(LinearLayout page) {
+        List<LinearLayout> cards = new ArrayList<>();
+        List<String> titles = new ArrayList<>();
+        for (int i = 1; i < page.getChildCount(); i++) {        // 0 = poziom ustawień
+            View v = page.getChildAt(i);
+            if (!(v instanceof LinearLayout)) continue;
+            LinearLayout c = (LinearLayout) v;
+            View h = c.getChildAt(0);
+            String title = "";
+            if (h instanceof LinearLayout) {
+                for (int k = 0; k < ((LinearLayout) h).getChildCount(); k++) {
+                    View x = ((LinearLayout) h).getChildAt(k);
+                    if (x instanceof TextView && ((TextView) x).getText().length() > 1) {
+                        title = ((TextView) x).getText().toString();
+                        break;
+                    }
+                }
+            }
+            cards.add(c);
+            titles.add(title);
+        }
+        for (LinearLayout c : cards) page.removeView(c);
+
+        LinearLayout grid = vbox();
+        page.addView(grid, lp(-1, -2, 0, 14, 0, 0));
+        LinearLayout detail = vbox();
+        page.addView(detail);
+
+        Runnable[] showGrid = new Runnable[1];
+        java.util.function.IntConsumer open = idx -> {
+            openSettingsCard = idx;
+            grid.setVisibility(View.GONE);
+            detail.removeAllViews();
+            TextView back = label("‹  " + t(R.string.btn_back_settings), 12, Theme.ACCENT_HOT);
+            back.setTypeface(condensed);
+            back.setLetterSpacing(0.15f);
+            back.setPadding(dp(4), dp(10), dp(12), dp(4));
+            back.setOnClickListener(v -> showGrid[0].run());
+            detail.addView(back, new LinearLayout.LayoutParams(-2, -2));
+            LinearLayout c = cards.get(idx);
+            if (c.getParent() != null) ((android.view.ViewGroup) c.getParent()).removeView(c);
+            detail.addView(c, lp(-1, -2, 0, 6, 0, 0));
+            scroll.scrollTo(0, 0);
+        };
+        showGrid[0] = () -> {
+            openSettingsCard = -1;
+            detail.removeAllViews();
+            grid.setVisibility(View.VISIBLE);
+        };
+        settingsBack = () -> { if (openSettingsCard >= 0) showGrid[0].run(); };
+
+        LinearLayout row = null;
+        for (int i = 0; i < cards.size(); i++) {
+            if (i % 2 == 0) {
+                row = hbox();
+                grid.addView(row, lp(-1, -2, 0, i == 0 ? 0 : 10, 0, 0));
+            }
+            final int idx = i;
+            LinearLayout tile = vbox();
+            tile.setPadding(dp(14), dp(14), dp(12), dp(14));
+            tile.setBackground(plate(false, 12));
+            tile.setMinimumHeight(dp(64));
+            tile.setGravity(Gravity.CENTER_VERTICAL);
+            TextView tt = label(titles.get(i), 11, Theme.TEXT);
+            tt.setTypeface(condensed);
+            tt.setLetterSpacing(0.12f);
+            tt.setMaxLines(2);
+            tile.addView(tt);
+            TextView go = label("›", 16, Theme.ACCENT_HOT);
+            go.setGravity(Gravity.END);
+            tile.addView(go, new LinearLayout.LayoutParams(-1, -2));
+            tile.setClickable(true);
+            tile.setOnClickListener(v -> open.accept(idx));
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -1, 1);
+            if (i % 2 == 0) tl.setMarginEnd(dp(5)); else tl.setMarginStart(dp(5));
+            row.addView(tile, tl);
+        }
+        if (cards.size() % 2 == 1 && row != null) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        if (openSettingsCard >= 0 && openSettingsCard < cards.size()) open.accept(openSettingsCard);
+        else showGrid[0].run();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (tutorial != null) { closeTutorial(); return; }
+        if (openSettingsCard >= 0 && settingsBack != null && prefs.getInt(TAB, 0) == 1) { settingsBack.run(); return; }
+        super.onBackPressed();
     }
 
     private String currentLanguageName() {
@@ -1642,11 +1970,11 @@ public class MainActivity extends Activity {
         tutorial = null;
         Object[][] steps = {
                 {0, coachAppMode, R.string.co1_t, R.string.co1_b},
+                {0, coachProfiles, R.string.co6_t, R.string.co6_b},
                 {0, power, R.string.co2_t, R.string.co2_b},
-                {0, modeCard, R.string.co3_t, R.string.co3_b},
                 {0, coachSens, R.string.co4_t, R.string.co4_b},
                 {0, coachCal, R.string.co5_t, R.string.co5_b},
-                {0, coachProfiles, R.string.co6_t, R.string.co6_b},
+                {0, modeCard, R.string.co3_t, R.string.co3_b},
                 {0, coachSleep, R.string.co7_t, R.string.co7_b},
                 {-1, tabButtons[1], R.string.co8_t, R.string.co8_b},
                 {-1, tabButtons[2], R.string.co9_t, R.string.co9_b},
@@ -1802,10 +2130,24 @@ public class MainActivity extends Activity {
         c.addView(hint(t(R.string.tut_sc_hint)), lp(-1, -2, 0, 4, 0, 6));
         addScenario(c, R.drawable.ic_sc_work, R.string.sc_work_t, R.string.sc_work_b, 0, Prefs.PROFILE_WORK, 0, false);
         addScenario(c, R.drawable.ic_sc_home, R.string.sc_home_t, R.string.sc_home_b, 0, Prefs.PROFILE_HOME, 1, false);
-        addScenario(c, R.drawable.ic_sc_calm, R.string.sc_calm_t, R.string.sc_calm_b, 0, Prefs.PROFILE_CALM, 2, false);
         addScenario(c, R.drawable.ic_mode_ambient, R.string.sc_amb_t, R.string.sc_amb_b, 1, -1, 0, false);
-        addScenario(c, R.drawable.ic_sc_watch, R.string.sc_watch_t, R.string.sc_watch_b, 1, Prefs.PROFILE_HOME, 1, false);
-        addScenario(c, R.drawable.ic_sc_alarm, R.string.sc_alarm_t, R.string.sc_alarm_b, 1, Prefs.PROFILE_HOME, 2, false);
+        // pozostałe po rozwinięciu — żeby na start nie było za dużo
+        LinearLayout more = vbox();
+        addScenario(more, R.drawable.ic_sc_alarm, R.string.sc_alarm_t, R.string.sc_alarm_b, 1, Prefs.PROFILE_HOME, 2, false);
+        addScenario(more, R.drawable.ic_sc_calm, R.string.sc_calm_t, R.string.sc_calm_b, 0, Prefs.PROFILE_CALM, 0, false);
+        TextView moreBtn = label("▾  " + t(R.string.sc_more), 11, Theme.ACCENT_HOT);
+        moreBtn.setTypeface(condensed);
+        moreBtn.setLetterSpacing(0.12f);
+        moreBtn.setGravity(Gravity.CENTER);
+        moreBtn.setPadding(0, dp(10), 0, dp(4));
+        more.setVisibility(View.GONE);
+        moreBtn.setOnClickListener(v -> {
+            boolean open = more.getVisibility() != View.VISIBLE;
+            more.setVisibility(open ? View.VISIBLE : View.GONE);
+            moreBtn.setText((open ? "▴  " : "▾  ") + t(R.string.sc_more));
+        });
+        c.addView(moreBtn, new LinearLayout.LayoutParams(-1, -2));
+        c.addView(more);
         TextView warn = label(t(R.string.tut_responsible), 11, Theme.ACCENT_HOT);
         warn.setLineSpacing(0, 1.15f);
         c.addView(warn, lp(-1, -2, 0, 12, 0, 0));
@@ -2132,6 +2474,7 @@ public class MainActivity extends Activity {
         for (View v : detectDeps) setActive(v, on);
         for (View v : advDetectDeps) setActive(v, on);
         for (View v : mediaDeps) setActive(v, !ambient);
+        if (sensFix != null) sensFix.run();
     }
 
     private void applyModeDeps() {
@@ -2565,7 +2908,7 @@ public class MainActivity extends Activity {
                 return;
             }
             pendingRelease = newer;
-            String v = "1." + newer.versionCode;
+            String v = "0.70 (" + newer.versionCode + ")";
             if (!manual && onboarding == null && !promptedThisSession) {
                 promptedThisSession = true;
                 dialog().setTitle(t(R.string.dlg_update_title))
@@ -2621,6 +2964,13 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         if (power == null) return;
+        if (volLowHint != null && volLowHint.isShown()) {
+            android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+            int mx = Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
+            String vh = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100 / mx < 35
+                    ? t(R.string.amb_vol_low) : "";
+            if (!vh.contentEquals(volLowHint.getText())) volLowHint.setText(vh);
+        }
         if (ambLatency != null && ambLatency.isShown()) {
             String lt = "";
             if (ListenService.running && ListenService.passLatencyMs > 0f) {
@@ -2649,7 +2999,7 @@ public class MainActivity extends Activity {
         boolean paused = on && ListenService.listenPaused;
         boolean voice = on && !paused && ListenService.voiceNow;
         power.set(on, voice, paused);
-        boolean monOpen = !prefs.getBoolean("ui_mon_collapsed", false);
+        boolean monOpen = meter != null && meter.isShown();
         if (monOpen) meter.set(on, ListenService.levelDb, ListenService.floorDb, ListenService.triggerDb, voice);
 
         int err = ListenService.error;
@@ -2701,8 +3051,8 @@ public class MainActivity extends Activity {
             }
         }
 
-        boolean showText = monOpen && prefs.getBoolean(Prefs.MONITOR_TEXT, true);
-        readout.setVisibility(showText ? View.VISIBLE : View.GONE);
+        boolean showText = readout != null && monOpen && prefs.getBoolean(Prefs.MONITOR_TEXT, true);
+        if (readout != null) readout.setVisibility(showText ? View.VISIBLE : View.GONE);
         if (showText) {
             if (on) {
                 boolean rejected = System.currentTimeMillis() - ListenService.lastRejectMs < 1200;

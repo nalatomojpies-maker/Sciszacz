@@ -235,8 +235,8 @@
     <string name="btn_later">Depois</string>
     <string name="cd_collapse">Recolher / expandir</string>
     <string name="h_collapse">Recolher o monitor ou os ajustes aumenta INICIAR/PARAR e os botões de reprodução.</string>
-    <string name="s_passthrough">Ouvir o ambiente</string>
-    <string name="h_passthrough">Ao detectar fala, além de abaixar a reprodução, o app envia o som do microfone aos fones — você ouve a pessoa com mais clareza (como o modo transparência dos fones com ANC). Some suavemente após a conversa.\nAtenção: com ganho alto e fones perto do microfone pode surgir um apito (microfonia) — diminua o ganho. Via Bluetooth o som ambiente tem um pequeno atraso. Gasta um pouco mais de bateria.</string>
+    <string name="s_passthrough">Amplificar o ambiente</string>
+    <string name="h_passthrough">Ao detectar fala, além de abaixar a reprodução, o app envia aos fones o som amplificado do microfone — você ouve melhor quem fala (como um modo de transparência). Ele some suavemente após a conversa.\nPode surgir eco: você ouve a voz diretamente e um instante depois pelo microfone. Fones com fio e pontas bem ajustadas reduzem isso. Ganho alto pode causar microfonia — diminua então. Gasta um pouco mais de bateria.</string>
     <string name="s_pass_gain">Ganho do ambiente</string>
     <string name="h_pass_gain">Volume do ambiente nos fones durante uma conversa.</string>
     <string name="card_battery_stats">BATERIA — MEDIÇÃO</string>
@@ -266,7 +266,7 @@
     <string name="h_adaptive">O limiar acompanha o fundo ao vivo. O app coleta níveis dos últimos 5 segundos sem fala, calcula a mediana do fundo e o limite superior das suas variações (percentil 90) e coloca o limiar acima — com uma margem conforme a sensibilidade. Com ruído estável (ventilador, rua, escritório) ajusta-se suavemente; com ruído variável sobe; no silêncio desce. A velocidade é definida pelo controle \"Adaptação ao fundo\". A medição pausa durante uma conversa e 1,5 s depois.</string>
     <string name="adaptive_flag">adaptativo</string>
     <string name="card_sleep">TIMER DE SONO</string>
-    <string name="h_sleep">Após o tempo escolhido a escuta desliga sozinha. Se \"O timer para a reprodução\" estiver ativo em Avançado, o som abaixa suavemente e a reprodução para — bom para dormir ouvindo música ou podcast.</string>
+    <string name="h_sleep">Escolha depois de quanto tempo a escuta desliga sozinha. Se ativar «Timer de sono para a reprodução» nos Ajustes, o som abaixa suavemente primeiro e a reprodução para — ótimo para dormir com música ou podcast.</string>
     <string name="sleep_off">NÃO</string>
     <string name="sleep_left">Timer de sono: desliga em %1$s</string>
     <string name="toast_sleep_set">A escuta desligará em %1$d min</string>
@@ -336,8 +336,8 @@
     <string name="h_amb_low">Remove sons graves: ronco, vento, passos. Mais alto = menos graves.</string>
     <string name="s_amb_high">Corte de agudos</string>
     <string name="h_amb_high">Os sons mais agudos transmitidos. Mais baixo = menos chiado, mais alto = mais detalhes.</string>
-    <string name="s_amb_alarm">Alarme ao detectar um som</string>
-    <string name="h_amb_alarm">Ao detectar uma voz ou som alto: vibração, sinal nos fones, tela acesa, notificação (e lanterna, se ativada).</string>
+    <string name="s_amb_alarm">Alarme ao detectar som</string>
+    <string name="h_amb_alarm">Quando o app ouve uma voz ou um som alto, dispara o alarme — escolha abaixo o que acontece. O alarme dura até você desligar.</string>
     <string name="card_ui_level">NÍVEL DE AJUSTES</string>
     <string name="h_ui_level">FÁCIL — só as opções mais importantes e a calibração adaptativa; o resto se ajusta sozinho. PRO — todos os ajustes: detecção, filtros, reação, microfone, ambientes, backup.</string>
     <string name="ui_easy">FÁCIL</string>
@@ -383,9 +383,9 @@
     <string name="co3_t">O QUE DEVE ACONTECER</string>
     <string name="co3_b">MÍDIA: ABAIXAR, PAUSA ou STOP.\nAMBIENTE: NADA, AMPLIFICAR ou ALARME.\nOs ajustes da opção escolhida aparecem logo abaixo.</string>
     <string name="co4_t">SENSIBILIDADE</string>
-    <string name="co4_b">O único controle de que você precisa. Mais alto = reage a vozes mais baixas. A calibração adaptativa se ajusta sozinha ao ruído de fundo.</string>
-    <string name="co5_t">CALIBRAR O FUNDO</string>
-    <string name="co5_b">Depois de iniciar, toque aqui em silêncio — o app mede o fundo e define o limiar. Você também pode tocar na barra do monitor para definir o limiar ali.</string>
+    <string name="co4_b">Escolha BAIXA, MÉDIA, ALTA ou AUTO (se ajusta sozinha ao ruído). A seta no canto abre os controles para ajuste fino.</string>
+    <string name="co5_t">MONITOR</string>
+    <string name="co5_b">A barra mostra o que o microfone ouve. Toque nela para definir seu limiar de disparo exatamente ali.</string>
     <string name="co6_t">PERFIS</string>
     <string name="co6_b">TRABALHO, CASA e CALMA guardam seus ajustes. Troque com um toque; «+» cria o seu.</string>
     <string name="co7_t">TIMER DE SONO</string>
@@ -418,7 +418,7 @@
     <string name="s_amb_nr">Redução de ruído de fundo</string>
     <string name="h_amb_nr">O app aprende o ruído constante (ventilador, geladeira, ruído da rua ou do escritório) separadamente em 6 faixas e o atenua nos fones. Vozes e sons repentinos se destacam do ruído e passam. Mais alto = corte mais forte (até −20 dB). Sem atraso extra. Com pontas de IEM bem ajustadas, parece um ANC com modo de transparência.</string>
     <string name="s_amb_lowlat">Baixa latência (menos eco)</string>
-    <string name="h_amb_lowlat">O eco vem do atraso: você ouve o som diretamente e um instante depois pelo microfone. Neste modo o microfone e a reprodução rodam a 48 kHz em blocos de 5 ms, e o atraso acumulado é descartado. Gasta um pouco mais de bateria. Melhor com fones com fio — o Bluetooth sozinho adiciona 150–300 ms.</string>
+    <string name="h_amb_lowlat">O eco vem do atraso: você ouve o som diretamente e um instante depois pelo microfone, então pode surgir eco. Esta opção reduz o atraso (microfone ao vivo, 48 kHz, blocos curtos). Desligada = som mais estável, mas mais eco. Melhor com fones com fio — o Bluetooth sozinho adiciona 150–300 ms.</string>
     <string name="amb_latency">atraso da escuta ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth: atraso alto — fones com fio dão menos eco</string>
     <string name="h_mode_ambient">O ambiente é amplificado o tempo todo. Aqui você escolhe o que mais acontece quando o app ouve uma voz ou um som alto:\nNADA — só amplificação constante.\nAMPLIFICAR — deixa o ambiente ainda mais alto por um momento.\nALARME — vibração, sinal, alto-falante, lanterna, alerta em tela cheia — até você desligar.\nOs ajustes da opção escolhida aparecem abaixo.</string>
@@ -432,6 +432,29 @@
     <string name="s_amb_hold">Manter após o silêncio</string>
     <string name="h_amb_hold">Quanto tempo após o último som a amplificação extra continua antes de voltar suavemente ao normal.</string>
     <string name="status_boost">Som detectado — amplificando</string>
-    <string name="h_card_detect">Com que facilidade um som conta como voz. Vale para a reação escolhida acima.</string>
+    <string name="h_card_detect" formatted="false">BAIXA (40%) — só fala clara e próxima. MÉDIA (70%) — conversa normal. ALTA (90%) — também vozes baixas de longe, mas mais alarmes falsos. AUTO — o limiar se ajusta sozinho ao ruído de fundo (calibração adaptativa). A seta abre os controles para ajuste fino.</string>
     <string name="h_card_reaction">Ajustes de reação do modo MÍDIA. As opções de alarme e amplificação ficam na tela principal no modo AMBIENTE.</string>
+    <string name="sleep_desc">Tempo até parar — depois disso a escuta desliga.</string>
+    <string name="meter_tap_hint">Toque na barra para definir seu próprio limiar</string>
+    <string name="sens_low">BAIXA</string>
+    <string name="sens_mid">MÉDIA</string>
+    <string name="sens_high">ALTA</string>
+    <string name="sens_auto">AUTO</string>
+    <string name="card_listen_opts">OPÇÕES DE ESCUTA</string>
+    <string name="h_listen_opts">Os ajustes principais da amplificação do ambiente. O resto é escolhido automaticamente (timbre, redução de ruído, limitador). Todos os parâmetros estão no modo PRO.</string>
+    <string name="s_amb_level">Amplificação</string>
+    <string name="h_amb_level">BAIXA — um pouco mais alto, forte proteção contra sons altos. MÉDIA — conversas bem audíveis. ALTA — você ouve até sons baixos de longe; o limitador continua protegendo a audição.</string>
+    <string name="amb_lvl_low">BAIXA</string>
+    <string name="amb_lvl_mid">MÉDIA</string>
+    <string name="amb_lvl_high">ALTA</string>
+    <string name="s_alarm_wake">Acender a tela</string>
+    <string name="h_alarm_wake">A tela do celular acende quando o alarme dispara.</string>
+    <string name="s_amb_latency">Latência / qualidade</string>
+    <string name="h_amb_latency">BAIXA — menos eco (blocos de 2,5 ms), mas alguns celulares podem estalar. PADRÃO — bom equilíbrio (5 ms). QUALIDADE — som mais estável sem estalos, mas mais atraso e eco (10 ms). Melhor qualidade = mais atraso.</string>
+    <string name="lat_low">BAIXA</string>
+    <string name="lat_std">PADRÃO</string>
+    <string name="lat_quality">QUALIDADE</string>
+    <string name="amb_vol_low">O volume do celular está baixo — aumente para ouvir melhor o ambiente.</string>
+    <string name="sc_more">MAIS CENÁRIOS</string>
+    <string name="btn_back_settings">AJUSTES</string>
 </resources>

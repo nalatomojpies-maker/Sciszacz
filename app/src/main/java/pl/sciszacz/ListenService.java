@@ -84,7 +84,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
     private volatile boolean ambientMode, ambAlarm;
     private volatile int ambGainDb = 12, ambLow = 150, ambHigh = 6000, ambLimitDb = -6, ambGate = 3, ambNr = 5;
     /** Niskie opóźnienie: mikrofon i odsłuch w 48 kHz, porcje po 5 ms (mniej echa). */
-    private volatile boolean lowLatency = true;
+    /** Poziom opóźnienia odsłuchu: 0 najniższe (2,5 ms porcje), 1 standard (5 ms), 2 jakość (10 ms). */
+    private volatile int latLevel = 1;
+    /** Telefon nie otworzył mikrofonu w 48 kHz / trybie na żywo — używaj bezpiecznych ustawień. */
+    private boolean force16k, noPerfSource;
     private volatile int ambReact, ambBoostDb = 10, ambHoldMs = 3000;
     /** Dla ekranu: zmierzone opóźnienie odsłuchu (ms) i czy dźwięk idzie przez Bluetooth. */
     static volatile float passLatencyMs = 0f;
@@ -218,7 +221,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         ambReact = Prefs.getInt(p, Prefs.AMB_REACT);
         ambBoostDb = Prefs.getInt(p, Prefs.AMB_BOOST);
         ambHoldMs = Prefs.getInt(p, Prefs.AMB_HOLD);
-        lowLatency = p.getBoolean(Prefs.AMB_LOWLAT, true);
+        latLevel = Math.max(0, Math.min(2, Prefs.getInt(p, Prefs.AMB_LATENCY)));
         autoOffDelayS = Prefs.getInt(p, Prefs.AUTO_OFF_DELAY_S);
         pauseHold = Prefs.getBool(p, Prefs.PAUSE_HOLD);
         vibrate = Prefs.getBool(p, Prefs.VIBRATE);
@@ -379,16 +382,21 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     /** @return true, gdy trzeba otworzyć mikrofon ponownie (zmiana trybu opóźnienia). */
     private boolean listenLoopOnce() {
-        final boolean lowLat = lowLatency;
+        final int lvl = latLevel;
+        final boolean amb = ambientMode;
+        final boolean lowLat = !force16k;
         final int rate = lowLat ? 48000 : SAMPLE_RATE;
         final int mul = rate / SAMPLE_RATE;
-        final int chunk = lowLat ? rate / 200 : FRAME;          // 5 ms albo 20 ms
+        final int chunk = lowLat ? rate * (lvl == 0 ? 25 : lvl == 1 ? 50 : 100) / 10000 : FRAME;   // 2,5 / 5 / 10 ms
         ioRate = rate;
+        // OTOCZENIE: źródło „na żywo” (VOICE_PERFORMANCE) — najkrótsza ścieżka mikrofonu, bez obróbki systemu
+        boolean perf = amb && !noPerfSource && Build.VERSION.SDK_INT >= 29;
+        int source = perf ? MediaRecorder.AudioSource.VOICE_PERFORMANCE : MediaRecorder.AudioSource.VOICE_RECOGNITION;
         int minBuf = AudioRecord.getMinBufferSize(rate,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
         AudioRecord rec;
         try {
-            rec = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate,
+            rec = new AudioRecord(source, rate,
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
                     Math.max(minBuf, FRAME * mul * 2 * 8));
         } catch (SecurityException e) {
@@ -397,7 +405,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         }
         if (rec.getState() != AudioRecord.STATE_INITIALIZED) {
             rec.release();
-            if (lowLat) { lowLatency = false; return true; }   // urządzenie nie umie 48 kHz — wróć do 16 kHz
+            if (perf) { noPerfSource = true; return true; }   // brak źródła „na żywo” — zwykłe źródło
+            if (lowLat) { force16k = true; return true; }     // urządzenie nie umie 48 kHz — wróć do 16 kHz
             fail(R.string.err_mic_open);
             return false;
         }
@@ -440,7 +449,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         status = idleStatus();
 
         while (!stopFlag) {
-            if (lowLatency != lowLat) { restart = true; break; }
+            if (latLevel != lvl || ambientMode != amb) { restart = true; break; }
             // odczyt w małych porcjach: odsłuch dostaje każdą porcję od razu, wykrywanie — pełną ramkę 20 ms (16 kHz)
             int got = 0;
             while (got < FRAME && !stopFlag) {
@@ -749,7 +758,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         alarmActive = true;
         scheduleAlarmRepeat(now);
         if (alarmBeep) beepSamples = SAMPLE_RATE * 2;      // 2 s pisków w słuchawkach
-        wakeUp();
+        if (Prefs.getBool(Prefs.get(this), Prefs.ALARM_WAKE)) wakeUp();
         if (alarmFlash) blinkTorch(24);
         if (alarmRing) startRing();
         if (alarmVibrate && vibrator != null && vibrator.hasVibrator()) {
@@ -971,7 +980,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         // pilnowanie kolejki: gdy w buforze zalega za dużo, porcja jest pomijana (opóźnienie nie narasta)
         long head = track.getPlaybackHeadPosition() & 0xFFFFFFFFL;
         long queued = trkWritten - head;
-        long maxQ = (long) rate * (lowLatency ? 40 : 100) / 1000;
+        int lv = latLevel;
+        long maxQ = (long) rate * (lv == 0 ? 20 : lv == 1 ? 40 : 90) / 1000;
         // dopóki ścieżka nie ruszyła (head == 0), system zbiera bufor startowy — nic nie pomijaj
         if (head > 0 && queued > maxQ + n) return;
         int w = track.write(passOut, 0, n, android.media.AudioTrack.WRITE_NON_BLOCKING);
@@ -982,7 +992,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         try {
             int min = android.media.AudioTrack.getMinBufferSize(rate,
                     AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-            return new android.media.AudioTrack.Builder()
+            android.media.AudioTrack t = new android.media.AudioTrack.Builder()
                     .setAudioAttributes(new android.media.AudioAttributes.Builder()
                             // OTOCZENIE: zwykły strumień multimediów — głośność ustawiasz suwakiem telefonu;
                             // MULTIMEDIA: strumień dostępności, żeby ściszanie muzyki go nie ściszało
@@ -997,8 +1007,14 @@ public class ListenService extends Service implements SharedPreferences.OnShared
                             .build())
                     .setBufferSizeInBytes(Math.max(min, rate / 50 * 2 * 4))
                     .setTransferMode(android.media.AudioTrack.MODE_STREAM)
-                    .setPerformanceMode(android.media.AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                    .setPerformanceMode(latLevel == 2 ? android.media.AudioTrack.PERFORMANCE_MODE_NONE
+                            : android.media.AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
                     .build();
+            // mniejszy bufor roboczy = szybszy start i krótsza kolejka (system i tak nie zejdzie poniżej swojego minimum)
+            if (latLevel < 2) {
+                try { t.setBufferSizeInFrames(rate * (latLevel == 0 ? 10 : 20) / 1000); } catch (Exception ignored) { }
+            }
+            return t;
         } catch (Exception e) {
             return null;
         }

@@ -235,8 +235,8 @@
     <string name="btn_later">Später</string>
     <string name="cd_collapse">Ein-/ausklappen</string>
     <string name="h_collapse">Einklappen von Monitor oder Einstellungen vergrößert START/STOPP und die Wiedergabetasten.</string>
-    <string name="s_passthrough">Umgebung hören</string>
-    <string name="h_passthrough">Wird Sprache erkannt, macht die App nicht nur die Wiedergabe leiser, sondern leitet auch den Mikrofonton in die Kopfhörer — du hörst dein Gegenüber deutlicher (wie der Transparenzmodus bei ANC-Kopfhörern). Nach dem Gespräch wird er sanft ausgeblendet.\nHinweis: Bei hoher Verstärkung und Kopfhörern nahe am Mikrofon kann es pfeifen (Rückkopplung) — dann Verstärkung senken. Über Bluetooth ist der Umgebungston leicht verzögert. Braucht etwas mehr Akku.</string>
+    <string name="s_passthrough">Umgebung verstärken</string>
+    <string name="h_passthrough">Bei erkannter Sprache wird die Wiedergabe leiser und zusätzlich verstärkter Mikrofonton in die Kopfhörer geleitet — du hörst dein Gegenüber deutlicher (wie ein Transparenzmodus). Danach wird er sanft ausgeblendet.\nEs kann Echo entstehen: du hörst die Stimme direkt und kurz danach aus dem Mikrofon. Kabelkopfhörer und gut sitzende Aufsätze verringern es. Hohe Verstärkung kann pfeifen — dann senken. Braucht etwas mehr Akku.</string>
     <string name="s_pass_gain">Umgebungsverstärkung</string>
     <string name="h_pass_gain">Wie laut die Umgebung während eines Gesprächs in den Kopfhörern ist.</string>
     <string name="card_battery_stats">AKKU — MESSUNG</string>
@@ -266,7 +266,7 @@
     <string name="h_adaptive">Die Auslöseschwelle folgt dem Hintergrund live. Die App sammelt Pegel der letzten 5 Sekunden ohne Sprache, berechnet den Median des Hintergrunds und die Obergrenze seiner Schwankungen (90. Perzentil) und setzt die Schwelle darüber — mit einem Abstand je nach Empfindlichkeit. Bei gleichmäßigem Rauschen (Lüfter, Straße, Büro) passt sie sich sanft an, bei wechselndem steigt sie, in Ruhe sinkt sie. Die Geschwindigkeit stellt der Regler „Anpassung an Hintergrund“ ein. Während eines Gesprächs und 1,5 s danach wird nicht gemessen.</string>
     <string name="adaptive_flag">adaptiv</string>
     <string name="card_sleep">SCHLAF-TIMER</string>
-    <string name="h_sleep">Nach der gewählten Zeit schaltet sich das Zuhören selbst aus. Ist in Erweitert „Schlaf-Timer stoppt Wiedergabe“ an, wird der Ton erst sanft ausgeblendet und die Wiedergabe gestoppt — gut zum Einschlafen mit Musik oder Podcast.</string>
+    <string name="h_sleep">Wähle, nach welcher Zeit sich das Zuhören selbst ausschaltet. Wenn du in den Einstellungen „Sleep-Timer stoppt die Wiedergabe“ aktivierst, wird der Ton zuerst sanft leiser und die Wiedergabe stoppt — gut zum Einschlafen mit Musik oder Podcast.</string>
     <string name="sleep_off">AUS</string>
     <string name="sleep_left">Schlaf-Timer: aus in %1$s</string>
     <string name="toast_sleep_set">Zuhören endet in %1$d min</string>
@@ -337,7 +337,7 @@
     <string name="s_amb_high">Obere Grenze</string>
     <string name="h_amb_high">Höchste durchgelassene Töne. Niedriger = weniger Zischen, höher = mehr Details.</string>
     <string name="s_amb_alarm">Alarm bei erkanntem Geräusch</string>
-    <string name="h_amb_alarm">Bei erkannter Stimme oder lautem Geräusch: Vibration, Ton in den Kopfhörern, Bildschirm an, Benachrichtigung (und Taschenlampe, falls aktiviert).</string>
+    <string name="h_amb_alarm">Hört die App eine Stimme oder ein lautes Geräusch, startet der Alarm — wähle unten, was passiert. Der Alarm läuft, bis du ihn beendest.</string>
     <string name="card_ui_level">EINSTELLUNGSSTUFE</string>
     <string name="h_ui_level">EINFACH — nur die wichtigsten Optionen und adaptive Kalibrierung; der Rest stellt sich selbst ein. PRO — alle Einstellungen: Erkennung, Filter, Reaktion, Mikrofon, Umgebungen, Sicherung.</string>
     <string name="ui_easy">EINFACH</string>
@@ -383,9 +383,9 @@
     <string name="co3_t">WAS PASSIEREN SOLL</string>
     <string name="co3_b">MEDIEN: LEISER, PAUSE oder STOP.\nUMGEBUNG: NICHTS, VERSTÄRKEN oder ALARM.\nDie Einstellungen der gewählten Option erscheinen direkt darunter.</string>
     <string name="co4_t">EMPFINDLICHKEIT</string>
-    <string name="co4_b">Der einzige Regler, den du brauchst. Höher = reagiert auf leisere Stimmen. Die adaptive Kalibrierung passt sich selbst an den Hintergrundlärm an.</string>
-    <string name="co5_t">HINTERGRUND KALIBRIEREN</string>
-    <string name="co5_b">Nach dem Start hier in Ruhe antippen — die App misst den Hintergrund und setzt die Schwelle. Du kannst auch auf den Monitorbalken tippen, um die Schwelle dort zu setzen.</string>
+    <string name="co4_b">Wähle NIEDRIG, MITTEL, HOCH oder AUTO (passt sich selbst an den Lärm an). Der Pfeil in der Ecke öffnet Regler zur Feineinstellung.</string>
+    <string name="co5_t">MONITOR</string>
+    <string name="co5_b">Der Balken zeigt, was das Mikrofon hört. Tippe darauf, um deine Auslöseschwelle genau dort zu setzen.</string>
     <string name="co6_t">PROFILE</string>
     <string name="co6_b">ARBEIT, ZUHAUSE und RUHE haben eigene Einstellungen. Wechsel mit einem Tipp, „+“ fügt ein eigenes hinzu.</string>
     <string name="co7_t">SLEEP-TIMER</string>
@@ -418,7 +418,7 @@
     <string name="s_amb_nr">Hintergrundrauschen reduzieren</string>
     <string name="h_amb_nr">Die App lernt gleichmäßiges Rauschen (Lüfter, Kühlschrank, Straßen- oder Büro-Brummen) getrennt in 6 Bändern und dämpft es in den Kopfhörern. Stimmen und plötzliche Geräusche ragen heraus und gehen durch. Höher = stärker (bis −20 dB). Ohne zusätzliche Verzögerung. Mit gut sitzenden IEM-Aufsätzen ähnlich wie ANC mit Transparenzmodus.</string>
     <string name="s_amb_lowlat">Geringe Latenz (weniger Echo)</string>
-    <string name="h_amb_lowlat">Echo entsteht durch Verzögerung: du hörst den Ton direkt und kurz danach aus dem Mikrofon. In diesem Modus laufen Mikrofon und Wiedergabe mit 48 kHz in 5-ms-Blöcken, Rückstau wird übersprungen. Braucht etwas mehr Akku. Am besten mit kabelgebundenen Kopfhörern — Bluetooth allein fügt 150–300 ms hinzu.</string>
+    <string name="h_amb_lowlat">Echo entsteht durch Verzögerung: du hörst den Ton direkt und kurz danach aus dem Mikrofon, daher kann Echo auftreten. Diese Option verkürzt die Verzögerung (Live-Mikrofon, 48 kHz, kurze Blöcke). Aus = stabilerer Ton, aber mehr Echo. Am besten mit Kabelkopfhörern — Bluetooth allein fügt 150–300 ms hinzu.</string>
     <string name="amb_latency">Mithör-Verzögerung ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth: hohe Verzögerung — kabelgebundene Kopfhörer geben weniger Echo</string>
     <string name="h_mode_ambient">Die Umgebung wird ständig verstärkt. Hier wählst du, was zusätzlich passiert, wenn die App eine Stimme oder ein lautes Geräusch hört:\nNICHTS — nur gleichmäßige Verstärkung.\nVERSTÄRKEN — macht die Umgebung kurz noch lauter.\nALARM — Vibration, Ton, Lautsprecher, Taschenlampe, Vollbild-Hinweis — bis du ihn beendest.\nDie Einstellungen der gewählten Option erscheinen darunter.</string>
@@ -432,6 +432,29 @@
     <string name="s_amb_hold">Nach Stille halten</string>
     <string name="h_amb_hold">Wie lange nach dem letzten Geräusch die zusätzliche Verstärkung bleibt, bevor sie sanft zurückgeht.</string>
     <string name="status_boost">Geräusch erkannt — verstärke</string>
-    <string name="h_card_detect">Wie leicht ein Geräusch als Stimme gilt. Gilt für die oben gewählte Reaktion.</string>
+    <string name="h_card_detect" formatted="false">NIEDRIG (40 %) — nur deutliche, nahe Sprache. MITTEL (70 %) — normales Gespräch. HOCH (90 %) — auch leise Stimmen aus der Ferne, aber mehr Fehlalarme. AUTO — die Schwelle passt sich selbst an den Hintergrundlärm an (adaptive Kalibrierung). Der Pfeil öffnet Regler zur Feineinstellung.</string>
     <string name="h_card_reaction">Reaktionseinstellungen für den Modus MEDIEN. Alarm- und Verstärkungsoptionen findest du auf dem Hauptbildschirm im Modus UMGEBUNG.</string>
+    <string name="sleep_desc">Zeit bis zum Stopp — danach schaltet sich das Zuhören aus.</string>
+    <string name="meter_tap_hint">Tippe auf den Balken, um eine eigene Schwelle zu setzen</string>
+    <string name="sens_low">NIEDRIG</string>
+    <string name="sens_mid">MITTEL</string>
+    <string name="sens_high">HOCH</string>
+    <string name="sens_auto">AUTO</string>
+    <string name="card_listen_opts">MITHÖR-OPTIONEN</string>
+    <string name="h_listen_opts">Die wichtigsten Einstellungen der Umgebungsverstärkung. Der Rest wird automatisch gewählt (Klang, Rauschunterdrückung, Begrenzer). Alle Parameter gibt es im PRO-Modus.</string>
+    <string name="s_amb_level">Verstärkung</string>
+    <string name="h_amb_level">NIEDRIG — sanft lauter, starker Schutz vor lauten Geräuschen. MITTEL — Gespräche deutlich hörbar. HOCH — du hörst auch leise Geräusche aus der Ferne; der Begrenzer schützt weiterhin das Gehör.</string>
+    <string name="amb_lvl_low">NIEDRIG</string>
+    <string name="amb_lvl_mid">MITTEL</string>
+    <string name="amb_lvl_high">HOCH</string>
+    <string name="s_alarm_wake">Bildschirm wecken</string>
+    <string name="h_alarm_wake">Beim Alarm schaltet sich der Bildschirm ein.</string>
+    <string name="s_amb_latency">Latenz / Qualität</string>
+    <string name="h_amb_latency">NIEDRIG — am wenigsten Echo (2,5-ms-Blöcke), auf manchen Handys evtl. Knackser. STANDARD — guter Kompromiss (5 ms). QUALITÄT — stabilster Ton ohne Knackser, aber mehr Verzögerung und Echo (10 ms). Bessere Qualität = mehr Verzögerung.</string>
+    <string name="lat_low">NIEDRIG</string>
+    <string name="lat_std">STANDARD</string>
+    <string name="lat_quality">QUALITÄT</string>
+    <string name="amb_vol_low">Die Handylautstärke ist niedrig — dreh sie auf, um die Umgebung besser zu hören.</string>
+    <string name="sc_more">MEHR SZENARIEN</string>
+    <string name="btn_back_settings">EINSTELLUNGEN</string>
 </resources>

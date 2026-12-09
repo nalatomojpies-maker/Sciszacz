@@ -54,6 +54,8 @@ final class Prefs {
     static final String AMB_REACT = "amb_react";         // OTOCZENIE po wykryciu: 0 nic, 1 wzmocnij, 2 alarm
     static final String AMB_BOOST = "amb_boost";         // dodatkowe wzmocnienie po wykryciu, dB
     static final String AMB_HOLD = "amb_hold";           // jak długo trzymać wzmocnienie po ciszy, ms
+    static final String AMB_LATENCY = "amb_latency";     // wspólne: 0 najniższe opóźnienie, 1 standard, 2 jakość
+    static final String ALARM_WAKE = "alarm_wake";       // alarm wybudza ekran
     static final String AMB_NR = "amb_nr";               // 0..10 redukcja szumu tła (uczy się)
     static final String AMB_LOWLAT = "amb_lowlat";       // wspólne: niskie opóźnienie odsłuchu
     static final String AMB_ALARM = "amb_alarm";         // alarm przy wykryciu dźwięku
@@ -62,7 +64,7 @@ final class Prefs {
             LOW_CUT, HIGH_CUT, DUCK_PERCENT, HOLD_MS, FADE_MS, DUCK_FADE_MS, FILTER_STRENGTH, PASS_GAIN_DB,
             AMB_GAIN, AMB_LOW, AMB_HIGH, AMB_LIMIT, AMB_GATE, AMB_NR, AMB_REACT, AMB_BOOST, AMB_HOLD};
     private static final String[] BOOL_KEYS = {PAUSE_MODE, PAUSE_HOLD, VIBRATE, IMPULSE_FILTER, PASSTHROUGH, ADAPTIVE, ALARM_MODE, ALARM_FLASH, AMB_ALARM,
-            ALARM_VIBRATE, ALARM_BEEP, ALARM_RING, ALARM_FULLSCREEN};
+            ALARM_VIBRATE, ALARM_BEEP, ALARM_RING, ALARM_FULLSCREEN, ALARM_WAKE};
 
     // ---- wspólne
     static final String MIC_SOURCE = "mic_source";
@@ -188,7 +190,7 @@ final class Prefs {
         boolean home = profile == PROFILE_HOME;
         boolean calm = profile == PROFILE_CALM;
         switch (k) {
-            case THRESH_X10:      return home ? 110 : calm ? 190 : 140;
+            case THRESH_X10:      return home ? 84 : calm ? 192 : 111;     // ≈80% / 40% / 70% czułości
             case MIN_VOICE_MS:    return home ? 120 : calm ? 320 : 180;
             case GATE_DB:         return home ? -68 : calm ? -58 : -62;
             case FLOOR_SPEED:     return 5;
@@ -210,6 +212,7 @@ final class Prefs {
             case AMB_BOOST:       return 10;
             case AMB_HOLD:        return 3000;
             case AUTO_OFF_DELAY_S: return 30;
+            case AMB_LATENCY:     return 1;
             default:              return 0;
         }
     }
@@ -217,7 +220,9 @@ final class Prefs {
     static boolean defBool(int profile, String k) {
         if (VIBRATE.equals(k)) return profile == PROFILE_HOME;
         if (IMPULSE_FILTER.equals(k)) return true;
-        if (ADAPTIVE.equals(k)) return true;
+        if (ADAPTIVE.equals(k)) return profile != PROFILE_CALM;   // SPOKÓJ: stała, niska czułość
+        if (PAUSE_MODE.equals(k)) return profile == PROFILE_HOME;   // DOM: pauza, gdy ktoś woła
+        if (ALARM_WAKE.equals(k)) return true;
         if (ALARM_FLASH.equals(k)) return true;
         if (ALARM_VIBRATE.equals(k) || ALARM_BEEP.equals(k)) return true;
         return false;
@@ -233,7 +238,7 @@ final class Prefs {
 
     /** Klucze wspólne dla wszystkich profili (zapisywane bez prefiksu). */
     private static boolean common(String k) {
-        return AUTO_OFF_DELAY_S.equals(k);
+        return AUTO_OFF_DELAY_S.equals(k) || AMB_LATENCY.equals(k);
     }
 
     static int getInt(SharedPreferences p, String k) {

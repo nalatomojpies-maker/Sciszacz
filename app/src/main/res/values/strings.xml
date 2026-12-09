@@ -236,8 +236,8 @@
     <string name="btn_later">Later</string>
     <string name="cd_collapse">Collapse / expand</string>
     <string name="h_collapse">Collapsing the monitor or settings makes the START/STOP and playback buttons bigger.</string>
-    <string name="s_passthrough">Hear surroundings</string>
-    <string name="h_passthrough">When speech is detected, besides lowering playback the app feeds the microphone sound into your headphones — you hear the person more clearly (like transparency mode on ANC headphones). It fades out smoothly after the conversation.\nNote: with high gain and headphones close to the microphone, squealing (feedback) may occur — lower the gain then. Over Bluetooth the ambient sound has a slight delay. Uses a bit more battery.</string>
+    <string name="s_passthrough">Amplify surroundings</string>
+    <string name="h_passthrough">When speech is detected, besides lowering playback the app feeds amplified microphone sound into your headphones — you hear the speaker more clearly (like a transparency mode). It fades out after the talk.\nEcho may occur: you hear the voice directly and a moment later from the microphone. Wired headphones and well-fitted tips reduce it. High gain may cause squealing — lower the gain then. Uses a little more battery.</string>
     <string name="s_pass_gain">Ambient gain</string>
     <string name="h_pass_gain">How loud your surroundings are in the headphones during a conversation.</string>
     <string name="card_battery_stats">BATTERY — MEASUREMENT</string>
@@ -267,7 +267,7 @@
     <string name="h_adaptive">The trigger threshold follows the background live. The app collects levels from the last 5 seconds without speech, computes the background median and the upper edge of its fluctuations (90th percentile) and sets the threshold above the loud part of the background — with a margin based on sensitivity. With steady noise (fan, street, office) the threshold adjusts smoothly, with changing noise it rises, in silence it drops. Speed is set by the \"Background adaptation\" slider. Measuring pauses during a conversation and for 1.5 s after it.</string>
     <string name="adaptive_flag">adaptive</string>
     <string name="card_sleep">SLEEP TIMER</string>
-    <string name="h_sleep">After the chosen time listening turns itself off. If \"Sleep timer stops playback\" is on in Advanced, the sound first fades out smoothly and playback stops — good for falling asleep to music or a podcast.</string>
+    <string name="h_sleep">Choose after how long listening turns itself off. If you enable “Sleep timer stops playback” in Settings, sound fades out smoothly first and playback stops — good for falling asleep to music or a podcast.</string>
     <string name="sleep_off">OFF</string>
     <string name="sleep_left">Sleep timer: turns off in %1$s</string>
     <string name="toast_sleep_set">Listening will turn off in %1$d min</string>
@@ -337,8 +337,8 @@
     <string name="h_amb_low">Cuts low sounds: rumble, wind, footsteps. Higher = less bass.</string>
     <string name="s_amb_high">High cut</string>
     <string name="h_amb_high">The highest sounds passed through. Lower = less hiss, higher = more detail.</string>
-    <string name="s_amb_alarm">Alarm when a sound is detected</string>
-    <string name="h_amb_alarm">When a voice or loud sound is detected: vibration, a tone in your headphones, screen wake, notification (and the flashlight if enabled).</string>
+    <string name="s_amb_alarm">Alarm when sound is detected</string>
+    <string name="h_amb_alarm">When the app hears a voice or a loud sound, it starts the alarm — choose below what happens. The alarm lasts until you dismiss it.</string>
     <string name="card_ui_level">SETTINGS LEVEL</string>
     <string name="h_ui_level">EASY — only the most important options and adaptive calibration; the rest tunes itself. PRO — all settings: detection, filters, reaction, microphone, surroundings, backup.</string>
     <string name="ui_easy">EASY</string>
@@ -384,9 +384,9 @@
     <string name="co3_t">WHAT SHOULD HAPPEN</string>
     <string name="co3_b">MEDIA: LOWER, PAUSE or STOP.\nSURROUNDINGS: NOTHING, BOOST or ALARM.\nThe chosen option\'s settings appear right below.</string>
     <string name="co4_t">SENSITIVITY</string>
-    <string name="co4_b">The only slider you need. Higher = reacts to quieter voices. Adaptive calibration adjusts to background noise by itself.</string>
-    <string name="co5_t">BACKGROUND CALIBRATION</string>
-    <string name="co5_b">After starting, tap here in quiet — the app measures the background and sets the threshold. You can also tap the monitor bar to set the threshold there.</string>
+    <string name="co4_b">Pick LOW, MEDIUM, HIGH or AUTO (adapts to the noise by itself). The arrow in the corner opens sliders for fine tuning.</string>
+    <string name="co5_t">MONITOR</string>
+    <string name="co5_b">The bar shows what the microphone hears. Tap it to set your own trigger threshold exactly there.</string>
     <string name="co6_t">PROFILES</string>
     <string name="co6_b">WORK, HOME and CALM keep their own settings. Switch with one tap; “+” adds your own.</string>
     <string name="co7_t">SLEEP TIMER</string>
@@ -419,7 +419,7 @@
     <string name="s_amb_nr">Background noise reduction</string>
     <string name="h_amb_nr">The app learns steady noise (fan, fridge, street or office hum) separately in 6 bands and suppresses it in your headphones. Voices and sudden sounds stand out above the noise, so they pass. Higher = stronger cut (up to −20 dB). No added delay. With well-fitted IEM tips it feels similar to ANC with a transparency mode.</string>
     <string name="s_amb_lowlat">Low latency (less echo)</string>
-    <string name="h_amb_lowlat">Echo comes from delay: you hear a sound directly and a moment later from the microphone. In this mode the microphone and playback run at 48 kHz in 5 ms chunks, and any backlog is skipped. Uses a bit more battery. Best with wired headphones — Bluetooth alone adds 150–300 ms.</string>
+    <string name="h_amb_lowlat">Echo comes from delay: you hear a sound directly and a moment later from the microphone, so echo may occur. This option shortens the delay (live microphone, 48 kHz, short chunks). Off = more stable sound but more echo. Best with wired headphones — Bluetooth alone adds 150–300 ms.</string>
     <string name="amb_latency">monitoring delay ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth: high delay — wired headphones give less echo</string>
     <string name="h_mode_ambient">Your surroundings are amplified all the time. Here you choose what else happens when the app hears a voice or a loud sound:\nNOTHING — steady amplification only.\nBOOST — briefly makes your surroundings even louder.\nALARM — vibration, tone, speaker, flashlight, full-screen alert — until you dismiss it.\nThe chosen option\'s settings appear below it.</string>
@@ -433,6 +433,29 @@
     <string name="s_amb_hold">Hold after silence</string>
     <string name="h_amb_hold">How long after the last sound the extra boost stays before smoothly returning to normal.</string>
     <string name="status_boost">Sound detected — boosting</string>
-    <string name="h_card_detect">How easily a sound counts as a voice. Applies to the reaction chosen above.</string>
+    <string name="h_card_detect" formatted="false">LOW (40%) — only clear, close speech. MEDIUM (70%) — normal conversation. HIGH (90%) — also quiet voices from afar, but more false alarms. AUTO — the threshold adapts to background noise by itself (adaptive calibration). The arrow opens sliders for fine tuning.</string>
     <string name="h_card_reaction">Reaction settings for MEDIA mode. Alarm and boost options are on the main screen in SURROUNDINGS mode.</string>
+    <string name="sleep_desc">Time until stop — after this time listening turns off.</string>
+    <string name="meter_tap_hint">Tap the bar to set your own threshold</string>
+    <string name="sens_low">LOW</string>
+    <string name="sens_mid">MEDIUM</string>
+    <string name="sens_high">HIGH</string>
+    <string name="sens_auto">AUTO</string>
+    <string name="card_listen_opts">LISTENING OPTIONS</string>
+    <string name="h_listen_opts">The key ambient amplification settings. The rest is chosen automatically (tone, noise reduction, loud sound limiter). All parameters are in PRO mode.</string>
+    <string name="s_amb_level">Amplification</string>
+    <string name="h_amb_level">LOW — gently louder, strong protection from loud sounds. MEDIUM — conversations clearly audible. HIGH — you hear even quiet sounds from afar; the limiter still protects your hearing.</string>
+    <string name="amb_lvl_low">LOW</string>
+    <string name="amb_lvl_mid">MEDIUM</string>
+    <string name="amb_lvl_high">HIGH</string>
+    <string name="s_alarm_wake">Wake the screen</string>
+    <string name="h_alarm_wake">The phone screen turns on when the alarm goes off.</string>
+    <string name="s_amb_latency">Latency / quality</string>
+    <string name="h_amb_latency">LOW — least echo (2.5 ms chunks), but some phones may crackle. STANDARD — a good balance (5 ms). QUALITY — the most stable sound without crackles, but more delay and more echo (10 ms). Better quality = more delay.</string>
+    <string name="lat_low">LOW</string>
+    <string name="lat_std">STANDARD</string>
+    <string name="lat_quality">QUALITY</string>
+    <string name="amb_vol_low">Phone volume is low — turn it up to hear your surroundings better.</string>
+    <string name="sc_more">MORE SCENARIOS</string>
+    <string name="btn_back_settings">SETTINGS</string>
 </resources>

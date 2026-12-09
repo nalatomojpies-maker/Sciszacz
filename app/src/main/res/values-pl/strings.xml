@@ -235,8 +235,8 @@
     <string name="btn_later">Później</string>
     <string name="cd_collapse">Zwiń / rozwiń</string>
     <string name="h_collapse">Zwinięcie monitora lub ustawień powiększa przyciski START/STOP i sterowanie dźwiękiem.</string>
-    <string name="s_passthrough">Słyszenie otoczenia</string>
-    <string name="h_passthrough">Gdy aplikacja wykryje mowę, oprócz wyciszenia odtwarzania podaje do słuchawek dźwięk z mikrofonu — słyszysz rozmówcę wyraźniej (jak tryb przezroczystości w słuchawkach z ANC). Po rozmowie wycisza go płynnie.\nUwaga: przy dużym wzmocnieniu i słuchawkach blisko mikrofonu może pojawić się piszczenie (sprzężenie) — wtedy zmniejsz wzmocnienie. Przez Bluetooth dźwięk otoczenia ma małe opóźnienie. Nieco zwiększa zużycie baterii.</string>
+    <string name="s_passthrough">Wzmocnij otoczenie</string>
+    <string name="h_passthrough">Gdy aplikacja wykryje mowę, oprócz wyciszenia odtwarzania podaje do słuchawek wzmocniony dźwięk z mikrofonu — słyszysz rozmówcę wyraźniej (jak tryb przezroczystości). Po rozmowie wycisza go płynnie.\nMoże pojawić się echo: słyszysz głos bezpośrednio i chwilę później z mikrofonu. Mniej echa daje przewodowe słuchawki i dobrze dopasowane końcówki. Przy dużym wzmocnieniu może pojawić się piszczenie — zmniejsz wtedy wzmocnienie. Nieco zwiększa zużycie baterii.</string>
     <string name="s_pass_gain">Wzmocnienie otoczenia</string>
     <string name="h_pass_gain">Jak głośno słychać otoczenie w słuchawkach podczas rozmowy.</string>
     <string name="card_battery_stats">BATERIA — POMIAR</string>
@@ -266,7 +266,7 @@
     <string name="h_adaptive">Próg reakcji dopasowuje się na bieżąco do tła. Aplikacja zbiera poziomy z ostatnich 5 sekund bez mowy, liczy medianę tła i górną granicę jego wahań (90. percentyl) i ustawia próg nad tym, co głośne w tle — z zapasem zależnym od czułości. Przy stałym szumie (wentylator, ulica, biuro) próg płynnie się dopasowuje, przy zmiennym tle sam się podnosi, w ciszy obniża. Szybkość ustawia suwak „Adaptacja do tła”. Podczas rozmowy i 1,5 s po niej pomiar jest wstrzymany.</string>
     <string name="adaptive_flag">adaptacja</string>
     <string name="card_sleep">TRYB SNU</string>
-    <string name="h_sleep">Wyłącznik czasowy: po wybranym czasie nasłuch wyłączy się sam. Jeśli w Zaawansowanych włączysz „Tryb snu zatrzymuje odtwarzanie”, dźwięk najpierw płynnie ucichnie i odtwarzanie się zatrzyma — dobre do zasypiania przy muzyce lub podcaście.</string>
+    <string name="h_sleep">Wybierz, po jakim czasie nasłuch ma się sam wyłączyć. Jeśli w Ustawieniach włączysz „Tryb snu zatrzymuje odtwarzanie”, dźwięk najpierw płynnie ucichnie i odtwarzanie się zatrzyma — dobre do zasypiania przy muzyce lub podcaście.</string>
     <string name="sleep_off">WYŁ</string>
     <string name="sleep_left">Tryb snu: wyłączy się za %1$s</string>
     <string name="toast_sleep_set">Nasłuch wyłączy się za %1$d min</string>
@@ -336,8 +336,8 @@
     <string name="h_amb_low">Wycina niskie dźwięki: dudnienie, wiatr, kroki. Wyżej = mniej basu.</string>
     <string name="s_amb_high">Górna granica pasma</string>
     <string name="h_amb_high">Najwyższe przenoszone dźwięki. Niżej = mniej syczenia, wyżej = więcej szczegółów.</string>
-    <string name="s_amb_alarm">Alarm przy wykryciu dźwięku</string>
-    <string name="h_amb_alarm">Gdy aplikacja wykryje głos lub głośny dźwięk: wibracja, sygnał w słuchawkach, wybudzenie ekranu, powiadomienie (i latarka, jeśli włączona).</string>
+    <string name="s_amb_alarm">Alarm po wykryciu dźwięku</string>
+    <string name="h_amb_alarm">Gdy aplikacja usłyszy głos lub głośny dźwięk, włączy alarm — wybierz niżej, co ma się dziać. Alarm trwa, aż go wyłączysz.</string>
     <string name="card_ui_level">POZIOM USTAWIEŃ</string>
     <string name="h_ui_level">ŁATWY — tylko najważniejsze opcje i kalibracja adaptacyjna, reszta dobiera się sama. PRO — wszystkie ustawienia: detekcja, filtry, reakcja, mikrofon, warunki otoczenia, kopia zapasowa.</string>
     <string name="ui_easy">ŁATWY</string>
@@ -383,9 +383,9 @@
     <string name="co3_t">CO MA SIĘ STAĆ</string>
     <string name="co3_b">MULTIMEDIA: WYCISZ, PAUZA lub STOP.\nOTOCZENIE: NIC, WZMOCNIJ lub ALARM.\nPod wybraną opcją od razu pojawiają się jej ustawienia.</string>
     <string name="co4_t">CZUŁOŚĆ</string>
-    <string name="co4_b">Jedyny suwak, którego potrzebujesz. Wyżej = reaguje na cichszy głos. Kalibracja adaptacyjna sama dopasuje się do hałasu w tle.</string>
-    <string name="co5_t">KALIBRACJA TŁA</string>
-    <string name="co5_b">Po starcie stuknij tu w ciszy — aplikacja zmierzy tło i ustawi próg. Możesz też stuknąć w pasek monitora, żeby ustawić próg w tym miejscu.</string>
+    <string name="co4_b">Wybierz NISKA, ŚREDNIA, WYSOKA albo AUTO (sama dopasowuje się do hałasu). Strzałka w rogu rozwija suwaki do dokładnego ustawienia.</string>
+    <string name="co5_t">MONITOR</string>
+    <string name="co5_b">Pasek pokazuje, co słyszy mikrofon. Stuknij w niego, aby ustawić własny próg reakcji dokładnie w tym miejscu.</string>
     <string name="co6_t">PROFILE</string>
     <string name="co6_b">PRACA, DOM i SPOKÓJ pamiętają własne ustawienia. Przełączasz jednym stuknięciem, „+” dodaje własny.</string>
     <string name="co7_t">WYŁĄCZNIK CZASOWY</string>
@@ -418,7 +418,7 @@
     <string name="s_amb_nr">Redukcja szumu tła</string>
     <string name="h_amb_nr">Aplikacja uczy się stałego szumu (wentylator, lodówka, szum ulicy lub biura) osobno w 6 pasmach i wycisza go w słuchawkach. Głosy i nagłe dźwięki wystają ponad szum, więc przechodzą. Wyżej = mocniej wycina (do −20 dB). Działa bez opóźnienia. Razem z dobrze dopasowanymi końcówkami IEM daje efekt podobny do ANC z trybem przejrzystości.</string>
     <string name="s_amb_lowlat">Niskie opóźnienie (mniej echa)</string>
-    <string name="h_amb_lowlat">Echo bierze się z opóźnienia: słyszysz dźwięk bezpośrednio i chwilę później z mikrofonu. W tym trybie mikrofon i odsłuch pracują w 48 kHz, w porcjach po 5 ms, a zaległy bufor jest pomijany. Zużywa trochę więcej baterii. Najlepiej z przewodowymi słuchawkami — Bluetooth sam dodaje 150–300 ms.</string>
+    <string name="h_amb_lowlat">Echo bierze się z opóźnienia: słyszysz dźwięk bezpośrednio i chwilę później z mikrofonu, więc może pojawić się echo. Ta opcja skraca opóźnienie (mikrofon na żywo, 48 kHz, krótkie porcje). Wyłączona = stabilniejszy dźwięk, ale więcej echa. Najlepiej z przewodowymi słuchawkami — Bluetooth sam dodaje 150–300 ms.</string>
     <string name="amb_latency">opóźnienie odsłuchu ≈ %1$d ms</string>
     <string name="amb_bt_warn">Bluetooth: duże opóźnienie — przewodowe słuchawki dadzą mniej echa</string>
     <string name="h_mode_ambient">Otoczenie jest wzmacniane cały czas. Tu wybierasz, co dodatkowo ma się stać, gdy aplikacja usłyszy głos lub głośny dźwięk:\nNIC — tylko stałe wzmacnianie.\nWZMOCNIJ — na chwilę podgłaśnia otoczenie jeszcze mocniej.\nALARM — wibracja, dźwięk, głośnik, latarka, monit — aż go wyłączysz.\nPod wybraną opcją pojawiają się jej ustawienia.</string>
@@ -432,6 +432,29 @@
     <string name="s_amb_hold">Trzymaj po ciszy</string>
     <string name="h_amb_hold">Jak długo po ostatnim dźwięku utrzymać dodatkowe wzmocnienie, zanim płynnie wróci do zwykłego.</string>
     <string name="status_boost">Wykryto dźwięk — wzmacniam</string>
-    <string name="h_card_detect">Jak łatwo aplikacja uznaje dźwięk za głos. Dotyczy reakcji wybranej wyżej.</string>
+    <string name="h_card_detect" formatted="false">NISKA (40%) — tylko wyraźna, bliska mowa. ŚREDNIA (70%) — zwykła rozmowa. WYSOKA (90%) — także cichy głos z daleka, ale łatwiej o fałszywy alarm. AUTO — próg sam dopasowuje się do hałasu w tle (kalibracja adaptacyjna). Strzałka rozwija suwaki do dokładnego ustawienia.</string>
     <string name="h_card_reaction">Ustawienia reakcji w trybie MULTIMEDIA. Opcje alarmu i wzmocnienia znajdziesz na ekranie głównym w trybie OTOCZENIE.</string>
+    <string name="sleep_desc">Czas do zatrzymania — po tym czasie nasłuch się wyłącza.</string>
+    <string name="meter_tap_hint">Stuknij w pasek, aby ustawić własny próg</string>
+    <string name="sens_low">NISKA</string>
+    <string name="sens_mid">ŚREDNIA</string>
+    <string name="sens_high">WYSOKA</string>
+    <string name="sens_auto">AUTO</string>
+    <string name="card_listen_opts">OPCJE NASŁUCHU</string>
+    <string name="h_listen_opts">Najważniejsze ustawienia wzmacniania otoczenia. Reszta jest dobrana automatycznie (barwa, redukcja szumu, ogranicznik głośnych dźwięków). Wszystkie parametry znajdziesz w trybie PRO.</string>
+    <string name="s_amb_level">Wzmocnienie</string>
+    <string name="h_amb_level">MAŁE — delikatnie głośniej, mocna ochrona przed głośnymi dźwiękami. ŚREDNIE — wyraźnie słychać rozmowy. WYSOKIE — słyszysz nawet ciche dźwięki z daleka; ogranicznik nadal chroni słuch.</string>
+    <string name="amb_lvl_low">MAŁE</string>
+    <string name="amb_lvl_mid">ŚREDNIE</string>
+    <string name="amb_lvl_high">WYSOKIE</string>
+    <string name="s_alarm_wake">Wybudzenie ekranu</string>
+    <string name="h_alarm_wake">Przy alarmie ekran telefonu się włącza.</string>
+    <string name="s_amb_latency">Opóźnienie / jakość</string>
+    <string name="h_amb_latency">NISKIE — najmniej echa (porcje 2,5 ms), ale na niektórych telefonach mogą pojawić się trzaski. STANDARD — dobry kompromis (5 ms). JAKOŚĆ — najstabilniejszy dźwięk bez trzasków, za to większe opóźnienie i więcej echa (10 ms). Lepsza jakość = większe opóźnienie.</string>
+    <string name="lat_low">NISKIE</string>
+    <string name="lat_std">STANDARD</string>
+    <string name="lat_quality">JAKOŚĆ</string>
+    <string name="amb_vol_low">Głośność telefonu jest niska — podgłośnij suwakiem, żeby lepiej słyszeć otoczenie.</string>
+    <string name="sc_more">WIĘCEJ SCENARIUSZY</string>
+    <string name="btn_back_settings">USTAWIENIA</string>
 </resources>
