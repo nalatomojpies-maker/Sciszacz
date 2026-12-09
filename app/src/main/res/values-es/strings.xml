@@ -535,7 +535,7 @@
     <string name="s_replay_pre">Segundos antes del sonido</string>
     <string name="h_replay_pre">Cuántos segundos antes del sonido detectado guardar (2–10 s).</string>
     <string name="s_replay_post">Segundos después del sonido</string>
-    <string name="h_replay_post">Cuántos segundos seguir grabando tras la detección (2–10 s).</string>
+    <string name="h_replay_post">Cuántos segundos seguir grabando tras la detección — como máximo el tiempo de «Volver tras el silencio».</string>
     <string name="card_replay">REPETICIÓN</string>
     <string name="tile_replay">¿Qué me perdí? — ajustes</string>
     <string name="s_replay_count">Cuántas grabaciones recientes guardar</string>
@@ -543,4 +543,6 @@
     <string name="cd_replay_delete">Borrar grabación escuchada</string>
     <string name="btn_replay_short">¿QUÉ ME PERDÍ?</string>
     <string name="replay_recording">GRABANDO…</string>
+    <string name="s_replay_full">Grabar todo el evento</string>
+    <string name="h_replay_full">La grabación empieza unos segundos antes del sonido y sigue sin cortes hasta que vuelve la reproducción (fin de «Volver tras el silencio»). Tienes toda la conversación de una pieza. Hasta 2 minutos. Activado, el control «Segundos después» queda inactivo.</string>
 </resources>

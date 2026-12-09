@@ -101,6 +101,7 @@ final class Prefs {
     static final String REPLAY = "replay";               // „Co przegapiłem?” — pamięć ostatnich sekund
     static final String REPLAY_PRE = "replay_pre";       // sekundy przed dźwiękiem
     static final String REPLAY_POST = "replay_post";     // sekundy po dźwięku
+    static final String REPLAY_FULL = "replay_full";     // nagrywaj całe zdarzenie do powrotu odtwarzania
     static final String REPLAY_COUNT = "replay_count";   // ile ostatnich nagrań trzymać (1–5)
     static final String SHAKE = "shake";                 // potrząśnij, by słuchać otoczenia
     static final String SIMPLE_ANIM = "simple_anim";     // proste animacje (skok zamiast płynnych przejść)

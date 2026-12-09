@@ -459,7 +459,7 @@ S = {
 "s_replay_pre": "Sekundy przed dźwiękiem",
 "h_replay_pre": "Ile sekund sprzed wykrytego dźwięku zapamiętać (2–10 s).",
 "s_replay_post": "Sekundy po dźwięku",
-"h_replay_post": "Ile sekund po wykryciu jeszcze nagrywać (2–10 s).",
+"h_replay_post": "Ile sekund po wykryciu jeszcze nagrywać — najwyżej tyle, ile „Powrót po ciszy”.",
 "card_replay": "POWTÓRKA",
 "tile_replay": "Co przegapiłem — ustawienia",
 "s_replay_count": "Ile ostatnich nagrań trzymać",
@@ -467,4 +467,6 @@ S = {
 "cd_replay_delete": "Usuń przesłuchane nagranie",
 "btn_replay_short": "CO PRZEGAPIŁEM?",
 "replay_recording": "NAGRYWAM…",
+"s_replay_full": "Nagrywaj całe zdarzenie",
+"h_replay_full": "Nagranie zaczyna się kilka sekund przed wykryciem dźwięku i trwa bez przerwy, aż odtwarzanie wróci (czyli do końca „Powrotu po ciszy”). Dzięki temu masz całą rozmowę w jednym kawałku. Najdłużej 2 minuty. Gdy włączone, suwak „Sekundy po” jest nieaktywny.",
 }

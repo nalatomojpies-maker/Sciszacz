@@ -536,7 +536,7 @@
     <string name="s_replay_pre">Seconds before the sound</string>
     <string name="h_replay_pre">How many seconds before the detected sound to keep (2–10 s).</string>
     <string name="s_replay_post">Seconds after the sound</string>
-    <string name="h_replay_post">How many seconds to keep recording after detection (2–10 s).</string>
+    <string name="h_replay_post">How many seconds to keep recording after detection — at most the “Return after silence” time.</string>
     <string name="card_replay">REPLAY</string>
     <string name="tile_replay">What did I miss — settings</string>
     <string name="s_replay_count">How many recent recordings to keep</string>
@@ -544,4 +544,6 @@
     <string name="cd_replay_delete">Delete heard recording</string>
     <string name="btn_replay_short">WHAT DID I MISS?</string>
     <string name="replay_recording">RECORDING…</string>
+    <string name="s_replay_full">Record the whole event</string>
+    <string name="h_replay_full">Recording starts a few seconds before the sound and continues uninterrupted until playback returns (the end of “Return after silence”). You get the whole conversation in one piece. Up to 2 minutes. When on, the “Seconds after” slider is inactive.</string>
 </resources>

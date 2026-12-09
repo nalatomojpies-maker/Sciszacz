@@ -535,7 +535,7 @@
     <string name="s_replay_pre">Secondes avant le son</string>
     <string name="h_replay_pre">Combien de secondes avant le son détecté garder (2–10 s).</string>
     <string name="s_replay_post">Secondes après le son</string>
-    <string name="h_replay_post">Combien de secondes enregistrer encore après la détection (2–10 s).</string>
+    <string name="h_replay_post">Combien de secondes enregistrer après la détection — au plus la durée du « Retour après silence ».</string>
     <string name="card_replay">RÉÉCOUTE</string>
     <string name="tile_replay">Qu\'ai-je manqué — réglages</string>
     <string name="s_replay_count">Nombre d\'enregistrements gardés</string>
@@ -543,4 +543,6 @@
     <string name="cd_replay_delete">Supprimer l\'enregistrement écouté</string>
     <string name="btn_replay_short">QU\'AI-JE MANQUÉ ?</string>
     <string name="replay_recording">ENREGISTREMENT…</string>
+    <string name="s_replay_full">Enregistrer tout l\'événement</string>
+    <string name="h_replay_full">L\'enregistrement commence quelques secondes avant le son et continue sans interruption jusqu\'au retour de la lecture (fin du « Retour après silence »). Vous avez toute la conversation d\'un seul tenant. 2 minutes maximum. Activé, le curseur « Secondes après » est inactif.</string>
 </resources>

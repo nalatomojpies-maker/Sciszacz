@@ -443,7 +443,7 @@ S = {
 "s_replay_pre": "Sekunden vor dem Geräusch",
 "h_replay_pre": "Wie viele Sekunden vor dem erkannten Geräusch behalten werden (2–10 s).",
 "s_replay_post": "Sekunden nach dem Geräusch",
-"h_replay_post": "Wie viele Sekunden nach der Erkennung noch aufgenommen wird (2–10 s).",
+"h_replay_post": "Wie viele Sekunden nach der Erkennung noch aufgenommen wird — höchstens so lange wie „Rückkehr nach Stille“.",
 "card_replay": "WIEDERHOLUNG",
 "tile_replay": "Was habe ich verpasst — Einstellungen",
 "s_replay_count": "Wie viele letzte Aufnahmen behalten",
@@ -451,4 +451,6 @@ S = {
 "cd_replay_delete": "Gehörte Aufnahme löschen",
 "btn_replay_short": "VERPASST?",
 "replay_recording": "NEHME AUF…",
+"s_replay_full": "Ganzes Ereignis aufnehmen",
+"h_replay_full": "Die Aufnahme beginnt einige Sekunden vor dem Geräusch und läuft ohne Unterbrechung, bis die Wiedergabe zurückkehrt (Ende von „Rückkehr nach Stille“). So hast du das ganze Gespräch am Stück. Höchstens 2 Minuten. Wenn aktiv, ist der Regler „Sekunden danach“ inaktiv.",
 }

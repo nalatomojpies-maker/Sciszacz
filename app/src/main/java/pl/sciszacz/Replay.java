@@ -18,6 +18,11 @@ final class Replay {
     private static final int RATE = 16000;
     private static final int PRE = RATE * 10;            // pamięć: do 10 s wstecz
     static volatile int preSec = 6, postSec = 5, maxClips = 3;
+    /** Całe zdarzenie: nagrywaj ciągiem aż do powrotu odtwarzania (najwyżej 2 min). */
+    static volatile boolean fullEvent;
+    static volatile int holdSec = 10;                   // „Powrót po ciszy” — górna granica sekund „po”
+    private static final int MAX_FULL = RATE * 120;
+    private static final int OPEN = Integer.MAX_VALUE;
     private static final short[] ring = new short[PRE];
     private static int ringPos;
     private static boolean ringFull;
@@ -45,6 +50,11 @@ final class Replay {
         Clip c = clips.isEmpty() ? null : clips.get(clips.size() - 1);
         if (c != null && c.postLeft > 0) {
             int k = Math.min(n, c.postLeft);
+            if (c.len + k > c.data.length) {          // całe zdarzenie: bufor rośnie w miarę potrzeby
+                int cap = Math.min(MAX_FULL, Math.max(c.len + k, c.data.length * 2));
+                if (c.len + k > cap) { c.postLeft = 0; version++; return; }   // limit 2 min
+                c.data = java.util.Arrays.copyOf(c.data, cap);
+            }
             System.arraycopy(buf, 0, c.data, c.len, k);
             c.len += k;
             c.postLeft -= k;
@@ -59,17 +69,27 @@ final class Replay {
         if (last != null && last.postLeft > 0) return;   // to samo zdarzenie wciąż się nagrywa
         int want = Math.max(1, Math.min(10, preSec)) * RATE;
         int have = Math.min(want, ringFull ? PRE : ringPos);
-        int post = Math.max(1, Math.min(10, postSec)) * RATE;
+        int post = Math.max(1, Math.min(Math.min(10, Math.max(1, holdSec)), postSec)) * RATE;
         Clip c = new Clip();
-        c.data = new short[have + post];
+        c.data = new short[have + (fullEvent ? RATE * 20 : post)];
         int start = ((ringPos - have) % PRE + PRE) % PRE;
         for (int i = 0; i < have; i++) c.data[i] = ring[(start + i) % PRE];
         c.len = have;
-        c.postLeft = post;
+        c.postLeft = fullEvent ? OPEN : post;
         c.time = System.currentTimeMillis();
         clips.add(c);
         while (clips.size() > Math.max(1, maxClips)) clips.remove(0);
         version++;
+    }
+
+    /** Koniec zdarzenia (powrót odtwarzania): przy „całym zdarzeniu” zamknij nagranie. */
+    static synchronized void endEvent() {
+        Clip c = clips.isEmpty() ? null : clips.get(clips.size() - 1);
+        if (c != null && c.postLeft == OPEN) {
+            c.postLeft = 0;
+            c.data = java.util.Arrays.copyOf(c.data, c.len);
+            version++;
+        }
     }
 
     static synchronized boolean has() {
@@ -81,7 +101,7 @@ final class Replay {
         long[][] out = new long[clips.size()][];
         for (int i = 0; i < clips.size(); i++) {
             Clip c = clips.get(clips.size() - 1 - i);
-            out[i] = new long[]{c.time, (c.len + c.postLeft) / RATE};
+            out[i] = new long[]{c.time, (c.len + (c.postLeft == OPEN ? 0 : c.postLeft)) / RATE};
         }
         return out;
     }
@@ -204,7 +224,8 @@ final class Replay {
     }
 
     static synchronized int lengthSec(long time) {
-        for (Clip x : clips) if (x.time == time) return Math.round((x.len + x.postLeft) / (float) RATE);
+        for (Clip x : clips) if (x.time == time)
+            return Math.round((x.len + (x.postLeft == OPEN ? 0 : x.postLeft)) / (float) RATE);
         return 0;
     }
 

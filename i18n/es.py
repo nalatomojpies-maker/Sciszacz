@@ -443,7 +443,7 @@ S = {
 "s_replay_pre": "Segundos antes del sonido",
 "h_replay_pre": "Cuántos segundos antes del sonido detectado guardar (2–10 s).",
 "s_replay_post": "Segundos después del sonido",
-"h_replay_post": "Cuántos segundos seguir grabando tras la detección (2–10 s).",
+"h_replay_post": "Cuántos segundos seguir grabando tras la detección — como máximo el tiempo de «Volver tras el silencio».",
 "card_replay": "REPETICIÓN",
 "tile_replay": "¿Qué me perdí? — ajustes",
 "s_replay_count": "Cuántas grabaciones recientes guardar",
@@ -451,4 +451,6 @@ S = {
 "cd_replay_delete": "Borrar grabación escuchada",
 "btn_replay_short": "¿QUÉ ME PERDÍ?",
 "replay_recording": "GRABANDO…",
+"s_replay_full": "Grabar todo el evento",
+"h_replay_full": "La grabación empieza unos segundos antes del sonido y sigue sin cortes hasta que vuelve la reproducción (fin de «Volver tras el silencio»). Tienes toda la conversación de una pieza. Hasta 2 minutos. Activado, el control «Segundos después» queda inactivo.",
 }

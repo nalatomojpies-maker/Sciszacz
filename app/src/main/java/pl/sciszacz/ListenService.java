@@ -313,6 +313,8 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         Replay.preSec = Prefs.getInt(p, Prefs.REPLAY_PRE);
         Replay.postSec = Prefs.getInt(p, Prefs.REPLAY_POST);
         Replay.maxClips = Prefs.getInt(p, Prefs.REPLAY_COUNT);
+        Replay.fullEvent = p.getBoolean(Prefs.REPLAY_FULL, false);
+        Replay.holdSec = Math.max(1, Prefs.getInt(p, Prefs.HOLD_MS) / 1000);
         Replay.trim();
         if (!replayOn) Replay.clear();
         boolean sh = p.getBoolean(Prefs.SHAKE, false);
@@ -1354,6 +1356,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
 
     private void restore() {
         if (!ducked) return;
+        Replay.endEvent();                    // „całe zdarzenie” kończy się z powrotem odtwarzania
         if (testActive) {
             testActive = false;
             ducked = false;

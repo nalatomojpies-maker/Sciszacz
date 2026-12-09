@@ -443,7 +443,7 @@ S = {
 "s_replay_pre": "Seconds before the sound",
 "h_replay_pre": "How many seconds before the detected sound to keep (2–10 s).",
 "s_replay_post": "Seconds after the sound",
-"h_replay_post": "How many seconds to keep recording after detection (2–10 s).",
+"h_replay_post": "How many seconds to keep recording after detection — at most the “Return after silence” time.",
 "card_replay": "REPLAY",
 "tile_replay": "What did I miss — settings",
 "s_replay_count": "How many recent recordings to keep",
@@ -451,4 +451,6 @@ S = {
 "cd_replay_delete": "Delete heard recording",
 "btn_replay_short": "WHAT DID I MISS?",
 "replay_recording": "RECORDING…",
+"s_replay_full": "Record the whole event",
+"h_replay_full": "Recording starts a few seconds before the sound and continues uninterrupted until playback returns (the end of “Return after silence”). You get the whole conversation in one piece. Up to 2 minutes. When on, the “Seconds after” slider is inactive.",
 }

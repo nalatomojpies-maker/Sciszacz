@@ -443,7 +443,7 @@ S = {
 "s_replay_pre": "Secondes avant le son",
 "h_replay_pre": "Combien de secondes avant le son détecté garder (2–10 s).",
 "s_replay_post": "Secondes après le son",
-"h_replay_post": "Combien de secondes enregistrer encore après la détection (2–10 s).",
+"h_replay_post": "Combien de secondes enregistrer après la détection — au plus la durée du « Retour après silence ».",
 "card_replay": "RÉÉCOUTE",
 "tile_replay": "Qu'ai-je manqué — réglages",
 "s_replay_count": "Nombre d'enregistrements gardés",
@@ -451,4 +451,6 @@ S = {
 "cd_replay_delete": "Supprimer l'enregistrement écouté",
 "btn_replay_short": "QU'AI-JE MANQUÉ ?",
 "replay_recording": "ENREGISTREMENT…",
+"s_replay_full": "Enregistrer tout l'événement",
+"h_replay_full": "L'enregistrement commence quelques secondes avant le son et continue sans interruption jusqu'au retour de la lecture (fin du « Retour après silence »). Vous avez toute la conversation d'un seul tenant. 2 minutes maximum. Activé, le curseur « Secondes après » est inactif.",
 }
