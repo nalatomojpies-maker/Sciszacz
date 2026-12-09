@@ -1623,6 +1623,7 @@ public class MainActivity extends Activity {
     private final List<View> proCards = new ArrayList<>();
     private View lookCard, sysCard, bkCard, updCard;
     private int topCards = 1;
+    private TextView homeBottom;
     /** Ikona i podpis kafelka ustawień dla każdej karty. */
     private final java.util.Map<View, int[]> tileMeta = new java.util.HashMap<>();
 
@@ -1695,6 +1696,7 @@ public class MainActivity extends Activity {
         java.util.function.IntConsumer open = idx -> {
             openSettingsCard = idx;
             grid.setVisibility(View.GONE);
+            if (homeBottom != null) homeBottom.setVisibility(View.GONE);
             detail.removeAllViews();
             TextView back = button("‹  " + t(R.string.btn_back_settings), 0, false);
             back.setOnClickListener(v -> showGrid[0].run());
@@ -1711,6 +1713,7 @@ public class MainActivity extends Activity {
             openSettingsCard = -1;
             detail.removeAllViews();
             grid.setVisibility(View.VISIBLE);
+            if (homeBottom != null) homeBottom.setVisibility(View.VISIBLE);
         };
         settingsBack = () -> { if (openSettingsCard >= 0) showGrid[0].run(); };
 
@@ -1792,13 +1795,11 @@ public class MainActivity extends Activity {
         if (pos % 2 == 1 && row != null) row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         if (openSettingsCard >= 0 && openSettingsCard < cards.size()) open.accept(openSettingsCard);
         else showGrid[0].run();
-        // powrót do ekranu głównego — na górze i na dole ustawień
-        TextView homeTop = button("‹  " + t(R.string.btn_back_main), R.drawable.ic_tab_main, false);
-        homeTop.setOnClickListener(v -> selectTab(0));
-        page.addView(homeTop, 0, lp(-1, -2, 0, 14, 0, 0));
-        TextView homeBottom = button("‹  " + t(R.string.btn_back_main), R.drawable.ic_tab_main, false);
+        // powrót do ekranu głównego — tylko pod siatką (w otwartej karcie są przyciski „Wróć do ustawień”)
+        homeBottom = button("‹  " + t(R.string.btn_back_main), R.drawable.ic_tab_main, false);
         homeBottom.setOnClickListener(v -> selectTab(0));
         page.addView(homeBottom, lp(-1, -2, 0, 18, 0, 0));
+        homeBottom.setVisibility(openSettingsCard >= 0 ? View.GONE : View.VISIBLE);
     }
 
     @Override
