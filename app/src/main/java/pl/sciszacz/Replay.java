@@ -173,31 +173,20 @@ final class Replay {
             float y = Math.abs(x) < 0.7f ? x : Math.signum(x) * (0.7f + 0.3f * (float) Math.tanh((Math.abs(x) - 0.7f) / 0.3f));
             out[i] = (short) Math.round(y * 32767f);
         }
-        try {
-            cur = new AudioTrack.Builder()
-                    .setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                    .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                    .setTransferMode(AudioTrack.MODE_STATIC)
-                    .setBufferSizeInBytes(out.length * 2)
-                    .build();
-            cur.write(out, 0, out.length);
-            if (c.startAt > 0f && c.startAt < 0.99f) cur.setPlaybackHeadPosition(Math.round(c.startAt * out.length));
-            c.startAt = 0f;
-            cur.play();
-        } catch (Exception e) {
-            stop();
-            return;
-        }
-        curTime = time;
+        curData = out;
         curLen = out.length;
+        int from = c.startAt > 0f && c.startAt < 0.99f ? Math.round(c.startAt * out.length) : 0;
+        c.startAt = 0f;
+        if (!load(from, true)) { stop(); return; }
+        curTime = time;
         paused = false;
         playing = true;
         version++;
-        // pilnuje końca nagrania (bez obciążania: co 150 ms, tylko gdy coś gra)
-        final AudioTrack mine = cur;
+        watch(cur);
+    }
+
+    /** Pilnuje końca nagrania (co 150 ms, tylko gdy coś gra). */
+    private static void watch(final AudioTrack mine) {
         new Thread(() -> {
             while (true) {
                 try { Thread.sleep(150); } catch (InterruptedException e) { return; }
@@ -209,11 +198,45 @@ final class Replay {
         }, "replay-watch").start();
     }
 
+    private static short[] curData;
+    private static int curOffset;               // od której próbki gra bieżąca ścieżka
+
+    /**
+     * (Prze)ładuj ścieżkę od danej próbki. Przewijanie = nowa krótka ścieżka od wybranego miejsca —
+     * działa na każdym telefonie (zmiana pozycji w gotowej ścieżce bywa przez system ignorowana).
+     */
+    private static boolean load(int from, boolean play) {
+        if (cur != null) {
+            try { cur.stop(); } catch (Exception ignored) { }
+            try { cur.release(); } catch (Exception ignored) { }
+            cur = null;
+        }
+        from = Math.max(0, Math.min(curLen - 2, from));
+        int n = curLen - from;
+        try {
+            cur = new AudioTrack.Builder()
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .setBufferSizeInBytes(n * 2)
+                    .build();
+            cur.write(curData, from, n);
+            curOffset = from;
+            if (play) cur.play();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** 0..1 — postęp załadowanego nagrania. */
     static synchronized float progress() {
         if (cur == null || curLen <= 0) return 0f;
         try {
-            return Math.min(1f, (cur.getPlaybackHeadPosition() & 0xFFFFFFFFL) / (float) curLen);
+            return Math.min(1f, (curOffset + (cur.getPlaybackHeadPosition() & 0xFFFFFFFFL)) / (float) curLen);
         } catch (Exception e) { return 0f; }
     }
 
@@ -243,12 +266,9 @@ final class Replay {
     /** Przewiń do miejsca (0..1). */
     static synchronized void seek(float f) {
         if (cur == null) return;
-        try {
-            boolean wasPlaying = !paused;
-            cur.pause();
-            cur.setPlaybackHeadPosition(Math.max(0, Math.min(curLen - 1, Math.round(f * curLen))));
-            if (wasPlaying) cur.play();
-        } catch (Exception ignored) { }
+        final AudioTrack before = cur;
+        if (!load(Math.round(f * curLen), !paused)) stop();
+        if (before != cur) watch(cur);
     }
 
     static synchronized void stop() {
@@ -257,6 +277,8 @@ final class Replay {
             try { cur.release(); } catch (Exception ignored) { }
         }
         cur = null;
+        curData = null;
+        curOffset = 0;
         if (curTime != -1) version++;
         curTime = -1;
         paused = false;
