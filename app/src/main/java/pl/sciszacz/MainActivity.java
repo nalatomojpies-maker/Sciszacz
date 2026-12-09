@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
             final long time = list[i][0];
             boolean first = i == 0;
             boolean loaded = Replay.curTime == time;
+            boolean rec = Replay.recording(time);
             int h = dp(first ? 44 : 36);
             LinearLayout row = hbox();
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -101,6 +102,7 @@ public class MainActivity extends Activity {
             pp.setPadding(dp(8), dp(8), dp(8), dp(8));
             pp.setContentDescription(t(R.string.act_replay));
             pp.setOnClickListener(v -> Replay.toggle(this, time));
+            if (rec) { pp.setAlpha(0.35f); pp.setEnabled(false); }   // jeszcze się nagrywa
             row.addView(pp, new LinearLayout.LayoutParams(h, h));
 
             if (loaded) {                     // pasek postępu — można przewijać
@@ -121,7 +123,8 @@ public class MainActivity extends Activity {
                 replayBars.put(time, sb);
                 row.addView(sb, new LinearLayout.LayoutParams(0, -2, 1));
             } else {
-                String txt = (first ? t(R.string.btn_replay_short) + "  ·  " : "")
+                String txt = rec ? "●  " + t(R.string.replay_recording)
+                        : (first ? t(R.string.btn_replay_short) + "  ·  " : "")
                         + df.format(new java.util.Date(time)) + "  ·  " + Replay.lengthSec(time) + " s";
                 TextView tx = label(txt, first ? 12 : 11, first ? Theme.SEL_TEXT : Theme.TEXT_DIM);
                 tx.setTypeface(condensed);

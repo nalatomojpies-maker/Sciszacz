@@ -450,4 +450,5 @@ S = {
 "h_replay_count": "The main screen shows a list of recent recordings (newest on top). Older ones drop off when a new one exceeds the limit. Use the bin to delete ones you've heard.",
 "cd_replay_delete": "Delete heard recording",
 "btn_replay_short": "WHAT DID I MISS?",
+"replay_recording": "RECORDING…",
 }

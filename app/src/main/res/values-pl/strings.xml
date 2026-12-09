@@ -542,4 +542,5 @@
     <string name="h_replay_count">Na ekranie głównym pojawia się lista ostatnich nagrań (najnowsze na górze). Starsze znikają, gdy pojawi się nowe ponad limit. Koszem usuniesz już przesłuchane.</string>
     <string name="cd_replay_delete">Usuń przesłuchane nagranie</string>
     <string name="btn_replay_short">CO PRZEGAPIŁEM?</string>
+    <string name="replay_recording">NAGRYWAM…</string>
 </resources>

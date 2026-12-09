@@ -47,6 +47,7 @@ final class Replay {
             System.arraycopy(buf, 0, c.data, c.len, k);
             c.len += k;
             c.postLeft -= k;
+            if (c.postLeft == 0) version++;           // nagranie kompletne — ekran pokaże „graj”
         }
     }
 
@@ -134,7 +135,7 @@ final class Replay {
         stop();
         Clip c = null;
         for (Clip x : clips) if (x.time == time) c = x;
-        if (c == null) return;
+        if (c == null || c.postLeft > 0) return;   // jeszcze się nagrywa — odtwarzamy dopiero całość
         amRef = (AudioManager) ctx.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
         if (amRef != null && amRef.isMusicActive()) {           // muzyka zatrzymana na czas powtórki
             media(KeyEvent.KEYCODE_MEDIA_PAUSE);
@@ -143,9 +144,14 @@ final class Replay {
         int len = c.len;
         int peak = 1;
         for (int i = 0; i < len; i++) peak = Math.max(peak, Math.abs(c.data[i]));
-        float g = Math.min(12f, 23000f / peak);                 // czytelniej: normalizacja do ok. −3 dBFS
+        // normalizacja + 30% głośniej; szczyty łagodnie zaokrąglane zamiast przesterowania
+        float g = Math.min(16f, 23000f / peak) * 1.3f;
         short[] out = new short[Math.max(2, len)];
-        for (int i = 0; i < len; i++) out[i] = (short) Math.max(-32767, Math.min(32767, c.data[i] * g));
+        for (int i = 0; i < len; i++) {
+            float x = c.data[i] * g / 32767f;
+            float y = Math.abs(x) < 0.7f ? x : Math.signum(x) * (0.7f + 0.3f * (float) Math.tanh((Math.abs(x) - 0.7f) / 0.3f));
+            out[i] = (short) Math.round(y * 32767f);
+        }
         try {
             cur = new AudioTrack.Builder()
                     .setAudioAttributes(new AudioAttributes.Builder()
@@ -186,6 +192,12 @@ final class Replay {
         try {
             return Math.min(1f, (cur.getPlaybackHeadPosition() & 0xFFFFFFFFL) / (float) curLen);
         } catch (Exception e) { return 0f; }
+    }
+
+    /** Czy nagranie jeszcze trwa (zbiera sekundy „po”). */
+    static synchronized boolean recording(long time) {
+        for (Clip x : clips) if (x.time == time) return x.postLeft > 0;
+        return false;
     }
 
     static synchronized int lengthSec(long time) {

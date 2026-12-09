@@ -543,4 +543,5 @@
     <string name="h_replay_count">The main screen shows a list of recent recordings (newest on top). Older ones drop off when a new one exceeds the limit. Use the bin to delete ones you\'ve heard.</string>
     <string name="cd_replay_delete">Delete heard recording</string>
     <string name="btn_replay_short">WHAT DID I MISS?</string>
+    <string name="replay_recording">RECORDING…</string>
 </resources>

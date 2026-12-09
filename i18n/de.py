@@ -450,4 +450,5 @@ S = {
 "h_replay_count": "Der Hauptbildschirm zeigt eine Liste der letzten Aufnahmen (neueste oben). Ältere fallen weg, wenn eine neue das Limit überschreitet. Mit dem Papierkorb löschst du gehörte.",
 "cd_replay_delete": "Gehörte Aufnahme löschen",
 "btn_replay_short": "VERPASST?",
+"replay_recording": "NEHME AUF…",
 }
