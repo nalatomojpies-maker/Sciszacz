@@ -90,7 +90,8 @@ final class Updater {
 
     /** Nazwa wersji z numeru wydania: 58 = 0.70 BETA, każde kolejne +0.01. */
     static String versionName(int vc) {
-        return "0." + (70 + vc - 58) + " BETA";
+        int n = 70 + vc - 58;
+        return String.format(java.util.Locale.US, "%d.%02d BETA", n / 100, n % 100);
     }
 
     static int installedVersion(Context c) {

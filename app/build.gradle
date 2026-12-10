@@ -22,7 +22,9 @@ android {
         targetSdk 35
         versionCode vc
         // wersja rośnie o 0.01 z każdym wydaniem: build 58 = 0.70 BETA
-        versionName "0." + (70 + vc - 58) + " BETA"
+        // po 0.99 przychodzi 1.00 (a nie 0.100)
+        def vn = 70 + vc - 58
+        versionName String.format('%d.%02d BETA', (int) (vn / 100), vn % 100)
     }
 
     // Stały klucz podpisu, żeby aktualizacje instalowały się na poprzedniej wersji.

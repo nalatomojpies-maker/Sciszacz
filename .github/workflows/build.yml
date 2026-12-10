@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VER="0.$((70 + ${{ github.run_number }} - 58)) BETA"
+          N=$((70 + ${{ github.run_number }} - 58)); VER="$((N / 100)).$(printf %02d $((N % 100))) BETA"
           gh release create "v${{ github.run_number }}" Breakdown.apk BreakdownX.apk \
             --title "Breakdown $VER" \
             --notes "Breakdown.apk — pełna wersja. BreakdownX.apk — wersja bez powtórek (osobna aplikacja)." --latest

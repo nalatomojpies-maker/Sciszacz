@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk Breakdown.apk
-          VER="0.$((70 + ${{ inputs.vc }} - 58)) BETA"
+          N=$((70 + ${{ inputs.vc }} - 58)); VER="$((N / 100)).$(printf %02d $((N % 100))) BETA"
           gh release delete "v${{ inputs.vc }}" --yes --cleanup-tag || true
           gh release create "v${{ inputs.vc }}" Breakdown.apk \
             --title "Breakdown $VER (odbudowa)" \
