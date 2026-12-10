@@ -1,0 +1,51 @@
+name: Odbuduj starszą wersję
+
+# Ręcznie: buduje Breakdown z dawnego commita z jego oryginalnym numerem wersji
+# i dodaje go jako osobne wydanie (nie „najnowsze”, więc aktualizacje go nie wybiorą).
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: commit do zbudowania
+        required: true
+      vc:
+        description: numer wydania (np. 68 = 0.80 BETA)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Licencje Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Budowanie
+        run: gradle assembleRelease -Pvc=${{ inputs.vc }} --no-daemon
+
+      - name: Publikacja
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Breakdown.apk
+          VER="0.$((70 + ${{ inputs.vc }} - 58)) BETA"
+          gh release delete "v${{ inputs.vc }}" --yes --cleanup-tag || true
+          gh release create "v${{ inputs.vc }}" Breakdown.apk --target "${{ inputs.ref }}" \
+            --title "Breakdown $VER (odbudowa)" \
+            --notes "Odbudowana starsza wersja do porównań. Instalacja na nowszej wymaga odinstalowania." \
+            --latest=false
