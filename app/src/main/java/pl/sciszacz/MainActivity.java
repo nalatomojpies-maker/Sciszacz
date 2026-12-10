@@ -1380,7 +1380,7 @@ public class MainActivity extends Activity {
             addProfileSwitch(d, R.string.s_alarm_ring, R.string.h_alarm_ring, Prefs.ALARM_RING);
             if (hasFlash()) addProfileSwitch(d, R.string.s_alarm_flash, R.string.h_alarm_flash, Prefs.ALARM_FLASH);
             addProfileSwitch(d, R.string.s_alarm_wake, R.string.h_alarm_wake, Prefs.ALARM_WAKE);
-            Switch fs = addProfileSwitch(d, R.string.s_alarm_fullscreen, R.string.h_alarm_fullscreen, Prefs.ALARM_FULLSCREEN);
+            Switch fs = addProfileSwitch(BuildConfig.FULLSCREEN ? d : vbox(), R.string.s_alarm_fullscreen, R.string.h_alarm_fullscreen, Prefs.ALARM_FULLSCREEN);
             fs.setOnCheckedChangeListener((b, on) -> {
                 Prefs.putBool(prefs, Prefs.ALARM_FULLSCREEN, on);
                 if (on) ensureFullScreenAllowed();

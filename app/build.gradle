@@ -14,6 +14,7 @@ android {
         applicationId isX ? 'pl.sciszacz.x' : 'pl.sciszacz'
         manifestPlaceholders = [appLabel: isX ? 'BreakdownX' : 'Breakdown']
         buildConfigField 'boolean', 'REPLAY', isX ? 'false' : 'true'
+        buildConfigField 'boolean', 'FULLSCREEN', isX ? 'false' : 'true'
         buildConfigField 'String', 'APK_NAME', isX ? '"BreakdownX.apk"' : '"Breakdown.apk"'
         minSdk 26
         targetSdk 35
@@ -40,6 +41,11 @@ android {
         debug {
             signingConfig signingConfigs.fixed
         }
+    }
+
+    if (isX) {
+        // dodatkowy manifest wersji X (usuwa wrażliwe uprawnienia)
+        sourceSets { release { manifest.srcFile 'src/x/AndroidManifest.xml' } }
     }
 
     buildFeatures {

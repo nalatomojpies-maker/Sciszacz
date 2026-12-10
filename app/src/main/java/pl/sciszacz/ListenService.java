@@ -273,7 +273,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         alarmVibrate = Prefs.getBool(p, Prefs.ALARM_VIBRATE);
         alarmBeep = Prefs.getBool(p, Prefs.ALARM_BEEP);
         alarmRing = Prefs.getBool(p, Prefs.ALARM_RING);
-        alarmFullscreen = Prefs.getBool(p, Prefs.ALARM_FULLSCREEN);
+        alarmFullscreen = BuildConfig.FULLSCREEN && Prefs.getBool(p, Prefs.ALARM_FULLSCREEN);
         ambientMode = p.getInt(Prefs.APP_MODE, 0) == 1;
         ambientOn = ambientMode;
         ambAlarm = false;
