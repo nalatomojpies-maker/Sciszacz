@@ -45,7 +45,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk Breakdown.apk
           VER="0.$((70 + ${{ inputs.vc }} - 58)) BETA"
           gh release delete "v${{ inputs.vc }}" --yes --cleanup-tag || true
-          gh release create "v${{ inputs.vc }}" Breakdown.apk --target "${{ inputs.ref }}" \
+          gh release create "v${{ inputs.vc }}" Breakdown.apk \
             --title "Breakdown $VER (odbudowa)" \
             --notes "Odbudowana starsza wersja do porównań. Instalacja na nowszej wymaga odinstalowania." \
             --latest=false
