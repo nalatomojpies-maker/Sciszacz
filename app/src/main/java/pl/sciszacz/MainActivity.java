@@ -3505,6 +3505,11 @@ public class MainActivity extends Activity {
     }
 
     private void askBatteryExemption() {
+        if (!BuildConfig.SENSITIVE) {          // BreakdownX: bez prośby o wyjątek — tylko ustawienia baterii
+            try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
+            catch (RuntimeException ignored) { }
+            return;
+        }
         try {
             startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                     Uri.parse("package:" + getPackageName())));
@@ -3550,6 +3555,12 @@ public class MainActivity extends Activity {
 
     private void startUpdate() {
         if (pendingRelease == null || installing) return;
+        if (!BuildConfig.SENSITIVE) {          // BreakdownX: pobranie przez przeglądarkę, instalujesz sam
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(pendingRelease.apkUrl)));
+            } catch (RuntimeException ignored) { }
+            return;
+        }
         if (!getPackageManager().canRequestPackageInstalls()) {
             toast(t(R.string.toast_allow_install));
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,

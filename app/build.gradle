@@ -15,6 +15,8 @@ android {
         manifestPlaceholders = [appLabel: isX ? 'BreakdownX' : 'Breakdown']
         buildConfigField 'boolean', 'REPLAY', isX ? 'false' : 'true'
         buildConfigField 'boolean', 'FULLSCREEN', isX ? 'false' : 'true'
+        // samoinstalacja aktualizacji i prośba o wyjątek od oszczędzania baterii
+        buildConfigField 'boolean', 'SENSITIVE', isX ? 'false' : 'true'
         buildConfigField 'String', 'APK_NAME', isX ? '"BreakdownX.apk"' : '"Breakdown.apk"'
         minSdk 26
         targetSdk 35
