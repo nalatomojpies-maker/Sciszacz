@@ -546,4 +546,12 @@
     <string name="s_replay_full">Enregistrer tout l\'événement</string>
     <string name="h_replay_full">L\'enregistrement commence quelques secondes avant le son et continue sans interruption jusqu\'au retour de la lecture (fin du « Retour après silence »). Vous avez toute la conversation d\'un seul tenant. 2 minutes maximum. Activé, le curseur « Secondes après » est inactif.</string>
     <string name="replay_hold_note">Les secondes « avant » et « après » ne peuvent pas dépasser le « Retour après silence » du profil actuel (actuellement : %1$d s). Pour enregistrer plus longtemps, augmentez-le dans la carte « Quand un son est détecté ».</string>
+    <string name="btn_older_versions">VERSIONS PRÉCÉDENTES</string>
+    <string name="older_loading">Chargement de la liste…</string>
+    <string name="older_error">Impossible de charger la liste : %1$s</string>
+    <string name="older_installed">installée</string>
+    <string name="btn_download">TÉLÉCHARGER</string>
+    <string name="btn_backup_first">1. SAUVEGARDER LES RÉGLAGES</string>
+    <string name="btn_uninstall_settings">2. DÉSINSTALLER (RÉGLAGES DE L\'APPLI)</string>
+    <string name="older_note">Version plus récente : téléchargez et installez simplement. Android n\'installe pas une version plus ancienne par-dessus — d\'abord : 1) sauvegardez les réglages, 2) désinstallez l\'appli, 3) téléchargez et installez la version choisie, 4) importez la sauvegarde dans Réglages → Sauvegarde. Jusqu\'à 25 versions récentes disponibles.</string>
 </resources>

@@ -470,4 +470,12 @@ S = {
 "s_replay_full": "Nagrywaj całe zdarzenie",
 "h_replay_full": "Nagranie zaczyna się kilka sekund przed wykryciem dźwięku i trwa bez przerwy, aż odtwarzanie wróci (czyli do końca „Powrotu po ciszy”). Dzięki temu masz całą rozmowę w jednym kawałku. Najdłużej 2 minuty. Gdy włączone, suwak „Sekundy po” jest nieaktywny.",
 "replay_hold_note": "Sekundy „przed” i „po” mogą wynosić najwyżej tyle, ile „Powrót po ciszy” w bieżącym profilu (teraz: %1$d s). Żeby nagrywać dłużej, wydłuż „Powrót po ciszy” w karcie „Po wykryciu dźwięku”.",
+"btn_older_versions": "STARSZE WERSJE",
+"older_loading": "Pobieram listę wersji…",
+"older_error": "Nie udało się pobrać listy: %1$s",
+"older_installed": "zainstalowana",
+"btn_download": "POBIERZ",
+"btn_backup_first": "1. ZAPISZ KOPIĘ USTAWIEŃ",
+"btn_uninstall_settings": "2. ODINSTALUJ (USTAWIENIA APLIKACJI)",
+"older_note": "Nowszą wersję po prostu pobierz i zainstaluj. Starszej Android nie zainstaluje na nowszej — najpierw: 1) zapisz kopię ustawień, 2) odinstaluj aplikację, 3) pobierz i zainstaluj wybraną wersję, 4) wczytaj kopię w Ustawieniach → Kopia zapasowa. Dostępnych jest do 25 ostatnich wydań.",
 }

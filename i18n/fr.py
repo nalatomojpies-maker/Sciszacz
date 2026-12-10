@@ -454,4 +454,12 @@ S = {
 "s_replay_full": "Enregistrer tout l'événement",
 "h_replay_full": "L'enregistrement commence quelques secondes avant le son et continue sans interruption jusqu'au retour de la lecture (fin du « Retour après silence »). Vous avez toute la conversation d'un seul tenant. 2 minutes maximum. Activé, le curseur « Secondes après » est inactif.",
 "replay_hold_note": "Les secondes « avant » et « après » ne peuvent pas dépasser le « Retour après silence » du profil actuel (actuellement : %1$d s). Pour enregistrer plus longtemps, augmentez-le dans la carte « Quand un son est détecté ».",
+"btn_older_versions": "VERSIONS PRÉCÉDENTES",
+"older_loading": "Chargement de la liste…",
+"older_error": "Impossible de charger la liste : %1$s",
+"older_installed": "installée",
+"btn_download": "TÉLÉCHARGER",
+"btn_backup_first": "1. SAUVEGARDER LES RÉGLAGES",
+"btn_uninstall_settings": "2. DÉSINSTALLER (RÉGLAGES DE L'APPLI)",
+"older_note": "Version plus récente : téléchargez et installez simplement. Android n'installe pas une version plus ancienne par-dessus — d'abord : 1) sauvegardez les réglages, 2) désinstallez l'appli, 3) téléchargez et installez la version choisie, 4) importez la sauvegarde dans Réglages → Sauvegarde. Jusqu'à 25 versions récentes disponibles.",
 }

@@ -546,4 +546,12 @@
     <string name="s_replay_full">Nagrywaj całe zdarzenie</string>
     <string name="h_replay_full">Nagranie zaczyna się kilka sekund przed wykryciem dźwięku i trwa bez przerwy, aż odtwarzanie wróci (czyli do końca „Powrotu po ciszy”). Dzięki temu masz całą rozmowę w jednym kawałku. Najdłużej 2 minuty. Gdy włączone, suwak „Sekundy po” jest nieaktywny.</string>
     <string name="replay_hold_note">Sekundy „przed” i „po” mogą wynosić najwyżej tyle, ile „Powrót po ciszy” w bieżącym profilu (teraz: %1$d s). Żeby nagrywać dłużej, wydłuż „Powrót po ciszy” w karcie „Po wykryciu dźwięku”.</string>
+    <string name="btn_older_versions">STARSZE WERSJE</string>
+    <string name="older_loading">Pobieram listę wersji…</string>
+    <string name="older_error">Nie udało się pobrać listy: %1$s</string>
+    <string name="older_installed">zainstalowana</string>
+    <string name="btn_download">POBIERZ</string>
+    <string name="btn_backup_first">1. ZAPISZ KOPIĘ USTAWIEŃ</string>
+    <string name="btn_uninstall_settings">2. ODINSTALUJ (USTAWIENIA APLIKACJI)</string>
+    <string name="older_note">Nowszą wersję po prostu pobierz i zainstaluj. Starszej Android nie zainstaluje na nowszej — najpierw: 1) zapisz kopię ustawień, 2) odinstaluj aplikację, 3) pobierz i zainstaluj wybraną wersję, 4) wczytaj kopię w Ustawieniach → Kopia zapasowa. Dostępnych jest do 25 ostatnich wydań.</string>
 </resources>

@@ -1687,11 +1687,7 @@ public class MainActivity extends Activity {
         bkCard = bk;
         LinearLayout br = hbox();
         TextView exp = button(t(R.string.btn_export), R.drawable.ic_save, false);
-        exp.setOnClickListener(v -> {
-            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("application/json").putExtra(Intent.EXTRA_TITLE, "breakdown-settings.json");
-            try { startActivityForResult(i, REQ_EXPORT); } catch (Exception e) { toast(t(R.string.toast_backup_error)); }
-        });
+        exp.setOnClickListener(v -> exportBackup());
         TextView imp = button(t(R.string.btn_import), R.drawable.ic_update, false);
         imp.setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -1716,7 +1712,66 @@ public class MainActivity extends Activity {
         });
         upd.addView(updateBtn, lp(-1, -2, 0, 12, 0, 0));
 
+        // starsze wersje — pobranie i instrukcja powrotu do poprzedniej
+        TextView olderBtn = button(t(R.string.btn_older_versions), R.drawable.ic_restore, false);
+        LinearLayout olderBox = vbox();
+        olderBtn.setOnClickListener(v -> {
+            olderBox.removeAllViews();
+            olderBox.addView(hint(t(R.string.older_loading)), lp(-1, -2, 0, 8, 0, 0));
+            Updater.listReleases((list, err) -> {
+                olderBox.removeAllViews();
+                if (err != null) { olderBox.addView(hint(t(R.string.older_error, err)), lp(-1, -2, 0, 8, 0, 0)); return; }
+                olderBox.addView(hint(t(R.string.older_note)), lp(-1, -2, 0, 10, 0, 4));
+                TextView bk = button(t(R.string.btn_backup_first), R.drawable.ic_save, false);
+                bk.setOnClickListener(x -> exportBackup());
+                olderBox.addView(bk, lp(-1, -2, 0, 6, 0, 0));
+                TextView un = button(t(R.string.btn_uninstall_settings), R.drawable.ic_trash, false);
+                un.setOnClickListener(x -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (RuntimeException ignored) { }
+                });
+                olderBox.addView(un, lp(-1, -2, 0, 6, 0, 8));
+                int mine = Updater.installedVersion(this);
+                java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("d.MM HH:mm", Locale.getDefault());
+                for (Updater.Old o : list) {
+                    LinearLayout row = hbox();
+                    row.setGravity(Gravity.CENTER_VERTICAL);
+                    row.setPadding(dp(12), dp(6), dp(6), dp(6));
+                    row.setBackground(plate(false, 8));
+                    String name = Updater.versionName(o.versionCode)
+                            + (o.date > 0 ? "  ·  " + df.format(new java.util.Date(o.date)) : "")
+                            + (o.versionCode == mine ? "  ·  " + t(R.string.older_installed) : "");
+                    TextView n = label(name, 11, o.versionCode == mine ? Theme.ACCENT_HOT : Theme.TEXT);
+                    n.setTypeface(condensed);
+                    row.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
+                    TextView dl = label(t(R.string.btn_download), 10, Theme.SEL_TEXT);
+                    dl.setTypeface(condensed);
+                    dl.setLetterSpacing(0.12f);
+                    dl.setGravity(Gravity.CENTER);
+                    dl.setPadding(dp(12), dp(6), dp(12), dp(6));
+                    dl.setBackground(new Plate(density, Theme.SEL_BG, Theme.SEL_BG, Theme.ACCENT, 0, 6));
+                    final String url = o.apkUrl;
+                    dl.setOnClickListener(x -> {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                        catch (RuntimeException ignored) { }
+                    });
+                    row.addView(dl);
+                    olderBox.addView(row, lp(-1, -2, 0, 6, 0, 0));
+                }
+            });
+        });
+        upd.addView(olderBtn, lp(-1, -2, 0, 10, 0, 0));
+        upd.addView(olderBox);
+
         arrangeSettingsGrid(page);
+    }
+
+    private void exportBackup() {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "breakdown-settings.json");
+        try { startActivityForResult(i, REQ_EXPORT); } catch (Exception e) { toast(t(R.string.toast_backup_error)); }
     }
 
     private final List<View> proCards = new ArrayList<>();

@@ -454,4 +454,12 @@ S = {
 "s_replay_full": "Ganzes Ereignis aufnehmen",
 "h_replay_full": "Die Aufnahme beginnt einige Sekunden vor dem Geräusch und läuft ohne Unterbrechung, bis die Wiedergabe zurückkehrt (Ende von „Rückkehr nach Stille“). So hast du das ganze Gespräch am Stück. Höchstens 2 Minuten. Wenn aktiv, ist der Regler „Sekunden danach“ inaktiv.",
 "replay_hold_note": "Sekunden „davor“ und „danach“ dürfen höchstens so lang sein wie „Rückkehr nach Stille“ im aktuellen Profil (jetzt: %1$d s). Für längere Aufnahmen „Rückkehr nach Stille“ in der Karte „Bei erkanntem Geräusch“ verlängern.",
+"btn_older_versions": "ÄLTERE VERSIONEN",
+"older_loading": "Lade Versionsliste…",
+"older_error": "Liste konnte nicht geladen werden: %1$s",
+"older_installed": "installiert",
+"btn_download": "LADEN",
+"btn_backup_first": "1. EINSTELLUNGEN SICHERN",
+"btn_uninstall_settings": "2. DEINSTALLIEREN (APP-EINSTELLUNGEN)",
+"older_note": "Neuere Version: einfach laden und installieren. Eine ältere installiert Android nicht über eine neuere — zuerst: 1) Einstellungen sichern, 2) App deinstallieren, 3) gewählte Version laden und installieren, 4) Sicherung unter Einstellungen → Sicherung importieren. Bis zu 25 letzte Versionen verfügbar.",
 }

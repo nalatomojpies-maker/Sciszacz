@@ -30,6 +30,58 @@ final class Updater {
     }
 
     interface CheckCallback { void done(Release newer, String error); }
+
+    /** Jedno wydanie z listy: numer, data, link do pliku tej wersji aplikacji (Breakdown / BreakdownX). */
+    static final class Old {
+        int versionCode;
+        long date;
+        String apkUrl;
+    }
+
+    interface ListCallback { void done(java.util.List<Old> list, String error); }
+
+    /** Lista dostępnych wydań (najnowsze pierwsze) — tylko te, które mają plik tej wersji aplikacji. */
+    static void listReleases(ListCallback cb) {
+        new Thread(() -> {
+            java.util.List<Old> out = new java.util.ArrayList<>();
+            String err = null;
+            HttpURLConnection con = null;
+            try {
+                con = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/releases?per_page=30")
+                        .openConnection();
+                con.setConnectTimeout(8000);
+                con.setReadTimeout(8000);
+                con.setRequestProperty("Accept", "application/vnd.github+json");
+                if (con.getResponseCode() != 200) throw new Exception("GitHub: " + con.getResponseCode());
+                JSONArray arr = new JSONArray(readAll(con.getInputStream()));
+                java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US);
+                iso.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject j = arr.getJSONObject(i);
+                    String tag = j.optString("tag_name", "");
+                    String num = tag.replaceAll("[^0-9]", "");
+                    if (num.isEmpty()) continue;
+                    JSONArray assets = j.getJSONArray("assets");
+                    for (int k = 0; k < assets.length(); k++) {
+                        JSONObject a = assets.getJSONObject(k);
+                        if (a.getString("name").equals(BuildConfig.APK_NAME)) {
+                            Old o = new Old();
+                            o.versionCode = Integer.parseInt(num);
+                            o.apkUrl = a.getString("browser_download_url");
+                            try { o.date = iso.parse(j.optString("published_at", "")).getTime(); } catch (Exception ignored) { }
+                            out.add(o);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                err = e.getMessage() != null ? e.getMessage() : e.toString();
+            } finally {
+                if (con != null) con.disconnect();
+            }
+            final String fe = err;
+            MAIN.post(() -> cb.done(out, fe));
+        }, "releases").start();
+    }
     interface ProgressCallback { void progress(int percent); void done(String error); }
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());

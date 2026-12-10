@@ -454,4 +454,12 @@ S = {
 "s_replay_full": "Grabar todo el evento",
 "h_replay_full": "La grabación empieza unos segundos antes del sonido y sigue sin cortes hasta que vuelve la reproducción (fin de «Volver tras el silencio»). Tienes toda la conversación de una pieza. Hasta 2 minutos. Activado, el control «Segundos después» queda inactivo.",
 "replay_hold_note": "Los segundos «antes» y «después» pueden ser como máximo el «Volver tras el silencio» del perfil actual (ahora: %1$d s). Para grabar más, aumenta ese valor en la tarjeta «Al detectar sonido».",
+"btn_older_versions": "VERSIONES ANTERIORES",
+"older_loading": "Cargando la lista de versiones…",
+"older_error": "No se pudo cargar la lista: %1$s",
+"older_installed": "instalada",
+"btn_download": "DESCARGAR",
+"btn_backup_first": "1. GUARDAR COPIA DE AJUSTES",
+"btn_uninstall_settings": "2. DESINSTALAR (AJUSTES DE LA APP)",
+"older_note": "Versión más nueva: descárgala e instálala. Android no instala una versión anterior sobre una más nueva — primero: 1) guarda una copia de los ajustes, 2) desinstala la app, 3) descarga e instala la versión elegida, 4) importa la copia en Ajustes → Copia de seguridad. Hay hasta 25 versiones recientes.",
 }

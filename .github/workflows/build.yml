@@ -44,8 +44,8 @@ jobs:
             --title "Breakdown $VER" \
             --notes "Breakdown.apk — pełna wersja. BreakdownX.apk — wersja bez powtórek (osobna aplikacja)." --latest
           gh release delete najnowsza --yes --cleanup-tag || true
-          # sprzątanie: zostaw tylko 3 najnowsze wydania
-          gh release list --limit 100 --json tagName --jq '.[3:][].tagName' | while read t; do
+          # sprzątanie: zostaw 25 najnowszych wydań (do pobierania starszych wersji)
+          gh release list --limit 100 --json tagName --jq '.[25:][].tagName' | while read t; do
             gh release delete "$t" --yes --cleanup-tag || true
           done
 

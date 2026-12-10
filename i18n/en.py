@@ -454,4 +454,12 @@ S = {
 "s_replay_full": "Record the whole event",
 "h_replay_full": "Recording starts a few seconds before the sound and continues uninterrupted until playback returns (the end of “Return after silence”). You get the whole conversation in one piece. Up to 2 minutes. When on, the “Seconds after” slider is inactive.",
 "replay_hold_note": "“Before” and “after” seconds can be at most the “Return after silence” time of the current profile (now: %1$d s). To record longer, increase “Return after silence” in the “When sound is detected” card.",
+"btn_older_versions": "OLDER VERSIONS",
+"older_loading": "Loading the version list…",
+"older_error": "Couldn't load the list: %1$s",
+"older_installed": "installed",
+"btn_download": "DOWNLOAD",
+"btn_backup_first": "1. SAVE A SETTINGS BACKUP",
+"btn_uninstall_settings": "2. UNINSTALL (APP SETTINGS)",
+"older_note": "A newer version: just download and install. Android won't install an older version over a newer one — first: 1) save a settings backup, 2) uninstall the app, 3) download and install the chosen version, 4) import the backup in Settings → Backup. Up to 25 recent releases are available.",
 }
