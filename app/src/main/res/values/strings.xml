@@ -535,8 +535,8 @@
     <string name="ev_shake_off">Shake — back</string>
     <string name="s_replay_pre">Seconds before the sound</string>
     <string name="h_replay_pre">How many seconds before the detected sound to keep — at most the “Return after silence” time.</string>
-    <string name="s_replay_post">Seconds after the sound</string>
-    <string name="h_replay_post">How many seconds to keep recording after detection — at most the “Return after silence” time.</string>
+    <string name="s_replay_post">Seconds after the sound ends</string>
+    <string name="h_replay_post">Recording continues while sound is heard and stops this many seconds after the last detected sound — at most the “Return after silence” time, so never later than when music returns.</string>
     <string name="card_replay">REPLAY</string>
     <string name="tile_replay">What did I miss — settings</string>
     <string name="s_replay_count">How many recent recordings to keep</string>

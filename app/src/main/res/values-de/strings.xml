@@ -534,8 +534,8 @@
     <string name="ev_shake_off">Schütteln — zurück</string>
     <string name="s_replay_pre">Sekunden vor dem Geräusch</string>
     <string name="h_replay_pre">Wie viele Sekunden vor dem Geräusch behalten werden — höchstens so lange wie „Rückkehr nach Stille“.</string>
-    <string name="s_replay_post">Sekunden nach dem Geräusch</string>
-    <string name="h_replay_post">Wie viele Sekunden nach der Erkennung aufgenommen wird — höchstens so lange wie „Rückkehr nach Stille“.</string>
+    <string name="s_replay_post">Sekunden nach Geräuschende</string>
+    <string name="h_replay_post">Die Aufnahme läuft, solange ein Geräusch zu hören ist, und endet so viele Sekunden nach dem letzten erkannten Geräusch — höchstens so lange wie „Rückkehr nach Stille“, also spätestens, wenn die Musik zurückkehrt.</string>
     <string name="card_replay">WIEDERHOLUNG</string>
     <string name="tile_replay">Was habe ich verpasst — Einstellungen</string>
     <string name="s_replay_count">Wie viele letzte Aufnahmen behalten</string>

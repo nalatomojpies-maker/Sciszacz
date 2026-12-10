@@ -318,7 +318,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         Replay.maxClips = Prefs.getInt(p, Prefs.REPLAY_COUNT);
         Replay.fullEvent = p.getBoolean(Prefs.REPLAY_FULL, false);
         Replay.holdSec = Math.max(1, Prefs.getInt(p, Prefs.HOLD_MS) / 1000);
-        Replay.preSec = Math.min(Replay.preSec, Math.max(2, Replay.holdSec));
+        Replay.preSec = Math.min(Replay.preSec, Math.max(1, Replay.holdSec));
         Replay.trim();
         if (!replayOn) Replay.clear();
         boolean sh = p.getBoolean(Prefs.SHAKE, false);
@@ -771,6 +771,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             }
             voiceNow = voice || (voiceActive && loud);
 
+            if (replayOn && (voice || (loud && voiceActive))) Replay.heard();   // „po” liczone od końca dźwięku
             if (voice) {
                 lastVoice = now;
                 if (!voiceActive) {

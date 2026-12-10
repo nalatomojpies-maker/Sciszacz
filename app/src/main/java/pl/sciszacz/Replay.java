@@ -12,7 +12,8 @@ import java.util.List;
 
 /**
  * „Co przegapiłem?” — pamięć ostatnich sekund z mikrofonu (tylko w RAM, nigdy nie zapisywana).
- * Przy każdym wykryciu powstaje nagranie (X s przed + Y s po); trzymamy kilka ostatnich.
+ * Nagranie: X s przed dźwiękiem + cały dźwięk + Y s po jego końcu (Y ≤ „Powrót po ciszy”),
+ * najpóźniej do powrotu odtwarzania. Trzymamy kilka ostatnich.
  */
 final class Replay {
     private static final int RATE = 16000;
@@ -21,15 +22,16 @@ final class Replay {
     /** Całe zdarzenie: nagrywaj ciągiem aż do powrotu odtwarzania (najwyżej 2 min). */
     static volatile boolean fullEvent;
     static volatile int holdSec = 10;                   // „Powrót po ciszy” — górna granica sekund „po”
-    private static final int MAX_FULL = RATE * 120;
-    private static final int OPEN = Integer.MAX_VALUE;
+    private static final int MAX_LEN = RATE * 120;     // najdłuższe nagranie: 2 min
     private static final short[] ring = new short[PRE];
     private static int ringPos;
     private static boolean ringFull;
 
     static final class Clip {
         short[] data;
-        int len, postLeft;
+        int len;
+        boolean open;                       // wciąż się nagrywa
+        int quietLeft;                      // ile próbek ciszy jeszcze dograć po ostatnim dźwięku
         long time;
         float startAt;                      // miejsce wybrane na pasku przed odtworzeniem (0..1)
     }
@@ -41,55 +43,75 @@ final class Replay {
 
     private Replay() { }
 
+    /** Sekundy dogrywane po ostatnim wykrytym dźwięku — nigdy więcej niż „Powrót po ciszy”. */
+    private static int afterSamples() {
+        int hold = Math.max(1, holdSec);
+        int sec = fullEvent ? hold : Math.max(1, Math.min(hold, postSec));
+        return sec * RATE;
+    }
+
+    private static Clip openClip() {
+        Clip c = clips.isEmpty() ? null : clips.get(clips.size() - 1);
+        return c != null && c.open ? c : null;
+    }
+
+    private static void close(Clip c) {
+        c.open = false;
+        c.quietLeft = 0;
+        c.data = java.util.Arrays.copyOf(c.data, c.len);
+        version++;                                   // nagranie kompletne — ekran pokaże „graj”
+    }
+
     /** Wywoływane z pętli nasłuchu co 20 ms (16 kHz). */
     static synchronized void write(short[] buf, int n) {
         for (int i = 0; i < n; i++) {
             ring[ringPos++] = buf[i];
             if (ringPos >= PRE) { ringPos = 0; ringFull = true; }
         }
-        Clip c = clips.isEmpty() ? null : clips.get(clips.size() - 1);
-        if (c != null && c.postLeft > 0) {
-            int k = Math.min(n, c.postLeft);
-            if (c.len + k > c.data.length) {          // całe zdarzenie: bufor rośnie w miarę potrzeby
-                int cap = Math.min(MAX_FULL, Math.max(c.len + k, c.data.length * 2));
-                if (c.len + k > cap) { c.postLeft = 0; version++; return; }   // limit 2 min
-                c.data = java.util.Arrays.copyOf(c.data, cap);
-            }
-            System.arraycopy(buf, 0, c.data, c.len, k);
-            c.len += k;
-            c.postLeft -= k;
-            if (c.postLeft == 0) version++;           // nagranie kompletne — ekran pokaże „graj”
+        Clip c = openClip();
+        if (c == null) return;
+        if (c.len + n > c.data.length) {                 // bufor rośnie, póki trwa zdarzenie
+            int cap = Math.min(MAX_LEN, Math.max(c.len + n, c.data.length * 2));
+            if (c.len + n > cap) { close(c); return; }   // limit 2 min
+            c.data = java.util.Arrays.copyOf(c.data, cap);
         }
+        System.arraycopy(buf, 0, c.data, c.len, n);
+        c.len += n;
+        c.quietLeft -= n;
+        if (c.quietLeft <= 0) close(c);                  // minęło X s bez dźwięku
     }
 
-    /** Początek zdarzenia: skopiuj to, co było przed nim, i nagrywaj jeszcze chwilę. */
+    /** Ramka z wykrytym dźwiękiem: odlicz sekundy „po” od nowa. */
+    static synchronized void heard() {
+        Clip c = openClip();
+        if (c != null) c.quietLeft = afterSamples();
+    }
+
+    /** Początek zdarzenia: skopiuj X s sprzed dźwięku i nagrywaj, dopóki trwa. */
     static synchronized void mark() {
         if (playing) return;
-        Clip last = clips.isEmpty() ? null : clips.get(clips.size() - 1);
-        if (last != null && last.postLeft > 0) return;   // to samo zdarzenie wciąż się nagrywa
-        int want = Math.max(1, Math.min(10, preSec)) * RATE;
+        Clip open = openClip();
+        if (open != null) { open.quietLeft = afterSamples(); return; }   // to samo zdarzenie
+        int preMax = Math.min(10, Math.max(1, holdSec));
+        int want = Math.max(1, Math.min(preMax, preSec)) * RATE;
         int have = Math.min(want, ringFull ? PRE : ringPos);
-        int post = Math.max(1, Math.min(Math.min(10, Math.max(1, holdSec)), postSec)) * RATE;
         Clip c = new Clip();
-        c.data = new short[have + (fullEvent ? RATE * 20 : post)];
+        c.data = new short[have + RATE * 10];
         int start = ((ringPos - have) % PRE + PRE) % PRE;
         for (int i = 0; i < have; i++) c.data[i] = ring[(start + i) % PRE];
         c.len = have;
-        c.postLeft = fullEvent ? OPEN : post;
+        c.open = true;
+        c.quietLeft = afterSamples();
         c.time = System.currentTimeMillis();
         clips.add(c);
         while (clips.size() > Math.max(1, maxClips)) clips.remove(0);
         version++;
     }
 
-    /** Koniec zdarzenia (powrót odtwarzania): przy „całym zdarzeniu” zamknij nagranie. */
+    /** Powrót odtwarzania: nagranie kończy się najpóźniej teraz. */
     static synchronized void endEvent() {
-        Clip c = clips.isEmpty() ? null : clips.get(clips.size() - 1);
-        if (c != null && c.postLeft == OPEN) {
-            c.postLeft = 0;
-            c.data = java.util.Arrays.copyOf(c.data, c.len);
-            version++;
-        }
+        Clip c = openClip();
+        if (c != null) close(c);
     }
 
     static synchronized boolean has() {
@@ -101,7 +123,7 @@ final class Replay {
         long[][] out = new long[clips.size()][];
         for (int i = 0; i < clips.size(); i++) {
             Clip c = clips.get(clips.size() - 1 - i);
-            out[i] = new long[]{c.time, (c.len + (c.postLeft == OPEN ? 0 : c.postLeft)) / RATE};
+            out[i] = new long[]{c.time, c.len / RATE};
         }
         return out;
     }
@@ -163,7 +185,7 @@ final class Replay {
         stop();
         Clip c = null;
         for (Clip x : clips) if (x.time == time) c = x;
-        if (c == null || c.postLeft > 0) return;   // jeszcze się nagrywa — odtwarzamy dopiero całość
+        if (c == null || c.open) return;   // jeszcze się nagrywa — odtwarzamy dopiero całość
         amRef = (AudioManager) ctx.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
         if (amRef != null && amRef.isMusicActive()) {           // muzyka zatrzymana na czas powtórki
             media(KeyEvent.KEYCODE_MEDIA_PAUSE);
@@ -249,13 +271,13 @@ final class Replay {
 
     /** Czy nagranie jeszcze trwa (zbiera sekundy „po”). */
     static synchronized boolean recording(long time) {
-        for (Clip x : clips) if (x.time == time) return x.postLeft > 0;
+        for (Clip x : clips) if (x.time == time) return x.open;
         return false;
     }
 
     static synchronized int lengthSec(long time) {
         for (Clip x : clips) if (x.time == time)
-            return Math.round((x.len + (x.postLeft == OPEN ? 0 : x.postLeft)) / (float) RATE);
+            return Math.round(x.len / (float) RATE);
         return 0;
     }
 

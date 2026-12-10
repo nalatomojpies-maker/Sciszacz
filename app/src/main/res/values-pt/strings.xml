@@ -534,8 +534,8 @@
     <string name="ev_shake_off">Agitado — volta</string>
     <string name="s_replay_pre">Segundos antes do som</string>
     <string name="h_replay_pre">Quantos segundos antes do som guardar — no máximo o tempo de «Voltar após silêncio».</string>
-    <string name="s_replay_post">Segundos depois do som</string>
-    <string name="h_replay_post">Quantos segundos continuar gravando após a detecção — no máximo o tempo de «Voltar após silêncio».</string>
+    <string name="s_replay_post">Segundos após o fim do som</string>
+    <string name="h_replay_post">A gravação continua enquanto há som e termina estes segundos após o último som detectado — no máximo o tempo de «Voltar após silêncio», portanto nunca depois de a música voltar.</string>
     <string name="card_replay">REPETIÇÃO</string>
     <string name="tile_replay">O que perdi — ajustes</string>
     <string name="s_replay_count">Quantas gravações recentes manter</string>
