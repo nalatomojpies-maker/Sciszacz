@@ -3,21 +3,19 @@ plugins {
 }
 
 def vc = (project.findProperty('vc') ?: '1') as Integer
-// -Px = wersja BreakdownX: bez powtórek, osobna aplikacja (można mieć obie naraz)
-def isX = project.hasProperty('x')
 
 android {
     namespace 'pl.sciszacz'
     compileSdk 35
 
     defaultConfig {
-        applicationId isX ? 'pl.sciszacz.x' : 'pl.sciszacz'
-        manifestPlaceholders = [appLabel: isX ? 'BreakdownX' : 'Breakdown']
-        buildConfigField 'boolean', 'REPLAY', isX ? 'false' : 'true'
-        buildConfigField 'boolean', 'FULLSCREEN', isX ? 'false' : 'true'
-        // samoinstalacja aktualizacji i prośba o wyjątek od oszczędzania baterii
-        buildConfigField 'boolean', 'SENSITIVE', isX ? 'false' : 'true'
-        buildConfigField 'String', 'APK_NAME', isX ? '"BreakdownX.apk"' : '"Breakdown.apk"'
+        applicationId 'pl.sciszacz'
+        manifestPlaceholders = [appLabel: 'Breakdown']
+        // przełączniki funkcji (zostały po wersji testowej BreakdownX — wszystkie włączone)
+        buildConfigField 'boolean', 'REPLAY', 'true'
+        buildConfigField 'boolean', 'FULLSCREEN', 'true'
+        buildConfigField 'boolean', 'SENSITIVE', 'true'
+        buildConfigField 'String', 'APK_NAME', '"Breakdown.apk"'
         minSdk 26
         targetSdk 35
         versionCode vc
@@ -45,11 +43,6 @@ android {
         debug {
             signingConfig signingConfigs.fixed
         }
-    }
-
-    if (isX) {
-        // dodatkowy manifest wersji X (usuwa wrażliwe uprawnienia)
-        sourceSets { release { manifest.srcFile 'src/x/AndroidManifest.xml' } }
     }
 
     buildFeatures {
