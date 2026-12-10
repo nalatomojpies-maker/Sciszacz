@@ -77,7 +77,7 @@ final class Updater {
                 JSONArray assets = j.getJSONArray("assets");
                 for (int i = 0; i < assets.length(); i++) {
                     JSONObject a = assets.getJSONObject(i);
-                    if (a.getString("name").endsWith(".apk")) {
+                    if (a.getString("name").equals(BuildConfig.APK_NAME)) {   // Breakdown.apk albo BreakdownX.apk
                         if (vc > installedVersion(c)) {
                             r = new Release();
                             r.versionCode = vc;

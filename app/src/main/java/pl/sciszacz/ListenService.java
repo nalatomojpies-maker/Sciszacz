@@ -309,7 +309,7 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         typeOn[T_TONE] = Prefs.getBool(p, Prefs.TYPE_TONE);
         typeOn[T_KNOCK] = Prefs.getBool(p, Prefs.TYPE_KNOCK);
         hearProtect = p.getBoolean(Prefs.HEAR_PROTECT, true);
-        replayOn = p.getBoolean(Prefs.REPLAY, false);
+        replayOn = BuildConfig.REPLAY && p.getBoolean(Prefs.REPLAY, false);
         Replay.preSec = Prefs.getInt(p, Prefs.REPLAY_PRE);
         Replay.postSec = Prefs.getInt(p, Prefs.REPLAY_POST);
         Replay.maxClips = Prefs.getInt(p, Prefs.REPLAY_COUNT);

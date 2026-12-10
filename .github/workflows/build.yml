@@ -27,17 +27,22 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Budowanie
-        run: gradle assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+        run: |
+          set -o pipefail
+          gradle assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee build.log
+          cp app/build/outputs/apk/release/app-release.apk Breakdown.apk
+          # BreakdownX — bez powtórek
+          gradle assembleRelease -Pvc=${{ github.run_number }} -Px --no-daemon --stacktrace 2>&1 | tee -a build.log
+          cp app/build/outputs/apk/release/app-release.apk BreakdownX.apk
 
       - name: Publikacja APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Breakdown.apk
           VER="0.$((70 + ${{ github.run_number }} - 58)) BETA"
-          gh release create "v${{ github.run_number }}" Breakdown.apk \
+          gh release create "v${{ github.run_number }}" Breakdown.apk BreakdownX.apk \
             --title "Breakdown $VER" \
-            --notes "Pobierz Breakdown.apk na telefon i zainstaluj." --latest
+            --notes "Breakdown.apk — pełna wersja. BreakdownX.apk — wersja bez powtórek (osobna aplikacja)." --latest
           gh release delete najnowsza --yes --cleanup-tag || true
           # sprzątanie: zostaw tylko 3 najnowsze wydania
           gh release list --limit 100 --json tagName --jq '.[3:][].tagName' | while read t; do

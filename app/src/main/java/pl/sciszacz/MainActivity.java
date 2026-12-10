@@ -1641,7 +1641,7 @@ public class MainActivity extends Activity {
         addSlider(snd, R.string.s_reaction, R.string.h_reaction,
                 Prefs.MIN_VOICE_MS, 40, 800, 20, false, v -> v + " ms");
 
-        LinearLayout rpc = meta(card(page, t(R.string.card_replay), t(R.string.h_replay)), R.drawable.ic_restore, R.string.tile_replay);
+        LinearLayout rpc = meta(card(BuildConfig.REPLAY ? page : vbox(), t(R.string.card_replay), t(R.string.h_replay)), R.drawable.ic_restore, R.string.tile_replay);
         Switch rp = makeSwitch(rpc, R.string.s_replay, R.string.h_replay);
         rp.setChecked(prefs.getBoolean(Prefs.REPLAY, false));
         LinearLayout rpBox = vbox();
@@ -3610,7 +3610,7 @@ public class MainActivity extends Activity {
             if (!lt.contentEquals(ambLatency.getText())) ambLatency.setText(lt);
         }
         if (replayBox != null) {
-            boolean show = ListenService.running && prefs.getBoolean(Prefs.REPLAY, false) && Replay.has();
+            boolean show = BuildConfig.REPLAY && ListenService.running && prefs.getBoolean(Prefs.REPLAY, false) && Replay.has();
             replayBox.setVisibility(show ? View.VISIBLE : View.GONE);
             if (show && replayShown != Replay.version) {
                 replayShown = Replay.version;
