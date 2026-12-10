@@ -1722,9 +1722,9 @@ public class MainActivity extends Activity {
                 olderBox.removeAllViews();
                 if (err != null) { olderBox.addView(hint(t(R.string.older_error, err)), lp(-1, -2, 0, 8, 0, 0)); return; }
                 olderBox.addView(hint(t(R.string.older_note)), lp(-1, -2, 0, 10, 0, 4));
-                TextView bk = button(t(R.string.btn_backup_first), R.drawable.ic_save, false);
-                bk.setOnClickListener(x -> exportBackup());
-                olderBox.addView(bk, lp(-1, -2, 0, 6, 0, 0));
+                TextView bkBtn = button(t(R.string.btn_backup_first), R.drawable.ic_save, false);
+                bkBtn.setOnClickListener(x -> exportBackup());
+                olderBox.addView(bkBtn, lp(-1, -2, 0, 6, 0, 0));
                 TextView un = button(t(R.string.btn_uninstall_settings), R.drawable.ic_trash, false);
                 un.setOnClickListener(x -> {
                     try {
