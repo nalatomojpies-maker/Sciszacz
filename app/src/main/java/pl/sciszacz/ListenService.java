@@ -256,17 +256,20 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         loadPrefs(p);
     }
 
+    private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
+
     private void loadPrefs(SharedPreferences p) {
-        thresholdDb = Prefs.getInt(p, Prefs.THRESH_X10) / 10f;
-        triggerFrames = Math.max(1, Prefs.getInt(p, Prefs.MIN_VOICE_MS) / FRAME_MS);
+        // wartości zawsze w poprawnych zakresach (także po imporcie kopii czy zmianie wersji)
+        thresholdDb = clamp(Prefs.getInt(p, Prefs.THRESH_X10), 30, 300) / 10f;
+        triggerFrames = Math.max(1, clamp(Prefs.getInt(p, Prefs.MIN_VOICE_MS), 40, 800) / FRAME_MS);
         gateDb = Prefs.getInt(p, Prefs.GATE_DB);
         floorRise = 0.0006f * Prefs.getInt(p, Prefs.FLOOR_SPEED);
         lowCut = Prefs.getInt(p, Prefs.LOW_CUT);
         highCut = Prefs.getInt(p, Prefs.HIGH_CUT);
-        duckPercent = Prefs.getInt(p, Prefs.DUCK_PERCENT);
-        holdMs = Prefs.getInt(p, Prefs.HOLD_MS);
-        fadeMs = Prefs.getInt(p, Prefs.FADE_MS);
-        duckFadeMs = Prefs.getInt(p, Prefs.DUCK_FADE_MS);
+        duckPercent = clamp(Prefs.getInt(p, Prefs.DUCK_PERCENT), 0, 80);
+        holdMs = clamp(Prefs.getInt(p, Prefs.HOLD_MS), 500, 15000);
+        fadeMs = clamp(Prefs.getInt(p, Prefs.FADE_MS), 0, 10000);
+        duckFadeMs = clamp(Prefs.getInt(p, Prefs.DUCK_FADE_MS), 0, 5000);
         pauseMode = Prefs.getBool(p, Prefs.PAUSE_MODE);
         alarmMode = false;   // ustawiane niżej: alarm istnieje tylko w trybie OTOCZENIE
         alarmFlash = Prefs.getBool(p, Prefs.ALARM_FLASH);
@@ -277,16 +280,16 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         ambientMode = p.getInt(Prefs.APP_MODE, 0) == 1;
         ambientOn = ambientMode;
         ambAlarm = false;
-        ambGainDb = Prefs.getInt(p, Prefs.AMB_GAIN);
+        ambGainDb = clamp(Prefs.getInt(p, Prefs.AMB_GAIN), 0, 40);
         ambLow = Prefs.getInt(p, Prefs.AMB_LOW);
         ambHigh = Prefs.getInt(p, Prefs.AMB_HIGH);
-        ambLimitDb = Prefs.getInt(p, Prefs.AMB_LIMIT);
+        ambLimitDb = clamp(Prefs.getInt(p, Prefs.AMB_LIMIT), -30, -1);
         ambGate = Prefs.getInt(p, Prefs.AMB_GATE);
         ambAlarm = Prefs.getInt(p, Prefs.AMB_REACT) == 2;
         alarmMode = ambientMode && ambAlarm;
         ambNr = Prefs.getInt(p, Prefs.AMB_NR);
         ambReact = Prefs.getInt(p, Prefs.AMB_REACT);
-        ambBoostDb = Prefs.getInt(p, Prefs.AMB_BOOST);
+        ambBoostDb = clamp(Prefs.getInt(p, Prefs.AMB_BOOST), 0, 20);
         ambHoldMs = Prefs.getInt(p, Prefs.AMB_HOLD);
         latLevel = Math.max(0, Math.min(2, Prefs.getInt(p, Prefs.AMB_LATENCY)));
         autoOffDelayS = Prefs.getInt(p, Prefs.AUTO_OFF_DELAY_S);
@@ -747,7 +750,9 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             prevDb = db;
 
             int frames = triggerFrames;
-            hits = counts ? Math.min(hits + 1, frames * 3)
+            // wyraźny głos (mocno ponad progiem i dźwięczny) liczy się podwójnie — szybsza reakcja
+            boolean strong = counts && db > trig + 8f && voicing > 0.7f;
+            hits = counts ? Math.min(hits + (strong ? 2 : 1), frames * 3)
                     : Math.max(hits - (loud ? 0 : 1), 0);
             if (counts) rejectedBurst = false;
             boolean voice = hits >= frames;
@@ -1416,7 +1421,10 @@ public class ListenService extends Service implements SharedPreferences.OnShared
         }, stepMs);
     }
 
-    /** Podnosi głośność krok po kroku tak, by dojść do celu w czasie fadeMs. */
+    /**
+     * Płynny powrót głośności: krzywa „ease-in-out” (wolny start, szybciej w środku, łagodne dojście),
+     * każdy krok systemowej głośności po kolei — bez przeskoków o kilka poziomów.
+     */
     private void startFade(int target) {
         int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
         if (fadeMs <= 0 || target - cur <= 1) {
@@ -1424,16 +1432,33 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             return;
         }
         fadeTarget = target;
-        int stepMs = Math.max(20, fadeMs / (target - cur));
-        main.postDelayed(() -> fadeStep(target, cur + 1, stepMs), stepMs);
+        fadeFrom = cur;
+        fadeStart = SystemClock.uptimeMillis();
+        scheduleFadeStep(target, cur + 1);
     }
 
-    private void fadeStep(int target, int next, int stepMs) {
+    private int fadeFrom;
+    private long fadeStart;
+
+    /** Kiedy (ms od startu) ustawić poziom „level”, żeby głośność szła po krzywej sinusoidalnej. */
+    private long fadeTimeFor(int target, int level) {
+        float v = (level - fadeFrom) / (float) Math.max(1, target - fadeFrom);   // 0..1
+        double t = Math.acos(1 - 2 * Math.min(1f, Math.max(0f, v))) / Math.PI;   // odwrotność 0.5−0.5·cos(πt)
+        return Math.round(t * fadeMs);
+    }
+
+    private void scheduleFadeStep(int target, int next) {
+        long at = fadeStart + Math.max(fadeTimeFor(target, next), 20);
+        main.postAtTime(() -> fadeStep(target, next), at);
+    }
+
+    private void fadeStep(int target, int next) {
         if (ducked || fadeTarget != target) return;
-        // Jeśli w trakcie sam zmieniłeś głośność, przerywamy narastanie.
-        if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != next - 1) return;
+        // Jeśli w trakcie sam zmieniłeś głośność (większa różnica niż 1 poziom), przerywamy narastanie.
+        int now = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+        if (Math.abs(now - (next - 1)) > 1) { fadeTarget = -1; return; }
         am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0);
-        if (next < target) main.postDelayed(() -> fadeStep(target, next + 1, stepMs), stepMs);
+        if (next < target) scheduleFadeStep(target, next + 1);
         else fadeTarget = -1;
     }
 
