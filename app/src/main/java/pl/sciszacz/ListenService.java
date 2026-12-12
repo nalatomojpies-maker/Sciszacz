@@ -1332,13 +1332,17 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             updateNotification();
             return;
         }
+        // Dźwięk w trakcie płynnego powrotu: zapamiętaj docelową (pierwotną) głośność,
+        // a nie tę chwilową z połowy podgłaśniania.
+        final int curVol = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+        final int origVol = fadeTarget >= 0 ? Math.max(fadeTarget, curVol) : curVol;
+        fadeTarget = -1; // przerwij ewentualne narastanie
         if (pauseMode) {
-            savedVolume = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            savedVolume = origVol;
             sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
             pausedByUs = true;
         } else {
-            fadeTarget = -1; // przerwij ewentualne narastanie
-            savedVolume = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            savedVolume = origVol;
             duckedVolume = Math.round(savedVolume * duckPercent / 100f);
             if (passEnabled && savedVolume > 0) {
                 // otoczenie gra w strumieniu, który zwykle podąża za głośnością multimediów —
@@ -1348,14 +1352,18 @@ public class ListenService extends Service implements SharedPreferences.OnShared
             } else {
                 passComp = 1f;
             }
-            if (duckedVolume < savedVolume) {
-                int steps = savedVolume - duckedVolume;
+            if (curVol <= duckedVolume) {
+                // jeszcze nie wróciła ponad poziom wyciszenia — zostaje, gdzie jest (bez skoku w górę)
+                duckedVolume = curVol;
+                if (passEnabled && savedVolume > 0) passComp = Math.min(8f, savedVolume / (float) Math.max(1, curVol));
+            } else {
+                int steps = curVol - duckedVolume;
                 if (duckFadeMs <= 0 || steps <= 1) {
                     am.setStreamVolume(AudioManager.STREAM_MUSIC, duckedVolume, 0);
                 } else {
-                    // pierwszy krok od razu, reszta stopniowo
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, savedVolume - 1, 0);
-                    fadeDown(duckedVolume, savedVolume - 2, Math.max(20, duckFadeMs / steps));
+                    // pierwszy krok od razu, reszta stopniowo — od bieżącego poziomu
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, curVol - 1, 0);
+                    fadeDown(duckedVolume, curVol - 2, Math.max(20, duckFadeMs / Math.max(1, steps)));
                 }
             }
         }
